@@ -1,0 +1,12 @@
+fast 150 frames x 78 group pairs, first hit by pair {}
+weave 150 frames x 78 group pairs, first hit by pair {}
+orbit 150 frames x 78 group pairs, first hit by pair {}
+walk 150 frames x 78 group pairs, first hit by pair {}
+reverse 150 frames x 78 group pairs, first hit by pair {}
+left 150 frames x 78 group pairs, first hit by pair {}
+right 150 frames x 78 group pairs, first hit by pair {}
+sideL 150 frames x 78 group pairs, first hit by pair {}
+sideR 150 frames x 78 group pairs, first hit by pair {}
+leanL 150 frames x 78 group pairs, first hit by pair {}
+leanR 150 frames x 78 group pairs, first hit by pair {}
+hop 150 frames x 78 group pairs, first hit by pair {}

@@ -1,0 +1,48 @@
+base fixed contacts 17 [('FLABolt-1', 'FLAServo'), ('FLABolt1', 'FLAServo'), ('FLAServo', 'Keel'), ('FRABolt-1', 'FRAServo'), ('FRABolt1', 'FRAServo'), ('FRAServo', 'Keel'), ('FrontInsert', 'FrontShell'), ('Keel', 'RLAServo'), ('Keel', 'RRAServo'), ('Main_DevKitC', 'Main_USB'), ('Main_DevKitC', 'Main_WROOM'), ('Main_GY521', 'Main_IMUspacer'), ('RLABolt-1', 'RLAServo'), ('RLABolt1', 'RLAServo'), ('RRABolt-1', 'RRAServo'), ('RRABolt1', 'RRAServo'), ('RearInsert', 'RearShell')]
+FLA fixed contacts 5 [('FLAHorn', 'FLAHub'), ('FLAHorn', 'FLCarrier'), ('FLCarrier', 'FLHServo'), ('FLHBolt-1', 'FLHServo'), ('FLHBolt1', 'FLHServo')]
+FLH fixed contacts 5 [('FLHHorn', 'FLHHub'), ('FLHHorn', 'FLThigh'), ('FLKBolt-1', 'FLKServo'), ('FLKBolt1', 'FLKServo'), ('FLKServo', 'FLThigh')]
+FLK fixed contacts 3 [('FLKHorn', 'FLKHub'), ('FLKHorn', 'FLShin'), ('FLShin', 'FLSole')]
+FRA fixed contacts 5 
+FRH fixed contacts 5 
+FRK fixed contacts 3 
+RLA fixed contacts 5 
+RLH fixed contacts 5 
+RLK fixed contacts 3 
+RRA fixed contacts 5 
+RRH fixed contacts 5 
+RRK fixed contacts 3 
+Distances, mm
+Hood Keel 0.45
+FrontBlade Keel 0.3
+FrontShell Keel 2.0
+FrontInsert FrontShell 0.0
+Nose_FR4 FrontInsert 0.25
+Main_GY521 Keel 0.45
+Main_FR4 FLAServo 2.0
+Main_FR4 Battery 6.003
+FLCowl FLThigh 2.5
+FLHHead14 FLCowl 0.89
+FLAHead14 FLHServo 3.59
+FLAServo FLAW1 0.25
+FLANut-1 Main_FR4 20.2033
+Main_J10 hood gap 9.35
+Main_J11 hood gap 9.35
+Main_J13 hood gap 9.35
+Main_J14 hood gap 9.35
+Main_J16 hood gap 9.35
+Main_J17 hood gap 9.35
+Main_J19 hood gap 9.35
+Main_J20 hood gap 9.35
+Main_USB hood gap 7.65
+Main_WROOM hood gap 7.8
+['tail_'] ['Keel', 'Battery', 'strap', 'FLAServo', 'FRAServo', 'RLAServo', 'RRAServo'] (0.9099998474121094, ('tail_J3_3', 'Keel'))
+['wire'] ['FrontInsert', 'FrontShell'] (1.6000001430511475, ('wire3', 'FrontInsert'))
+['Main_screw'] ['Main_R', 'Main_L', 'Main_C', 'Main_U', 'Main_J', 'Main_GY', 'Main_IMU'] (1.3000001907348633, ('Main_screw0', 'Main_GY521'))
+FL conservative XY minmax [-20.056 152.619  13.347  93.487]
+FL 343 collisions {} minimums [(('FrontShell', 'FLCarrier'), (3.5556821719180505, (7, 6, 20))), (('FLKServo', 'FLShin'), (3.699996475804243, (-7, 36, 57))), (('FLAServo', 'FLCarrier'), (3.6999969482421875, (-13, 6, 20))), (('FLHServo', 'FLThigh'), (3.6999970392716497, (-7, 42, 20))), (('Keel', 'FLThigh'), (8.632614691059922, (-13, 46, 20))), (('FrontBlade', 'FLThigh'), (11.642466358205244, (7, 46, 20))), (('FLAServo', 'FLThigh'), (17.081453585109326, (7, 6, 20)))]
+FR conservative XY minmax [-20.056 152.619 -93.487 -13.347]
+FR 343 collisions {} minimums [(('FrontShell', 'FRCarrier'), (3.5556821719180505, (7, 6, 20))), (('FRKServo', 'FRShin'), (3.699996475804243, (-7, 36, 57))), (('FRAServo', 'FRCarrier'), (3.6999969482421875, (-13, 6, 20))), (('FRHServo', 'FRThigh'), (3.6999970392716497, (-7, 42, 20))), (('Keel', 'FRThigh'), (8.632614691059922, (-13, 46, 20))), (('RearBlade', 'FRThigh'), (11.331361235424861, (2, 46, 20))), (('FRAServo', 'FRThigh'), (17.081453585109326, (7, 6, 20)))]
+RL conservative XY minmax [-186.056  -13.381   13.347   93.487]
+RL 343 collisions {} minimums [(('RearShell', 'RLCarrier'), (3.5556821719180505, (7, 6, 20))), (('RLKServo', 'RLShin'), (3.69999640054392, (7, 14, 70))), (('RLAServo', 'RLCarrier'), (3.6999969482421875, (-13, 6, 20))), (('RLHServo', 'RLThigh'), (3.6999970392716492, (-7, 42, 20))), (('Keel', 'RLThigh'), (16.40991799002039, (-13, 46, 20))), (('RLAServo', 'RLThigh'), (16.541408273243036, (-13, 36, 20))), (('RLCarrier', 'RLShin'), (44.691377923792416, (-7, 42, 47)))]
+RR conservative XY minmax [-186.056  -13.381  -93.487  -13.347]
+RR 343 collisions {} minimums [(('RearShell', 'RRCarrier'), (3.5556821719180505, (7, 6, 20))), (('RRKServo', 'RRShin'), (3.69999640054392, (7, 14, 70))), (('RRAServo', 'RRCarrier'), (3.6999969482421875, (-13, 6, 20))), (('RRHServo', 'RRThigh'), (3.6999970392716492, (-7, 42, 20))), (('Keel', 'RRThigh'), (16.40991799002039, (-13, 46, 20))), (('RRAServo', 'RRThigh'), (16.541408273243036, (-13, 36, 20))), (('RRCarrier', 'RRShin'), (44.691377923792416, (-7, 42, 47)))]

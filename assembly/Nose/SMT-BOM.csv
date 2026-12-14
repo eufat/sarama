@@ -1,0 +1,5 @@
+﻿Designator,Quantity,Value,Manufacturer,MPN,Package,Comment,Supplier reference
+U1,1,VL53L0CXV0DH/1,STMicroelectronics,VL53L0CXV0DH/1,Optical LGA12,With protective liner. No wash. Pin 1 upper left.,https://www.lcsc.com/product-detail/C91199.html
+"C1, C3",2,100n 16V,Samsung,CL10B104KB8NNNC,0603,100 nF 50 V X7R. Rating exceeds minimum.,https://www.mouser.co.id/c/?q=CL10B104KB8NNNC
+C2,1,4u7 16V,Samsung,CL10A475KO8NNNC,0603,4.7 uF 16 V X5R,https://www.lcsc.com/product-detail/C19666.html
+"R1, R2",2,10k,Yageo,RC0603FR-0710KL,0603,10k 1%,https://www.mouser.co.id/c/?q=RC0603FR-0710KL

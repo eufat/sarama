@@ -1,0 +1,20 @@
+# Linux x86_64, CPython 3.12. KiCad and g++ are system tools.
+numpy==2.3.5
+scipy==1.17.0
+mujoco==4.1.0
+cadquery==2.7.0
+cadquery-ocp==7.8.1.1.post1
+trimesh==5.2.5
+networkx==3.7
+lxml==6.1.1
+python-fcl==0.7.0.11
+rtree==1.4.1
+shapely==2.2.0
+gerbonara==1.6.3
+PyMuPDF==1.26.6
+reportlab==4.4.9
+pillow==13.0.0
+tflite==2.18.0
+flatbuffers==26.12.11
+ai-edge-litert==2.4.1
+platformio==6.2.0

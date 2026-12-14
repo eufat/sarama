@@ -1,0 +1,153 @@
+<!DOCTYPE html><html lang="en"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>sarama • Prototype r0.1</title>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<style>*{box-sizing:border-box}body{margin:0;background:#eef4f4;color:#15283c;font:15px system-ui;display:flex;flex-direction:column;min-height:100dvh}header,footer{padding:20px max(5%,20px);display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap}header{background:#142837;color:white}h1{margin:0;font-size:26px}small{font:600 12px monospace;letter-spacing:1px;color:#2a706e}header small{color:#ffcb6a}button,select{background:white;color:#172d43;padding:12px 16px;border:none;border-radius:24px;font:600 14px system-ui;cursor:pointer}button:hover,button.on{background:#ffbe4c}canvas{display:block;width:100%;height:60vh;flex:1;min-height:300px;touch-action:none;cursor:grab}section{padding:10px 5%;display:flex;align-items:center;gap:12px}input{flex:1;min-width:70px;accent-color:#116b71}footer{background:#dfeaea}output{min-width:114px;font:600 14px monospace}#hint{max-width:520px}section{flex-wrap:wrap}#stats{font:600 13px monospace;color:#0d555b;margin:2px 5% 10px}select{border:1px solid #b6c6ca}button.on{color:#111} @media(max-width:600px){header,footer{padding:10px}button,select{font-size:12px;padding:9px}canvas{min-height:240px}section{gap:5px}output{min-width:55px;font-size:12px}}main{position:relative;flex:1;min-height:360px}canvas,#leaders{position:absolute;inset:0;width:100%;height:100%}#leaders{pointer-events:none}#leaders g{pointer-events:all}#leaders path{pointer-events:none}#leaders text{user-select:none}section[hidden]{display:none}#stats{line-height:1.55}#assembly{font-size:14px;color:#155a64} @media(max-width:600px){main{min-height:350px}header h1{font-size:20px}header small{font-size:10px}header{gap:7px}#stats{font-size:11px}} #buildUI{gap:8px}#notes{width:100%;max-width:930px;line-height:1.45;color:#2a4653}#stepList{border-radius:8px;max-width:calc(100% - 100px)}button:disabled{opacity:.4}#buildUI label{display:flex;align-items:center;gap:7px;flex:1;font-size:13px;font-weight:600;min-width:200px}#buildUI button{border-radius:6px}#buildUI select{font-weight:700} @media(max-width:650px){#notes{font-size:12px}header>div:first-child{display:flex;align-items:center;gap:16px;flex-direction:row-reverse}header,section{padding:8px 10px}header button{padding:9px 7px;font-size:11px}#buildUI button{padding:9px 12px}} </style>
+<header><div><small>r0.1 &nbsp; / &nbsp; 12 DOF</small><h1>sarama</h1></div><div><button class=on id=full>Assembled</button> <button id=openD>Electronics</button> <button id=apart>Exploded</button> <button id=stepsBtn>Build guide</button></div></header>
+<main><canvas id=v></canvas><svg id=leaders></svg></main>
+<section id=buildUI hidden><button id=prevStep aria-label="Previous step">‹</button><select id=stepList aria-label="Assembly step"></select><button id=nextStep aria-label="Next step">›</button><label>Fitted<input type=range id=separation min=0 max=100 value=100 aria-label="Part separation">Exploded</label><div id=notes></div></section>
+<section id=assembly hidden><select id=focusPart aria-label="Inspect assembly"><option value=body>Whole assembly</option><option value=deck>Main PCB</option><option value=servo>12 servos</option><option value=FR>FR · Front right</option><option value=FL>FL · Front left</option><option value=RR>RR · Rear right</option><option value=RL>RL · Rear left</option></select>Neutral pose · drag to rotate</section>
+<section id=controls><select id=motion aria-label="Select motion"><option value=fast>Fast trot · f</option><option value=weave>Slalom · v</option><option value=orbit>Body orbit · p</option><option value=walk>Walk · w</option><option value=reverse>Reverse</option><option value=left>Turn left</option><option value=right>Turn right</option><option value=sideL>Step left</option><option value=sideR>Step right</option><option value=leanL>Lean left</option><option value=leanR>Lean right</option><option value=hop>Micro-hop · ¼ speed</option></select><button id=play>Play</button><input aria-label="Playback" type=range min=0 max=149 value=0 id=seek><output id=reading></output></section><div id=stats></div>
+<footer><div id=hint>MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, wiring omitted.</div><small>DRAG TO ORBIT &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
+<script>
+const parts=PARTDATA,replays=FRAMESET,gl=v.getContext('webgl2',{antialias:true})
+if(!gl){hint.textContent="WebGL 2 is required. Try a hardware-accelerated browser.";throw "No WebGL2"}
+const prog=gl.createProgram()
+function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);gl.attachShader(prog,s)}
+shader(gl.VERTEX_SHADER,`#version 300 es
+in vec3 vert; uniform mat4 m;uniform vec3 eye,rt,up,ofs;uniform vec2 scale;uniform float shadow;
+out vec3 w;
+void main(){w=(m*vec4(vert,1.)).xyz+ofs;if(shadow>0.){w.xy+=vec2(-.11,.09)*w.z; w.z=.02;}vec3 p=w-vec3(0,0,75);gl_Position=vec4(vec2(dot(rt,p),dot(up,p))*scale,-dot(eye,p)/700.,1.);}`)
+shader(gl.FRAGMENT_SHADER,`#version 300 es
+precision highp float;in vec3 w;uniform vec3 col;uniform float shadow;out vec4 frag;
+void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));float l=.72+.35*dot(n,normalize(vec3(1.,-.6,1.6)))+.12*max(0.,n.z);frag=vec4(shadow>0.?col:col*l+.025,1.);}`)
+gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
+const U=k=>gl.getUniformLocation(prog,k),a=gl.getAttribLocation(prog,'vert')
+function buf(x){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,x,gl.STATIC_DRAW);return [b,x.length/3]}
+for(let p of parts)p[3]=buf(new Float32Array(Uint8Array.from(atob(p[3]),c=>c.charCodeAt(0)).buffer))
+let grid=[]
+for(let i=-20;i<=20;i++)grid.push(i*25,-500,0,i*25,500,0,-500,i*25,0,500,i*25,0)
+const floor=buf(new Float32Array(grid)),I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
+let az=-1.07,el=.25,zoom=1,mode=0,running=false,start=0
+function draw(buffer,m,col,ofs,sh,lines=false){gl.bindBuffer(gl.ARRAY_BUFFER,buffer[0]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)
+gl.uniformMatrix4fv(U("m"),false,m);gl.uniform3fv(U('col'),col);gl.uniform3fv(U('ofs'),ofs);gl.uniform1f(U('shadow'),sh);gl.drawArrays(lines?gl.LINES:gl.TRIANGLES,0,buffer[1])}
+const steps=STEPDATA
+steps.forEach((o,i)=>stepList.add(new Option(o.num+' / '+o.title,i)))
+function stepChange(){
+ let i=+stepList.value, st=steps[i], [x,y,z]=st.eye
+ prevStep.disabled=i==0;nextStep.disabled=i==steps.length-1
+ notes.textContent=st.notes
+ az=Math.atan2(y,x);el=Math.atan2(z,Math.hypot(x,y));pick='';zoom=1;separation.value=100;resize()
+}
+prevStep.onclick=()=>{stepList.selectedIndex--;stepChange()}
+nextStep.onclick=()=>{stepList.selectedIndex++;stepChange()}
+separation.oninput=()=>render()
+stepList.onchange=stepChange
+let pick='',drawVersion=0
+const add=(a,b)=>a.map((x,i)=>x+b[i]),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0)
+const corners=['FL','FR','RL','RR'],pins=[13,14,16,17,18,19,25,26,27,32,33,4]
+// Project displaced bounds first so the fitted and exploded views share a camera.
+function spread(w,h,rt,up){
+ const group=focusPart.value, W=v.clientWidth,H=v.clientHeight,small=W<610, pad=small?84:142
+ let targets=[],items=[],box=[Infinity,Infinity,-Infinity,-Infinity]
+ const proj=a=>[dot(rt,a),-dot(up,a)]
+ for(let [key,j,col,b,mid,bounds] of parts){
+  let leg=key.slice(0,2),li=corners.indexOf(leg),ft=leg[0]=='F'?1:-1,sd=leg[1]=='L'?1:-1,k=key.slice(2),ax='AHK'.indexOf(k[0]),i=3*li+ax
+  let ofs=[0,0,0],label='',info=''
+  let id=li>=0&&ax>=0&&k.endsWith('Servo')?leg+' '+k[0]+'  /  '+('0123456789AB'[i]):''
+  if(id)info=id+'   ·   GPIO '+pins[i]+'   ·   '+['Roll / foot out','Pitch / knee back','Knee / toe forward'][ax]+' on +'
+  const board=/^Main_/.test(key)
+  if(mode===3){
+   let st=steps[+stepList.value], entry=st.parts[key]
+   if(!entry)continue
+   ofs=entry[0].map(u=>u*separation.value/100)
+   if(entry[1])col=entry[1].slice(1).match(/../g).map(u=>parseInt(u,16)/255)
+   label=st.labs[key]||''
+  }else if(group=='body'){
+   if(li>=0){
+    ofs=[ft*27,sd*56,-45]
+    if(k=='Thigh')label=leg+' leg'
+   }else if(board){ofs=[0,0,64];if(key=='Main_FR4')label='Main PCB'}
+   else if(/^Nose_/.test(key)){ofs=[81,0,0];if(key=='Nose_FR4')label='ToF sensor'}
+   else {
+    const el={Hood:[0,0,122,'08 Hood'],Keel:[0,0,0,'01 Keel'],Battery:[0,0,33,'Pack'],FrontShell:[34,0,0,'10 Nose'],RearShell:[-34,0,0,'10 Rear'],FrontInsert:[62,0,0,'11 Mount'],RearInsert:[-62,0,0,'12 Tail'],FrontBlade:[0,35,9,'09 Blade'],RearBlade:[0,-35,9,'09 Blade']}[key]
+    if(!el)continue;ofs=el.slice(0,3);label=el[3]
+   }
+  }else if(group=='deck'){
+   // Move the removable controller and sensor as rigid groups.
+   if(!board)continue
+   ofs=[0,0,/^Main_(DevKitC|USB|WROOM)/.test(key)?52:/^Main_GY/.test(key)?28:key.startsWith('Main_screw')?18:0]
+   label=({Main_FR4:'Main PCB',Main_DevKitC:'ESP32',Main_GY521:'GY-521',Main_JP1:'JP1',Main_U7:'Logic 5V',Main_J10:'J10',Main_J16:'J16'})[key]||''
+  }else if(group=='servo'){
+   if(!id&&key!='Keel')continue
+   if(id){ofs=[ft*18,sd*[0,30,50][ax],ax==0?27:0];label=id;col=[[.16,.5,.55],[.8,.52,.07],[.21,.3,.43]][ax]}
+  }else{
+   if(leg!=group)continue
+   label=id||({Carrier:((li==0||li==3)?'03':'04')+' Carrier',Thigh:'05 Thigh',Cowl:'06 Cowl',Shin:'07'+leg[1]+' Shin',Sole:'Tread',AHorn:'A Arm',HHorn:'H Arm',KHorn:'K Arm'}[k]||'')
+   if(k.startsWith('A'))ofs=[ft*(k=='AHorn'?-21:k=='AHub'?6:-46),0,0]
+   else if(k!='Carrier'){
+    let step=k=='Cowl'?120:k=='Thigh'?55:k=='Shin'||k=='Sole'?108:ax==1?(k=='HHorn'?39:k=='HHub'?60:19):(k=='KHorn'?92:k=='KHub'?113:72)
+    ofs=[0,sd*step,-step*.087+(k=='Sole'?-11:k=='Cowl'?36:0)]
+   }
+  }
+  items.push([key,b,col,ofs])
+  if(label)targets.push({key,label,info,pt:proj(add(mid,ofs))})
+  for(let n=0;n<8;n++){
+   let [x,y]=proj(add(ofs,mid.map((_,a)=>bounds[n>>a&1][a])))
+   box=[Math.min(box[0],x),Math.min(box[1],y),Math.max(box[2],x),Math.max(box[3],y)]
+  }
+ }
+ let [l,t,r,bm]=box,S=zoom*.96*Math.min((W-2*pad)/(r-l),(H-20)/(bm-t)),cx=(r+l)/2,cy=(bm+t)/2
+ const offset=add([0,0,75],rt.map((value,i)=>-cx*value+cy*up[i]))
+ gl.uniform2f(U('scale'),2*S/W,2*S/H)
+ for(let [key,b,col,ofs] of items)draw(b,I,key==pick?[1,.22,.05]:pick?col.map(c=>.56+.31*c):col,add(ofs,offset),0)
+ let html='',yMin=15,yMax=H-15
+ targets.sort((a,b)=>a.pt[0]-b.pt[0])
+ for(let side of [0,1]){
+  let list=targets.slice(side?Math.ceil(targets.length/2):0,side?targets.length:Math.ceil(targets.length/2)).sort((a,b)=>a.pt[1]-b.pt[1])
+  let gap=Math.min(small?33:40,(yMax-yMin)/(list.length-1)),last=yMin-gap
+  list.forEach(({pt,key,label,info},i)=>{
+   const x=W/2+(pt[0]-cx)*S,y=H/2+(pt[1]-cy)*S,ty=Math.min(yMax-(list.length-1-i)*gap,Math.max(last+gap,y)),tx=side?W-pad+9:pad-9,x0=side?W-pad+5:5
+   last=ty
+   let color=key==pick?'#df481a':'#145967'
+   html+='<g data-part="'+key+'" style="cursor:pointer"><path fill="none" stroke="white" stroke-width="3" d="M'+tx+' '+ty+' L'+x+' '+y+'"/><path stroke="'+color+'" stroke-width="1.4" d="M'+tx+' '+ty+' L'+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="3.6" stroke="white" fill="'+color+'"/><rect x="'+x0+'" y="'+(ty-12)+'" width="'+(pad-10)+'" height="24" rx="5" fill="'+color+'"/><text text-anchor="middle" x="'+(x0+(pad-10)/2)+'" y="'+(ty+4)+'" fill="white" font-size="'+(small?10:13)+'" font-weight="600">'+label+'</text></g>'
+  })
+ }
+ leaders.innerHTML=html
+ let chosen=targets.find(t=>t.key==pick)
+ stats.textContent=chosen?(chosen.info||chosen.label+'   ·   '+chosen.key):mode==3?steps[+stepList.value].label:'Select a label to highlight the part. A / H / K = roll / pitch / knee. Last symbol = serial key.'
+}
+leaders.onclick=e=>{let key=e.target.closest('g')?.dataset.part;pick=pick==key?'':key;render()}
+function align(){
+ let g=focusPart.value
+ pick='';zoom=1;az=g=='deck'?-1.57:g=='servo'?-1.12:g=='body'?-.95:(g[1]=='L'?1:-1)*(g[0]=='R'?2.64:.5)
+ el=g=='deck'?.98:g=='body'?.42:.47;render()
+}
+focusPart.onchange=align
+
+function render(){
+const w=v.width,h=v.height,s=Math.min(w,h)*zoom/(mode==2?216:158)
+gl.viewport(0,0,w,h);gl.clearColor(.934,.957,.957,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
+let c=Math.cos(az),d=Math.sin(az),e=Math.cos(el),f=Math.sin(el)
+gl.uniform3f(U('eye'),e*c,e*d,f);gl.uniform3f(U('rt'),-d,c,0);gl.uniform3f(U('up'),-f*c,-f*d,e);gl.uniform2f(U('scale'),s/w,s/h)
+if(mode>=2)return spread(w,h,[-d,c,0],[-f*c,-f*d,e]);
+let i=+seek.value,[x,dy,yaw,roll,ms]=replays[motion.value][i];reading.textContent=(i*.02).toFixed(2)+' / 3 s'
+stats.textContent=({fast:'Fast trot',walk:'Walk',weave:'Slalom',orbit:'Body orbit'}[motion.value]||'Simulation')+' · simulation'+'  /  X '+x+' mm   ·   Y '+dy+' mm   ·   yaw '+yaw+'°   ·   roll '+roll+'°'+(motion.value=='hop'?'   /   Simulation only · firmware locked':'')
+if(mode!==2)draw(floor,I,[.82,.88,.88],[-x%25,-dy%25,0],1,true)
+for(let sh of mode!==2?[1,0]:[0])for(let [key,j,col,b] of parts){
+ if(mode==1&&key=='Hood')continue
+ let z=0,y=0,X=0
+ draw(b,ms[j],sh?[.78,.84,.85]:col,[X,y,z],sh)
+}}
+function resize(){v.width=v.clientWidth*Math.min(2,devicePixelRatio);v.height=v.clientHeight*Math.min(2,devicePixelRatio);render()}
+onresize=resize;new ResizeObserver(resize).observe(v);resize()
+v.onpointerdown=e=>v.setPointerCapture(e.pointerId)
+v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId)){az-=e.movementX*.01;el=Math.max(-1.5,Math.min(1.57,el+e.movementY*.01));render()}}
+v.onwheel=e=>{e.preventDefault();zoom=Math.min(3,Math.max(.55,zoom*Math.exp(-e.deltaY*.001)));render()}
+const msFrame=()=>motion.value=='hop'?80:20
+motion.onchange=()=>{stop();seek.value=motion.value=='hop'?39:0;az=motion.value.startsWith('lean')?-.12:-1.07;el=motion.value=='hop'?.02:motion.value=='left'||motion.value=='right'?1.04:.28;render();play.click()}
+function stop(){running=false;play.textContent='Play'}
+function animate(now,id){if(!running||id!=drawVersion)return;seek.value=Math.min(149,Math.floor((now-start)/msFrame()));render();if(+seek.value>=149)stop();else requestAnimationFrame(t=>animate(t,id))}
+play.onclick=()=>{if(running)return stop();running=true;play.textContent='Pause';start=performance.now()-(+seek.value==149?0:seek.value*msFrame());const id=++drawVersion;requestAnimationFrame(t=>animate(t,id))}
+seek.oninput=()=>{stop();render()}
+;[full,openD,apart,stepsBtn].forEach((b,j)=>b.onclick=()=>{mode=j;buildUI.hidden=j!=3;controls.hidden=j>=2;assembly.hidden=j!=2;leaders.innerHTML='';if(j>=2)stop();az=j==1?-1.57:-1.07;el=[.36,1.46,.4][j];zoom=1;document.querySelector('button.on').classList.remove('on');b.classList.add('on');hint.textContent=['MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, wiring omitted.','Nose at right. ESP32 in the middle, IMU at rear, six motor supplies on the sides, logic at front.','Select a corner for horns and handed parts. Separation is illustrative. See the guide for fitting order.','Slide toward Fitted to check orientation. Travel is illustrative. Follow the PDF for fasteners, power isolation and calibration.'][j];if(j==3)stepChange();else if(j==2){align();resize()}else resize()})
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()
+</script></html>

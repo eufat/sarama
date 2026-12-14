@@ -1,0 +1,21 @@
+﻿Part or allowance,Qty,IDR unit,IDR line,Reference listing,Assumptions
+MG90S 180 degree positional,12,35000,420000,https://shopee.co.id/Servo-Motor-RC-MG90S-MG90-MG-90S-Micro-ALL-Full-Metal-Gear-Box-Geared-Micro-Tower-Pro-TowerPro-180%C2%B0-180-Derajat-Servo-Saja-i.21375728.29882025789,"Allow 35k. Select all-metal with single-arm horn and hub screw, same batch. Avoid continuous rotation."
+ESP32 DevKitC V4 WROOM-32D 38 pin,1,105000,105000,https://shopee.co.id/ESP32-DEVKITC-V4-WROOM-32D-38Pin-CP2102%E2%80%93-Development-Board-WiFi-Bluetooth-Dual-Core-untuk-IoT-i.62956347.11988342718,"Allowance. CP2102 or CH340, original ESP32, no PSRAM, board at most 57 x 29 mm."
+GY-521 MPU6050,1,54000,54000,https://store.easyware.id/produk/modul-mpu-6050-gy-521-sensor-accelerometer-gyroscope-6-axis-i2c-3-5v-arduino-esp32-gerak-kemiringan-2-versi-pcb/,EasyWare. Use original option with 3.3 V interface.
+CNHL MiniStar XT30 2S 650 mAh 70C,1,129000,129000,https://www.blibli.com/p/cnhl-ministar-650mah-7-4v-2s-70c-lipo-battery-with-xt30-plug/ps--KLR-70002-00198,"Klinik Rasyid. 58 x 30 x 15 mm, 49 g nominal. Check actual dimensions."
+2S balance charger B3 Pro 800 mA,1,120000,120000,https://www.blibli.com/p/imax-rc-b3-pro-compact-balance-charger-lipo-lithium-2s-3s-7-4v-11-1v/ps--KLR-70002-00207,Only if your specific pack authorizes 0.8 A. Otherwise budget for adjustable unit at 0.5 A.
+2S per-cell adjustable buzzer,1,22500,22500,https://shopee.co.id/1-8S-Lipo-Battery-Low-Voltage-Buzzer-Alarm-Red-i.189362216.5420820004,Monitor on balance plug. Secure outside at rear.
+XT30 mating plug pair,1,16000,16000,https://buaya-aerotech.com/product/amass-xt30-upb/,Prefer inline with insulated pigtail. Check plug gender and polarity.
+5 A fuse + DC inline holder,1,25000,25000,https://www.blibli.com/p/sekring-sekering-tancap-mini-fuse-mobil-motor-truk-5-ampere-5a-orange/ps--PLO-60031-06060,Allowance includes holder. Size wiring for fuse and validate on bench.
+M2 machine screws + nuts,1,70000,70000,https://www.blibli.com/p/paket-baut-l-m2-m3-mur-400pcs-set-kunci-socket-bolt-nuts-hexagon-hex-screws-din912/ps--ASS-70128-04128,"Need 24 M2 x 8 with nuts and washers for ears, plus four M2 x 8 for the deck. Check kit counts."
+M2 thread-forming screws,1,20000,20000,https://www.blibli.com/p/sekrup-m2-cross-self-tapping-m2-screw-baut-kasar/ps--MAI-70336-00048,16 x 5 mm for A and H + 8 x 6 mm for K. Trim for actual horn. Buy spares.
+Harness and insulation,1,70000,70000,https://www.blibli.com/p/kabel-silikon-awg18-silicone-wire-18-awg-1-meter/is--ALS-71188-00127-00004,"18 AWG main pair, 22 AWG branches, signal wire, 12 servo plugs and sockets, removable logic-positive link, heat shrink."
+Grip and retention,1,50000,50000,,"Two 10 mm soft straps, hook-and-loop pads, structural tape, 0.5/2/2.5 mm foam pads, insulating fishpaper, ties, adhesive, 1 mm rubber tread."
+PETG allowance,1,65000,65000,,"Home printing from existing spools, allows trial pieces. Use black and yellow or paint one colour."
+Dual bare PCB batches,1,190000,190000,,USD 5 each at a planning rate of 19000. No shipping or ENIG upgrade.
+AP63205WU-7,1,75000,75000,,Allowance for 7 or a 10-piece order
+SWPA5040S4R7MT,1,50000,50000,,7 shielded inductors
+LGA12 sensor,1,100000,100000,,1 x ST VL53L0CXV0DH/1
+SMD passives + input capacitor,1,75000,75000,,Includes reasonable extra pieces and MOQ
+Headers and accessories,1,50000,50000,,"Sockets, shunt, headers, button and insulation"
+Subtotal before extras,,,1706500,,"Planning only. Add finish premiums, freight, tax, tools, stencil and assembly."

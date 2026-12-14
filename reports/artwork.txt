@@ -1,0 +1,86 @@
+Nose PASS | 26 pads, 4 vias, 7 nets including NC. Copper connectivity and isolation match the design.
+Finished holes (mm, plated) and counts {(0.35, True): 4, (0.9, True): 4}
+One closed perimeter. All drill centres and diameters matched. Both masks cover all vias. No Open/Short discrepancies detected by nominal artwork reconstruction.
+This is a geometry check, before plating and tolerance. No physical fabrication or electrical test.
+.gts mask windows 26 min mask dam 0.22
+.gbs mask windows 4 min mask dam 0.37
+.gtl copper gap (0.24049862920166054, 'GND', '3V3') edge 0.4004996240098063 GND area incl drills 71.91 %
+unassigned copper islands 0
+smallest ring to copper edge 0.2585
+.gbl copper gap (0.24049999999999724, 'GND', '3V3') edge 0.4004996240098063 GND area incl drills 87.59 %
+unassigned copper islands 0
+smallest ring to copper edge 0.3241
+net / segments / widths / layer lengths / via count
+['3V3', 16, '0.38 0.4 0.43', 31.838, 0, 0]
+['GND', 8, '0.3 0.34 0.38 0.42', 9.446, 0, 4]
+['SCL', 3, '0.25', 4.396, 0, 0]
+['SDA', 5, '0.25', 5.285, 0, 0]
+Main PASS | 270 pads, 119 vias, 70 nets including NC. Copper connectivity and isolation match the design.
+Finished holes (mm, plated) and counts {(0.35, True): 119, (1.05, True): 86, (1.75, True): 2, (2.5, False): 4}
+One closed perimeter. All drill centres and diameters matched. Both masks cover all vias. No Open/Short discrepancies detected by nominal artwork reconstruction.
+This is a geometry check, before plating and tolerance. No physical fabrication or electrical test.
+.gts mask windows 274 min mask dam 0.27
+.gbs mask windows 92 min mask dam 0.66
+.gtl copper gap (0.22499999999999432, '3V3', 'V2') edge 0.4004999999999938 GND area incl drills 62.95 %
+unassigned copper islands 0
+Mount -35 -12 copper to drilled edge 0.2505 nearest non-GND to axis 3.2309
+Mount 35 -12 copper to drilled edge 0.2505 nearest non-GND to axis 3.3739
+Mount -35 12 copper to drilled edge 0.2505 nearest non-GND to axis 3.125
+Mount 35 12 copper to drilled edge 0.2505 nearest non-GND to axis 3.05
+smallest ring to copper edge 0.1995
+Opposite .gtl SCL route length / over ground void 115.76 75.41
+Opposite .gtl SDA route length / over ground void 44.07 25.51
+Opposite .gtl DEV5 route length / over ground void 66.92 19.84
+Opposite .gtl 3V3 route length / over ground void 37.25 17.71
+Opposite .gtl BTN route length / over ground void 16.04 13.7
+.gbl copper gap (0.22500000000000853, 'GND', 'SDA') edge 0.4004999999999938 GND area incl drills 85.39 %
+unassigned copper islands 0
+Mount -35 -12 copper to drilled edge 0.2505 nearest non-GND to axis 4.56
+Mount 35 -12 copper to drilled edge 0.2505 nearest non-GND to axis 6.3273
+Mount -35 12 copper to drilled edge 0.2505 nearest non-GND to axis 3.6445
+Mount 35 12 copper to drilled edge 0.2505 nearest non-GND to axis 1.8874
+smallest ring to copper edge 0.1995
+Opposite .gbl SCL route length / over ground void 11.05 4.47
+Opposite .gbl SDA route length / over ground void 70.19 13.91
+Opposite .gbl 3V3 route length / over ground void 97.43 34.63
+Opposite .gbl BTN route length / over ground void 102.99 9.08
+3.8 mm head mask window clearance -35 -12 1.291
+3.8 mm head mask window clearance 35 -12 1.434
+3.8 mm head mask window clearance -35 12 1.434
+3.8 mm head mask window clearance 35 12 1.291
+Largest connected GND region on each layer, solid PTH assumption, no drilled voids
+.gtl 1370.48 ['A1.14', 'A1.20', 'A1.26', 'J10.3', 'J11.3', 'J12.3', 'J15.3', 'J18.3', 'J21.3', 'J2.2', 'J3.2']
+.gbl 5118.2 []
+Test continuous planar GND corridors from J1.2 to servo grounds with morphological erosion. PTH centers solid, no transitions between layers.
+.gtl 0.25 ['J1.2', 'J13.3', 'J14.3', 'J20.3', 'J19.3']
+.gtl 0.5 ['J1.2', 'J13.3', 'J14.3', 'J20.3', 'J19.3']
+.gtl 0.75 ['J1.2', 'J13.3', 'J14.3', 'J20.3', 'J19.3']
+.gtl 1.0 ['J1.2', 'J13.3', 'J14.3', 'J20.3', 'J19.3']
+.gtl 1.3 ['J1.2', 'J20.3', 'J19.3']
+.gbl 0.25 ['J1.2', 'J10.3', 'J11.3', 'J12.3', 'J15.3', 'J13.3', 'J14.3', 'J17.3', 'J16.3', 'J18.3', 'J21.3', 'J20.3', 'J19.3', 'J2.2', 'J3.2', 'J4.2']
+.gbl 0.5 ['J1.2', 'J10.3', 'J11.3', 'J15.3', 'J13.3', 'J14.3', 'J17.3', 'J16.3', 'J18.3', 'J21.3', 'J20.3', 'J19.3', 'J2.2', 'J3.2', 'J4.2']
+.gbl 0.75 ['J1.2', 'J10.3', 'J11.3', 'J15.3', 'J13.3', 'J14.3', 'J17.3', 'J16.3', 'J18.3', 'J21.3', 'J20.3', 'J19.3', 'J2.2', 'J3.2', 'J4.2']
+.gbl 1.0 ['J1.2', 'J10.3', 'J11.3', 'J15.3', 'J13.3', 'J14.3', 'J17.3', 'J16.3', 'J18.3', 'J21.3', 'J20.3', 'J19.3', 'J2.2', 'J3.2', 'J4.2']
+.gbl 1.3 ['J1.2', 'J10.3', 'J11.3', 'J15.3', 'J13.3', 'J14.3', 'J17.3', 'J16.3', 'J18.3', 'J21.3', 'J20.3', 'J19.3', 'J2.2', 'J3.2', 'J4.2']
+net / segments / widths / layer lengths / via count
+['3V3', 31, '0.25', 98.554, 37.245, 6]
+['DEV5', 10, '0.68', 0, 66.924, 0]
+['GND', 62, '0.4 0.53 0.6 0.8 0.9 1.25', 109.758, 0, 86]
+['IO27', 3, '0.25', 8.185, 8.15, 1]
+['SCL', 21, '0.25', 11.049, 115.758, 3]
+['SDA', 24, '0.25', 70.188, 44.07, 8]
+['V1', 8, '0.28 1.3 1.52', 29.239, 0, 0]
+['V7', 10, '0.28 1.05 1.3', 28.465, 0, 0]
+['VBAT', 34, '0.53 0.9 1.2 1.5 2.95 3.4', 226.444, 0, 0]
+VBAT step 0.2 nodes 14267 source A 3.895 mV min/max 0.0 22.039 copper loss mW 56.286
+mV relative to battery connector (VBAT positive = drop)
+J1.1=0.00 U1.3=20.78 U5.3=18.85 U2.3=14.36 U3.3=12.42 U6.3=10.26 U4.3=5.99 U7.3=22.04
+VBAT step 0.14 nodes 28788 source A 3.895 mV min/max 0.0 22.327 copper loss mW 57.442
+mV relative to battery connector (VBAT positive = drop)
+J1.1=0.00 U1.3=21.23 U5.3=19.23 U2.3=14.70 U3.3=12.65 U6.3=10.50 U4.3=6.14 U7.3=22.33
+GND step 0.2 nodes 222881 source A 3.895 mV min/max 0.0 6.056 copper loss mW 20.02
+mV relative to battery connector (VBAT positive = drop)
+A1.14=3.98 A1.20=5.39 A1.26=4.46 U1.4=5.37 J10.3=5.76 J11.3=5.76 U5.4=4.95 J12.3=5.69 J15.3=5.67 U2.4=3.88 J13.3=4.35 J14.3=4.36 U3.4=5.75 J17.3=6.06 J16.3=6.04 U6.4=4.22 J18.3=4.63 J21.3=4.64 U4.4=1.54 J20.3=3.66 J19.3=3.58 U7.4=5.37 J2.2=4.93 J3.2=4.69
+GND step 0.14 nodes 453375 source A 3.895 mV min/max 0.0 6.244 copper loss mW 20.418
+mV relative to battery connector (VBAT positive = drop)
+A1.14=3.99 A1.20=5.43 A1.26=4.48 U1.4=5.39 J10.3=5.79 J11.3=5.79 U5.4=4.97 J12.3=5.71 J15.3=5.69 U2.4=3.92 J13.3=4.39 J14.3=4.41 U3.4=5.92 J17.3=6.24 J16.3=6.23 U6.4=4.37 J18.3=4.80 J21.3=4.81 U4.4=1.61 J20.3=3.82 J19.3=3.74 U7.4=5.38 J2.2=4.96 J3.2=4.87
