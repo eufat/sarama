@@ -14,7 +14,7 @@ The design has passed digital checks. Physical fit, load capacity and walking sp
 
 ![sarama walking in the 3D viewer — simulated walk cycle](docs/sarama-walk.gif)
 
-Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html). The preview is 52 frames at 50 Hz, looping on one gait cycle.
+Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html). The preview loops one gait cycle at 50 Hz.
 
 ## Start here
 
