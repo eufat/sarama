@@ -16,6 +16,12 @@ The design has passed digital checks. Physical fit, load capacity and walking sp
 
 Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html). The preview loops one gait cycle at 50 Hz.
 
+## Exploded view
+
+![sarama exploded view with labeled parts](docs/sarama-exploded.png)
+
+Printed part numbers match the STL names in the [print folder](print/). The front-right leg is exploded; the other three corners are shown assembled. Main PCB carries the ESP32 and IMU, and Nose PCB carries the ToF sensor. The print set also includes two fit coupons.
+
 ## Start here
 
 1. Open [the 3D viewer](viewer/sarama.html) locally in a WebGL2 browser. Rotate the model, separate the parts or play a simulated motion.
