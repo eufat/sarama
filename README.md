@@ -20,12 +20,12 @@ Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html).
 
 ![sarama exploded view with labeled parts](docs/sarama-exploded.png)
 
-Printed part numbers match the STL names in the [print folder](print/). The front-right leg is exploded; the other three corners are shown assembled. Main PCB carries the ESP32 and IMU, and Nose PCB carries the ToF sensor. The print set also includes two fit coupons.
+Printed part numbers match the STL names in the [print folder](print/). The front-right leg is exploded; the other three corners are shown assembled. Main PCB carries the ESP32 and IMU, and Nose PCB carries the ToF sensor. The print set also includes two fit coupons. Both preview images show the earlier part shapes. The 3D viewer and manual show the current ones.
 
 ## Start here
 
 1. Open [the 3D viewer](viewer/sarama.html) locally in a WebGL2 browser. Rotate the model, separate the parts or play a simulated motion.
-2. Follow the [illustrated assembly manual](docs/sarama-assembly.pdf). Print pages 7 and 23 on A4 at 100% and measure the 50 mm bars. Test one servo with [plate A](print/A_fit.3mf) before printing the rest.
+2. Follow the [illustrated assembly manual](docs/sarama-assembly.pdf). Print pages 7 and 23 on A4 at 100% and measure the 50 mm bars. Test one servo with [plate A](print/A_fit.3mf) before printing the rest. Use the wall and infill settings on page 5. The load-bearing parts depend on them.
 3. Check the [Indonesia cost estimate](assembly/Indonesia-budget.csv). The planning subtotal is Rp1,706,500 before shipping, assembly and other extras. Confirm the delivered cost before ordering.
 
 | Need | Open |
@@ -36,6 +36,7 @@ Printed part numbers match the STL names in the [print folder](print/). The fron
 | Circuit drawings | [Main, A2](docs/sarama-main.pdf) · [Nose, A4](docs/sarama-nose.pdf) |
 | Separate PCB orders | [Fabrication ZIPs](electronics/fab/) · [Order notes](assembly/Fabricator-notes.txt) · [BOM and placement](assembly/) |
 | Calibration | [Wiring](assembly/Servo-wiring.csv) · [Worksheet](assembly/Calibration-worksheet.csv) |
+| Printed part strength | [Calculated safety factors and material data](reports/strength.md) |
 | Evidence and limitations | [Verification PDF](docs/sarama-verification.pdf) · [Test records](reports/) |
 
 ## Run tests

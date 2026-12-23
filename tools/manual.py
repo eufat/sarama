@@ -178,7 +178,7 @@ table(
         ["Servo hardware", "1 set", "See p. 17. Include 24 washers, 24 nuts and four PCB screws."],
         ["Main + Nose boards", "1 each", "Order on p. 6. Include the manual parts on pp. 11–12."],
         ["Retention", "1 set", "Two 10 mm straps, insulation sheet, 1 mm pack pad and tread."],
-        ["Tape and adhesive", "1 set", "0.25 / 0.30 / 0.50 / 2.0 / 2.5 thick. Test on PETG first."],
+        ["Tape and adhesive", "1 set", "0.25 / 0.30 / 0.50 / 2.0 thick. Test on PETG first."],
     ],
     24,
 )
@@ -298,14 +298,16 @@ for i, f in enumerate(sorted(Path("print").glob("*.3mf"))):
         "R",
     )
 table(
-    678,
-    [38, 203, 330],
+    667,
+    [38, 153, 330],
     [
-        ["PETG START POINT", "WALLS / INFILL", "POST-PROCESS"],
-        ["01, 03–05, 07L / R", "4 walls / 40%", "Deburr holes and cable slots."],
-        ["06, 08–12", "3 walls / 15%", "Dry-fit all covers before bonding."],
+        ["PETG START", "WALLS / SKINS / INFILL", "NOTE"],
+        ["01 keel", "8 walls / 4 skins / 40%", "Walls must fill the servo frames."],
+        ["05 thigh", "6 walls / 5 skins / 40%", "Rails face up. Deburr slots."],
+        ["03, 04, 07L / R", "4 walls / 4 skins / 40%", "Deburr holes and gussets."],
+        ["06, 08–12", "3 walls / 15%", "Dry-fit covers before bonding."],
     ],
-    21,
+    16,
 )
 foot(
     "Count 24 installed prints plus 2 coupons. Reject layer separation, warped posts and cracked ears. Split plates into smaller jobs if needed. Keep all parts at 100%."
@@ -1406,7 +1408,7 @@ steps(
     sz=9.7,
 )
 foot(
-    "The IMU has only 0.45 mm nominal clearance to the rear wall. If your module cannot sit flat with these axes, resolve the fit and axis mapping before powering the legs.",
+    "The IMU has 1.65 mm nominal clearance to the rear wall. If your module cannot sit flat with these axes, resolve the fit and axis mapping before powering the legs.",
     True,
 )
 start(
@@ -1609,7 +1611,7 @@ render(
     70,
 )
 for i, (name, thick) in enumerate(
-    [("06   Cowl", "2.5 foam strips"), ("08   Hood", "0.5 rail tape"), ("09   Blade", "0.30 tape")]
+    [("06   Cowl", "0.5 foam on rails"), ("08   Hood", "0.5 rail tape"), ("09   Blade", "0.30 tape")]
 ):
     x = 31 + 180 * i
     mid(x + 84, 437, name, 10.2)
@@ -1625,7 +1627,7 @@ table(
     [39, 150, 235],
     [
         ["PART", "QTY", "CONTACT AREA"],
-        ["06 cowl", "4", "Outer thigh. Keep tape clear of horn screws and wire slots."],
+        ["06 cowl", "4", "0.5 foam on both thigh rails. Keep clear of screws and slots."],
         ["08 hood", "1", "Two upper rail lips. Clear vents, antenna and USB access."],
         ["09 blade", "2", "Lower side walls. Leave moving wires and openings clear."],
     ],

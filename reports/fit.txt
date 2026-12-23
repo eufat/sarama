@@ -7,22 +7,22 @@ RearShell RearInsert gap 0 overlap mm2 679.99
 Keel RearBlade gap 0.3 overlap mm2 1282.04
 FrontInsert Nose_FR4 gap 0.25 overlap mm2 166.01
 Keel Battery gap 1 overlap mm2 1736.55
-FLThigh FLCowl gap 2.5 overlap mm2 960.61
-FRThigh FRCowl gap 2.5 overlap mm2 960.61
-RLThigh RLCowl gap 2.5 overlap mm2 960.61
-RRThigh RRCowl gap 2.5 overlap mm2 960.61
+FLThigh FLCowl gap 2.5 overlap mm2 387.44
+FRThigh FRCowl gap 2.5 overlap mm2 387.44
+RLThigh RLCowl gap 2.5 overlap mm2 387.44
+RRThigh RRCowl gap 2.5 overlap mm2 387.44
 All four keel pilots checked at both ends
 -35 12 2.5 pilot 1.70 x 9.50
 35 12 2.5 pilot 1.70 x 9.50
 -35 -12 2.5 pilot 1.70 x 9.50
 35 -12 2.5 pilot 1.70 x 9.50
-FL [[1.907, 16.556, -139.789], [148.885, 91.04, 25.338]]
-FR [[1.907, -91.04, -139.789], [148.885, -16.556, 25.338]]
-RL [[-164.093, 16.556, -139.789], [-17.115, 91.04, 25.338]]
-RR [[-164.093, -91.04, -139.789], [-17.115, -16.556, 25.338]]
-FL FR separating plane margin 33.1114
+FL [[1.907, 21.01, -139.789], [148.885, 91.04, 25.338]]
+FR [[1.907, -91.04, -139.789], [148.885, -21.01, 25.338]]
+RL [[-164.093, 21.01, -139.789], [-17.115, 91.04, 25.338]]
+RR [[-164.093, -91.04, -139.789], [-17.115, -21.01, 25.338]]
+FL FR separating plane margin 42.019
 FL RL separating plane margin 19.0217
-FL RR separating plane margin 33.1114
-FR RL separating plane margin 33.1114
+FL RR separating plane margin 42.019
+FR RL separating plane margin 42.019
 FR RR separating plane margin 19.0217
-RL RR separating plane margin 33.1114
+RL RR separating plane margin 42.019
