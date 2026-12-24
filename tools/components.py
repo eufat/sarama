@@ -7,14 +7,14 @@ import re
 R = Path(__file__).resolve().parents[1]
 os.chdir(R)
 G = tr.load_scene("models/sarama.glb").geometry
-hw = re.sub(r"\s+", "", Path("firmware/sarama/sarama.ino").read_text())
+hw = re.sub(r"\s+", "", "".join(Path("firmware/sarama", f).read_text() for f in ("sarama.ino", "pwm.h")))
 
 
 def table(f):
     return list(csv.DictReader(open(f, encoding="utf-8-sig")))
 
 
-for B, dx, dy in [("Main", 49, 37), ("Nose", 7, 11)]:
+for B, dx, dy in [("Main", 38, 30.5), ("Nose", 7, 11)]:
     D = json.load(open("electronics/" + B + ".json"))
     A = Path("assembly") / B
     P = D["parts"]
@@ -31,31 +31,49 @@ for B, dx, dy in [("Main", 49, 37), ("Nose", 7, 11)]:
         check(
             "A1",
             None,
-            "3V3 - - - - - IO32 IO33 IO25 IO26 IO27 IO14 - GND IO13 - - - DEV5 GND BTN SCL - - SDA GND IO19 IO18 - IO17 IO16 IO4 - - - - - -",
+            "3V3 - - - - - - - TXB RXB SDA - - SCL - - - - OE DEV5 - - VSEN - - - - - - - - - - - - - BTN - - GND",
         )
         check("J1", None, "VBAT GND")
-        check("JP1", None, "V7 DEV5")
+        check("JP1", None, "V5 DEV5")
         for j in ["J2", "J3"]:
             check(j, None, "3V3 GND SCL SDA")
         check("J4", None, "BTN GND")
-        check("R1", "2k2", "3V3 SCL")
-        check("R2", "2k2", "3V3 SDA")
+        check("J5", None, "DEV5 GND TXB RXB")
+        check("R1", "2k2", "SCL 3V3")
+        check("R2", "2k2", "SDA 3V3")
         check("R3", "10k", "3V3 BTN")
+        check("R4", "4k7", "OE 3V3")
+        check("R5", "39k", "VSEN VBAT")
+        check("R6", "10k", "VSEN GND")
         check("C1", "100n 25V", "3V3 GND")
-        assert "Wire.begin(21,22,400000)" in hw and "BTN=23" in hw
-        gp = list(map(int, re.search(r"pins\[\]=\{([^}]+)", hw)[1].split(",")))
-        for i, (key, rail) in enumerate(zip("0123456789AB", "115225336446")):
-            check("R" + str(i + 10), "330", f"IO{gp[i]} S{key}")
+        check("C2", "100n 25V", "3V3 GND")
+        check("C3", "10u 25V", "3V3 GND")
+        check("C4", "100n 25V", "VSEN GND")
+        # LED0 to LED11 follow the key order. LED12 to LED15 stay open.
+        led = " ".join("P" + k for k in "0123456789AB")
+        check(
+            "U1",
+            "PCA9685PW",
+            f"GND GND GND GND GND {led[:23]} GND {led[24:]} - - - - OE GND GND SCL SDA 3V3",
+        )
+        assert "Wire.begin(8,9,400000)" in hw and "BTN=21" in hw and "OE=14" in hw
+        assert "VSENSE=1" in hw and "Serial1.begin(460800,SERIAL_8N1,18,17)" in hw
+        assert re.search(r"channel\[\]=\{([^}]+)", hw)[1] == ",".join(map(str, range(12)))
+        for i, key in enumerate("0123456789AB"):
+            rail = i // 3 + 1
+            check("R" + str(i + 10), "330", f"P{key} S{key}")
             check("R" + str(i + 30), "10k", f"GND S{key}")
             check("J" + str(i + 10), None, f"S{key} V{rail} GND")
-        for j in range(1, 8):
-            check(f"U{j}", "AP63205WU-7", f"V{j} VBAT VBAT GND SW{j} BST{j}")
-            check(f"L{j}", "4.7uH", f"SW{j} V{j}")
-            check(f"C{j}1", "10u 25V", "VBAT GND")
-            check(f"C{j}2", "100n 25V", "VBAT GND")
-            check(f"C{j}3", "100n 25V", f"BST{j} SW{j}")
-            for i in [4, 5]:
-                check(f"C{j}{i}", "22u 16V", f"GND V{j}")
+        for j in range(1, 5):
+            check(f"J{j + 5}", None, f"V{j} GND")
+            check(f"C{j}0", "470u 16V", f"V{j} GND")
+        check("U5", "AP63205WU-7", "V5 VBAT VBAT GND SW5 BST5")
+        check("L5", "4.7uH", "SW5 V5")
+        check("C51", "10u 25V", "VBAT GND")
+        check("C52", "100n 25V", "VBAT GND")
+        check("C53", "100n 25V", "BST5 SW5")
+        for i in [4, 5]:
+            check(f"C5{i}", "22u 16V", "GND V5")
     else:
         check("U1", "VL53L0CXV0DH/1", "3V3 GND GND GND XSHUT GND IRQ - SDA SCL 3V3 GND")
         check("C1", "100n 16V", "3V3 GND")

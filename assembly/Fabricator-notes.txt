@@ -3,7 +3,7 @@ SARAMA r0.1   /   PROTOTYPE RFQ
 Quote two separate designs. Please combine delivery if possible.
 Single units, green solder mask, white legend, routed edges, both sides tented vias, electrical test. One closed .gm1 outline per design. All dimensions and Excellon drills are metric. Keep any order number on the back clear of exposed copper. No impedance control, edge plating, gold fingers, via filling or blind vias.
 
-Main    98 x 74 mm     2-layer FR4    1.6 mm    1 oz    lead-free HASL
+Main    76 x 61 mm     2-layer FR4    1.6 mm    1 oz    lead-free HASL
 Quote 2 oz as a separate alternative subject to DFM at 0.20 mm clearance.
 Keep the four 2.50 mm mounting holes unplated. Other drill file plated.
 
@@ -13,7 +13,7 @@ All holes plated. Please advise if a production panel is required.
 Optional separate quote for one first article of each, top SMT only.
 Use the corresponding board's SMT-BOM.csv, SMT-Centroids-mm.csv and front paste Gerber with that board's fabrication ZIP. Leave sockets, through holes, external modules, headers and wires for hand fitting. Confirm any substitutions, stencil changes and orientation before production. Add panel rails, tooling and fiducials as needed on waste material. Return depanelized.
 
-Centroids in mm from lower left of the overall bounding box with top facing up. +X right, +Y up. Rotation CCW. To obtain absolute Gerber positions add (51, -137) for Main or (93, -111) for Nose. Use supplied pin 1 coordinates and assembly map when matching feeder orientation. Some KiCad footprints contain rotated pad geometry directly. Verify the first-article placement image before assembly.
+Centroids in mm from lower left of the overall bounding box with top facing up. +X right, +Y up. Rotation CCW. To obtain absolute Gerber positions add (62, -130.5) for Main or (93, -111) for Nose. Use supplied pin 1 coordinates and assembly map when matching feeder orientation. Some KiCad footprints contain rotated pad geometry directly. Verify the first-article placement image before assembly.
 
-Main U1–U7 must be AP63205WU-7 fixed 5 V. Confirm whether to populate Main R1/R2 after checking parallel pull-ups on the customer's IMU module. The BOM assumes both fitted.
+Main U1 must be PCA9685PW in TSSOP28, pin 1 toward the USB end on the right. Main U5 must be AP63205WU-7 fixed 5 V. Confirm whether to populate Main R1/R2 after checking parallel pull-ups on the customer's IMU module. The BOM assumes both fitted.
 Nose U1 must be ST VL53L0CXV0DH/1 with protective liner. Follow ST DS11555 dry reflow and optical handling instructions. No wash, no coating, no contact with apertures. Leave liner on for delivery. Please inspect hidden joints and verify orientation. Nose R1/R2 always fitted.

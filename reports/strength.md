@@ -4,42 +4,45 @@ Calculated, not physically tested. Values come from linear finite-element models
 
 ## Result
 
-Safety factor (SF) is strength divided by peak stress. Below 1 the part is expected to fail at that load. Each pair is before → after. The settings are those on page 3 of the manual. "Before" uses 4 walls, 4 skins and 40% infill.
+Safety factor (SF) is strength divided by peak stress. Below 1 the part is expected to fail at that load. Mass is the solid volume times filament density, an upper bound for the page 3 settings.
 
-| Part | Mass each, g | Gait SF | Overload SF | Servo stall SF | Fatigue SF, 1e6 cycles |
-|---|---|---|---|---|---|
-| 03/04 carrier, PETG | 4.58 → 4.59 | 1.26 → 2.56 | 1.69 → 3.30 | 2.34 → 4.35 | 0.21 → 0.43 |
-| 01 keel, PETG | 51.5 → 49.6 | 2.26 → 3.46 | 1.98 → 2.99 | 6.16 → 9.64 | 0.41 → 0.62 |
-| 05 thigh, PETG | 5.64 → 6.26 | 4.85 → 7.29 | 2.12 → 2.60 | 5.89 → 7.61 | 0.89 → 1.30 |
-| 07 shin, PETG | 4.46 → 4.48 | 4.94 → 8.67 | 2.57 → 4.82 | 10.0 → 14.7 | 1.10 → 1.88 |
-| 03/04 carrier, PETG-CF | 4.51 → 4.52 | 2.77 → 4.82 | 3.66 → 6.18 | 4.93 → 7.83 | 0.46 → 0.82 |
-| 01 keel, PETG-CF | 50.7 → 48.9 | 2.62 → 4.21 | 2.29 → 3.66 | 8.79 → 14.1 | 0.47 → 0.76 |
-| 05 thigh, PETG-CF | 5.55 → 6.16 | 5.93 → 9.37 | 2.54 → 3.02 | 7.16 → 8.86 | 1.09 → 1.50 |
-| 07 shin, PETG-CF | 4.39 → 4.41 | 6.21 → 10.5 | 3.23 → 5.82 | 12.5 → 17.3 | 1.38 → 2.27 |
+| Part | Mass each, g | Slow gait SF | Rapid gait SF | Overload SF | Servo stall SF | Fatigue SF, 1e6 cycles |
+|---|---|---|---|---|---|---|
+| 03/04 carrier, PETG | 22.8 | 1.81 | 0.77 | 1.37 | 2.73 | 0.38 |
+| 01 keel, PETG | 97.1 | 5.41 | 2.28 | 2.61 | 5.21 | 1.13 |
+| 05 thigh, PETG | 20.2 | 1.61 | 0.83 | 1.17 | 2.30 | 0.39 |
+| 07 shin, PETG | 13.4 | 5.10 | 3.26 | 3.20 | 4.54 | 1.29 |
+| 03/04 carrier, PETG-CF | 22.5 | 3.62 | 1.54 | 2.73 | 5.46 | 0.76 |
+| 01 keel, PETG-CF | 95.6 | 6.90 | 2.91 | 3.33 | 6.66 | 1.45 |
+| 05 thigh, PETG-CF | 19.9 | 2.66 | 1.32 | 1.88 | 3.76 | 0.63 |
+| 07 shin, PETG-CF | 13.2 | 8.11 | 4.19 | 4.30 | 6.69 | 2.00 |
 
-The design targets were gait 4, overload 3 and fatigue 1. In PETG the carrier misses gait and fatigue, the keel misses gait and fatigue, and the thigh misses overload. In PETG-CF only carrier and keel fatigue miss.
+The design targets are slow gait 4, overload 3 and fatigue 1. **The leg parts miss them.** MG996R legs carry about three times the mass of the MG90S version on the same style of plate and horn.
 
-With PETG layer strength one standard deviation low (12.6 MPa), the new gait SF is 1.70 for the carrier, 2.29 for the keel, 4.83 for the thigh and 6.61 for the shin. The earlier carrier drops to 0.84.
+- **Print 03, 04 and 05 in PETG-CF.** In plain PETG the rapid gaits (keys f and v) give 0.77 for the carrier and 0.83 for the thigh, so a break is expected. Do not run f or v on plain PETG legs.
+- In PETG-CF all rapid gait factors are above 1, but the margin on the thigh is only 1.32.
+- Fatigue stays below 1 for the carrier and thigh in both materials. Treat them as wear parts. Inspect them after each session and replace them at the first white line.
 
-Foot deflection under a 10 N side load, one part flexible at a time: carrier 3.77 → 2.35 mm, keel 3.03 → 2.74 mm, thigh 26.3 → 11.7 mm, shin 7.00 → 2.92 mm.
+With PETG layer strength one standard deviation low (12.6 MPa), the slow gait SF is 1.20 for the carrier, 4.32 for the keel, 1.06 for the thigh and 3.38 for the shin.
 
-## What changed
+Displacement of the loaded face for 10 N at the foot, one part flexible at a time: carrier 0.23 mm, keel 0.13 mm, thigh 1.88 mm, shin 1.03 mm.
 
-- **Carrier.** End gussets, a 5.5 mm inner chamfer and a thicker pad with two screw pockets. The pockets accept horn holes at 5.6–7.3 and 13.7–15 mm, because purchased horns vary. A single open slot would cut the gait SF to 2.18. It prints pad down as before.
-- **Keel.** A 3.2 mm frame behind each servo window, floor gussets and rail ramps. Stock came out of the floor, side walls and centre bulkhead. It needs 8 walls. At 4 walls and 40% its overload SF falls to about 2.3, and at 3 walls and 15% it is weaker than the earlier keel.
-- **Thigh.** Two 2 mm rails on the outer face. The cowl sits on them with 0.5 mm foam. The tie slots moved from 7 to 4.2 mm off centre.
-- **Shin.** A straight plate with a tapered spine that forks around the horn screws. Left and right are now the same shape.
+## Shape
 
-Joint axes, 62 and 65 mm link lengths, horn and servo seats, screw positions and screw lengths are unchanged. The clearance grid (1,372 poses) and the 12-mode replay report no collisions. The smallest moving gap is 3.70 mm, previously 3.56 mm.
-
-Total robot mass rises by about 0.7 g. With the part masses applied to the gait simulator over 11 modes, 13 seeds and two load cases, no run fell and joint angles differed by at most 1.5° RMS. Travel stayed within 3%, except weave under the stressed case, which lost 11%.
+- **Carrier.** 3 mm flanges tie a 9 mm horn block to the ear plate. An open slot over the 5 mm seat takes horn holes from 8.8 to 17.2 mm. It prints pad down. The peak sits at the slot edge beside the hub opening, across the layers.
+- **Keel.** Frames of 5 mm behind each servo window, floor gussets and tied board posts. It needs the wall count on page 3 of the manual.
+- **Thigh.** Two 3 mm rails on the outer face, closed in to the screw slot around the hip horn. The cowl sits on them with 0.5 mm foam. The peak moves between the horn seat and the top corners of the knee servo window.
+- **Shin.** A straight plate with a tapered spine that forks around the horn screws. Left and right are the same shape apart from the foot boss.
 
 ## Loads
 
-- **Gait.** Largest foot forces recorded in the simulator over 13 modes and 14 runs per mode. The peak is 13 N.
-- **Overload.** 15 N on one foot in any direction, about three times the robot's weight. It is reduced where it would load a servo beyond twice stall, because the gears yield first.
-- **Stall.** One MG90S at 2.2 kgf·cm (its 6 V figure, higher than the 5 V rail gives) against a jammed foot.
-- **Fatigue.** Nominal walk and fast gait, with 15% of static strength allowed at 1e6 cycles. Published PETG tests stop below 2e5 cycles, so this is an extrapolation. No test across the layers was found, and that direction governs the carrier and keel. The same 15% is applied to PETG-CF without data.
+- **Slow gait.** Largest foot forces in the simulator for walk, reverse, turns, leans, side steps, orbit and stand, four runs per mode plus two stressed walks. The peak is 32 N.
+- **Rapid gait.** The same for fast trot and slalom. The peak is 62 N. It is one 2 ms simulator step with a rigid floor and foot, so a real tread should soften it. The simulator does not flex the leg.
+- **Overload.** 43 N on one foot in any direction, about three times the robot's weight. It is reduced where it would load a servo beyond twice stall, because the gears yield first.
+- **Stall.** One MG996R at 11 kgf·cm (its 6 V figure) against a jammed foot.
+- **Fatigue.** Nominal walk, with 15% of static strength allowed at 1e6 cycles. Published PETG tests stop below 2e5 cycles, so this is an extrapolation. The same 15% is applied to PETG-CF without data.
+
+Horn joints are held only at the two arm screws' strip, so the hub screw's help is ignored. Stress within 1.5 mm of a held or loaded face is excluded, and the highest 0.02% of the volume is dropped to avoid mesh spikes. Bare results are for solid parts.
 
 ## Material data
 
@@ -67,14 +70,14 @@ Tests follow ISO 527, 178, 179 and 75 (Ultimaker tensile: ASTM D3039; hardness: 
 
 ## Limits
 
-- Peak stress moves by about 5–10% with mesh size. Treat smaller differences as noise.
-- Screw joints are modelled as bonded. Preload, creep, slip, the nylon horn and the servo gears are not checked. Retighten the ear and horn screws after the first hour.
-- The model was checked against tensile and three-point bending formulas and agreed within about 1%.
+- Peak stress moves by up to about 10% with mesh size, and the thigh and carrier overload values by up to 25%. Treat smaller differences as noise.
+- Screw joints are modelled as bonded. Preload, creep, slip, the nylon horn and the servo gears are not checked. The nylon horn may be the weakest link with this servo. Retighten the ear and horn screws after the first hour.
+- Infill below 100% lowers these values.
 - Sharp impacts, heat softening and moisture are not modelled.
 
 ## Bench check
 
 1. Print one spare carrier and one thigh from the same spool and settings.
 2. Bolt each to a horn on a fixed block, as on the robot. Hang a slowly filled container from the servo ears, across the thin direction.
-3. Compare the breaking load with an earlier-shape print. A break along flat layer lines points to weak layer bonding. Dry the filament, raise the nozzle temperature and reduce fan speed.
+3. Compare the breaking load between PETG and PETG-CF prints. A break along flat layer lines points to weak layer bonding. Dry the filament, raise the nozzle temperature and reduce fan speed.
 4. Inspect the carrier corners and keel servo screws for white lines after each session.

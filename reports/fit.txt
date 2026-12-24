@@ -1,28 +1,29 @@
-Keel Hood gap 0.45 overlap mm2 182.0
-Keel FrontShell gap 2 overlap mm2 166.27
-FrontShell FrontInsert gap 0 overlap mm2 679.99
-Keel FrontBlade gap 0.3 overlap mm2 1282.04
-Keel RearShell gap 2 overlap mm2 166.27
-RearShell RearInsert gap 0 overlap mm2 679.99
-Keel RearBlade gap 0.3 overlap mm2 1282.04
-FrontInsert Nose_FR4 gap 0.25 overlap mm2 166.01
-Keel Battery gap 1 overlap mm2 1736.55
-FLThigh FLCowl gap 2.5 overlap mm2 387.44
-FRThigh FRCowl gap 2.5 overlap mm2 387.44
-RLThigh RLCowl gap 2.5 overlap mm2 387.44
-RRThigh RRCowl gap 2.5 overlap mm2 387.44
+Keel Hood gap 0.45 overlap mm2 388.89
+Keel FrontShell gap 2 overlap mm2 262.93
+FrontShell FrontInsert gap 0 overlap mm2 237.12
+Keel FrontBlade gap 0.3 overlap mm2 598.06
+Keel RearShell gap 2 overlap mm2 262.93
+RearShell RearInsert gap 0 overlap mm2 237.12
+Keel RearBlade gap 0.3 overlap mm2 598.06
+FrontInsert Nose_FR4 gap 0.25 overlap mm2 166.0
+Keel Battery gap 2.6 overlap mm2 2180.12
+Battery UBEC gap 1.0 overlap mm2 2380.0
+FLThigh FLCowl gap 0.5 overlap mm2 90.27
+FRThigh FRCowl gap 0.5 overlap mm2 90.27
+RLThigh RLCowl gap 0.5 overlap mm2 90.27
+RRThigh RRCowl gap 0.5 overlap mm2 90.27
 All four keel pilots checked at both ends
--35 12 2.5 pilot 1.70 x 9.50
-35 12 2.5 pilot 1.70 x 9.50
--35 -12 2.5 pilot 1.70 x 9.50
-35 -12 2.5 pilot 1.70 x 9.50
-FL [[1.907, 21.01, -139.789], [148.885, 91.04, 25.338]]
-FR [[1.907, -91.04, -139.789], [148.885, -21.01, 25.338]]
-RL [[-164.093, 21.01, -139.789], [-17.115, 91.04, 25.338]]
-RR [[-164.093, -91.04, -139.789], [-17.115, -21.01, 25.338]]
-FL FR separating plane margin 42.019
-FL RL separating plane margin 19.0217
-FL RR separating plane margin 42.019
-FR RL separating plane margin 42.019
-FR RR separating plane margin 19.0217
-RL RR separating plane margin 42.019
+-18.3 27.3 2.5 pilot 1.70 x 9.50
+18.3 27.3 2.5 pilot 1.70 x 9.50
+-18.3 -27.3 2.5 pilot 1.70 x 9.50
+18.3 -27.3 2.5 pilot 1.70 x 9.50
+FL [[8.289, 17.995, -172.764], [185.462, 124.904, 43.506]]
+FR [[8.289, -124.904, -172.764], [185.462, -17.995, 43.506]]
+RL [[-203.711, 17.995, -172.764], [-26.538, 124.904, 43.506]]
+RR [[-203.711, -124.904, -172.764], [-26.538, -17.995, 43.506]]
+FL FR separating plane margin 35.9892
+FL RL separating plane margin 34.8271
+FL RR separating plane margin 35.9892
+FR RL separating plane margin 35.9892
+FR RR separating plane margin 34.8271
+RL RR separating plane margin 35.9892

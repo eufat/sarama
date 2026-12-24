@@ -18,3 +18,4 @@ tflite==2.18.0
 flatbuffers==26.12.11
 ai-edge-litert==2.4.1
 platformio==6.2.0
+intelhex==2.3.0

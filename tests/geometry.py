@@ -27,10 +27,10 @@ for p in Path("print").glob("*.3mf"):
 model = tr.load_scene("models/sarama.glb")
 groups = json.loads(Path("cad/groups.json").read_text())
 assert set(model.geometry) == set(groups) and set(groups.values()) == set(tags)
-assert 0.2 < max(model.extents) < 0.3
+assert 0.25 < max(model.extents) < 0.32
 for i, name in enumerate(legs):
     for mat in transforms(i, (a0, h0, k0)):
         assert np.allclose(mat, np.eye(4))
     for j, body in zip("AHK", ["base", name + "A", name + "H"]):
         assert groups[name + j + "Servo"] == body and groups[name + j + "Horn"] == name + j
-print(len(summary), "STLs, six plates and", len(groups), "assembled geometries checked")
+print(len(summary), "STLs, seven plates and", len(groups), "assembled geometries checked")

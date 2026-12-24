@@ -17,18 +17,29 @@ from pose import a0, h0, k0, legs
 G = tr.load_scene("models/sarama.glb").geometry
 AX = json.load(open("cad/axes.json"))
 groups = json.load(open("cad/groups.json"))
-STACK, OFFSET, PITCH = 12.5, 5.3, 27.8
-# Purchased hardware, mm. M2 nut across corners, Ø4.5 washer and Ø3.8 head as in the manual.
-EAR, WASHER, NUT = 2.3, 0.3, 1.6
-R_WASHER, R_NUT, R_HEAD = 2.25, 2.16, 1.9
+STACK, OFFSET, PITCH, ACROSS = 21.0, 10.0, 49.5, 10.0
+# Purchased hardware, mm. M3 nut across corners, Ø7 washer and Ø5 horn screw head as in the manual.
+EAR, WASHER, NUT = 2.5, 0.5, 2.4
+R_WASHER, R_NUT, R_HEAD = 3.5, 3.18, 2.5
+R_BORE, R_HUB = 1.7, 5.0
+DECK = 33.0  # Main underside
+# Screw name to the end of the case (x) and the side across it (y)
+EARS = {-1: (-1, -1), 1: (1, -1), -2: (-1, 1), 2: (1, 1)}
+
+
+def ear_xy(b):
+    n, m = EARS[int(b)]
+    return OFFSET + n * PITCH / 2, m * ACROSS / 2
+
+
 # host part, driven part, their stock at the screws, horn screw length
 JOINTS = dict(
-    A=("Keel", "Carrier", 3.2, 3.2, 5),
-    H=("Carrier", "Thigh", 3.2, 3.2, 5),
-    K=("Thigh", "Shin", 3.2, 4.0, 6),
+    A=("Keel", "Carrier", 5, 5, 8),
+    H=("Carrier", "Thigh", 5, 5, 8),
+    K=("Thigh", "Shin", 5, 6, 8),
 )
-# Usable horn hole radii. The inner limit keeps 1.15 mm of stock beside the hub opening.
-HOLES = (5.6, 6.3, 7, 7.3, 13.7, 14, 15)
+# Usable horn hole radii. The inner limit keeps 2.5 mm of stock beside the hub opening.
+HOLES = (8.8, 9.5, 11, 12.8, 14.5, 16.7, 17.3)
 fails = []
 
 
@@ -69,7 +80,7 @@ class Probe:
 
     def __init__(self, mesh, F, o):
         t = (mesh.triangles - o) @ F.T
-        near = (t.min(1) < [30, 30, 40]).all(1) & (t.max(1) > [-30, -30, -40]).all(1)
+        near = (t.min(1) < [60, 60, 70]).all(1) & (t.max(1) > [-60, -60, -70]).all(1)
         self.t = t if o.any() == 0 else t[near]
 
     def ray(self, p, d):
@@ -125,26 +136,27 @@ def servo_mounts(leg):
         P = Probe(part, F, o)
         servo = Probe(G[leg + j + "Servo"], F, o)
         row = []
-        for b in (-1, 1):
-            x = OFFSET + b * PITCH / 2
+        for b in EARS:
+            x, y = ear_xy(b)
             name = f"{leg}{j} ear{b:+d}"
-            bore = np.array([P.radii(x, 0, z) for z in (-0.2, -1.6, -3.0)])
-            need(abs(bore - 1.175).max() < 0.02, name, "bore", bore.min(), bore.max())
-            seat(P, x, 0, (1.35, 1.75, 2.1), -stock, 0, name + " washer")
+            bore = np.array([P.radii(x, y, z) for z in (-0.2, -2.5, 0.2 - stock)])
+            need(abs(bore - R_BORE).max() < 0.02, name, "bore", bore.min(), bore.max())
+            seat(P, x, y, (2.1, 2.8, 3.4), -stock, 0, name + " washer")
             # Open radius beside the washer and nut. 99 means no print beside them.
-            nut = min(P.radii(x, 0, -stock - WASHER - d).min() for d in (0.05, 0.8, 1.55))
-            wash = P.radii(x, 0, -stock - 0.15).min()
+            nut = min(P.radii(x, y, -stock - WASHER - d).min() for d in (0.05, 1.2, 2.35))
+            wash = P.radii(x, y, -stock - 0.25).min()
             need(wash > R_WASHER, name, "washer room", wash)
             need(nut > R_NUT + 0.2, name, "nut room", nut)
             row.append((bore.mean() * 2, wash, nut))
         # Window clearance to the case all round, through the full wall.
         gaps = []
-        for z in (-0.3, -1.6, -3.0, -4.5, -6.0):
-            for x0 in (-5.5, OFFSET, 16.0):
+        for z in (-0.3, -2.5, -4.7, -7.0, -9.5):
+            for x0 in (-8.0, OFFSET, 27.0):
                 r, q = P.radii(x0, 0, z, 72), servo.radii(x0, 0, z, 72)
                 gaps.append((r - q).min())
         need(min(gaps) > 0.3, leg + j, "window", min(gaps))
-        for b, v in zip(("lower", "upper") if j != "K" else ("knee", "hip"), row):
+        ends = ("lower", "upper") if j != "K" else ("knee", "hip")
+        for b, v in zip([e + s for s in ("-", "+") for e in ends], row):
             print(
                 f"{leg}{j} {host:8s}{b:6s} bore {v[0]:.2f}  open radius at washer {v[1]:.2f}, nut {v[2]:.2f}"
             )
@@ -157,19 +169,19 @@ def horn_mounts(leg):
         F, o, horn = frame(leg, j)
         P = Probe(G[leg + driven], F, o)
         name = leg + j + " horn"
-        hub = np.array([P.radii(0, 0, STACK + z) for z in (0.2, 1.6, stock - 0.2)])
-        need(abs(hub - 3.4).max() < 0.03, name, "hub bore", hub.min(), hub.max())
+        hub = np.array([P.radii(0, 0, STACK + z) for z in (0.2, 2.5, stock - 0.2)])
+        need(abs(hub - R_HUB).max() < 0.03, name, "hub bore", hub.min(), hub.max())
         # The nylon arm must bear on a flat face everywhere outside the hub opening.
         side = np.cross([0, 0, 1], horn)
-        pts = [horn * a + side * b for a in np.arange(4, 17.2, 0.5) for b in (-2, -1, 0, 1, 2)]
-        face = [P.solid(*q[:2]) for q in pts if np.hypot(*q[:2]) > 3.5]
+        pts = [horn * a + side * b for a in np.arange(5.5, 19.6, 0.5) for b in (-2, -1, 0, 1, 2)]
+        face = [P.solid(*q[:2]) for q in pts if np.hypot(*q[:2]) > 5.1]
         flat = [any(abs(s[0] - STACK) < 0.02 for s in f) for f in face]
         need(all(flat), name, "arm contact", sum(flat), len(flat))
         room = []
         for r in HOLES:
             x, y = horn[:2] * r
-            seat(P, x, y, (1.15, 1.85), STACK, STACK + stock, f"{name} hole {r}")
-            room.append(min(P.radii(x, y, STACK + stock + z).min() for z in (0.2, 1.4, 3, 6, 12)))
+            seat(P, x, y, (1.35, 2.35), STACK, STACK + stock, f"{name} hole {r}")
+            room.append(min(P.radii(x, y, STACK + stock + z).min() for z in (0.2, 2, 4, 8, 16)))
         need(min(room) > R_HEAD + 0.1, name, "head room", min(room))
         cap = min(P.radii(0, 0, STACK + z).min() for z in (0.2, 2, 4, 6, 9))
         print(
@@ -182,16 +194,16 @@ def posts(_):
     """Pilots that take the four Main screws."""
     for x, y, d in json.load(open("electronics/Main.json"))["holes"]:
         P = Probe(G["Keel"], np.eye(3), np.zeros(3))
-        r = np.array([P.radii(x, -y, z) for z in (0.7, 3, 6, 9.8)])
+        r = np.array([P.radii(x, -y, z) for z in (DECK - 9.3, DECK - 7, DECK - 4, DECK - 0.2)])
         need(abs(r - 0.85).max() < 0.02, "post bore", x, y, r.min(), r.max())
         # Wall left around the pilot at three heights.
         wall = []
-        for z in (1, 5, 9):
+        for z in (DECK - 9, DECK - 5, DECK - 1):
             for t in np.arange(24) * np.pi / 12:
                 c = P.ray([x, -y, z], [np.cos(t), np.sin(t), 0])
                 wall.append(c[1] - c[0])
-        top = [P.solid(*q, z=-30) for q in ring(x, -y, 1.6)]
-        need(all(abs(s[-1][1] - 10) < 0.02 for s in top), "post top", x, y)
+        top = [P.solid(*q, z=-40) for q in ring(x, -y, 1.6)]
+        need(all(abs(s[-1][1] - DECK) < 0.02 for s in top), "post top", x, y)
         need(min(wall) > 1.4, "post wall", x, y, min(wall))
         print(
             (x, -y),
@@ -240,8 +252,9 @@ def prints(_):
     for stl, names in fitted.items():
         m = tr.load_mesh("print/" + stl + ".stl")
         d = max(misfit(m, G[n]) for n in names)
-        # One thigh and one cowl serve both hands. Their spline outlines are not quite symmetric.
-        limit = 0.3 if stl in ("05_thigh", "06_cowl") else 0.06
+        # One thigh and one cowl serve both hands. Their mirrored outline adds tessellation
+        # error on each side, so they get the 0.15 mm gate of stepcheck.py.
+        limit = 0.15 if stl in ("05_thigh", "06_cowl") else 0.06
         need(d < limit, stl, "differs from", names, d)
         print(f"{stl:18s} matches {', '.join(names)} within {d:.3f}")
     # The wrong hand must be caught.
@@ -294,15 +307,16 @@ def ears(leg, j, fitted):
     """Screws go in from outside, washers and nuts from inside."""
     F, o, _ = frame(leg, j)
     t = leg + j
-    for b in ("-1", "1"):
-        head = o + (OFFSET + int(b) * PITCH / 2) * F[0] + (EAR + 1.9) * F[2]
+    for b in map(str, EARS):
+        x, y = ear_xy(b)
+        head = o + x * F[0] + y * F[1] + (EAR + 3.05) * F[2]
         driver(t + " ear screw " + b, head, F[2], fitted)
         move(
             t + " nut " + b,
             named(lambda k: k in (t + "Nut" + b, t + "W" + b)),
             fitted,
             -F[2],
-            16,
+            14,
         )
 
 
@@ -325,7 +339,7 @@ def leg_assembly(leg):
     )
     top = on((leg + "Carrier", leg + "AHorn", leg + "AHead"))
     move(leg + " carrier onto roll shaft", top, body, Fa[2])
-    driver(leg + " roll hub screw", oa + (STACK + 1.2) * Fa[2], Fa[2], body + top, 2.6)
+    driver(leg + " roll hub screw", oa + (STACK + 1.85) * Fa[2], Fa[2], body + top, 3.0)
     body += top + on(leg + "AHub")
     move(leg + " hip servo into carrier", on(leg + "HServo"), body, Fh[2])
     ears(leg, "H", body + on(leg + "HServo"))
@@ -335,30 +349,30 @@ def leg_assembly(leg):
     body += on(leg + "HServo") + on(small("H"))
     thigh += on(leg + "KServo") + on(small("K"))
     move(leg + " thigh onto hip shaft", thigh, body, Fh[2])
-    driver(leg + " hip hub screw", oh + (STACK + 1.2) * Fh[2], Fh[2], body + thigh, 2.6)
+    driver(leg + " hip hub screw", oh + (STACK + 1.85) * Fh[2], Fh[2], body + thigh, 3.0)
     body += thigh + on(leg + "HHub")
     shin = on((leg + "Shin", leg + "Sole", leg + "KHorn", leg + "KHead"))
     move(leg + " shin onto knee shaft", shin, body, Fk[2])
-    driver(leg + " knee hub screw", ok + (STACK + 1.2) * Fk[2], Fk[2], body + shin, 2.6)
+    driver(leg + " knee hub screw", ok + (STACK + 1.85) * Fk[2], Fk[2], body + shin, 3.0)
     move(leg + " cowl onto thigh", on(leg + "Cowl"), body + shin + on(leg + "KHub"), Fh[2])
 
 
 def body_assembly(_):
     """Manual pages 13 to 15."""
-    late = ("Hood", "Front", "Rear", "Battery", "pad", "strap", "Main_", "Nose_", "tail_", "wire")
+    late = ("Hood", "Front", "Rear", "Battery", "pad", "strap", "UBEC", "Main_", "Nose_", "tail_", "wire", "BoardA_")
     body = named(lambda k: not k.startswith(late) and not k.endswith("Cowl"))
-    pack = on(("Battery", "pad", "strap"))
-    move("pack into keel", on(("Battery", "pad")), body, Z)
+    pack = on(("Battery", "UBEC", "pad", "strap"))
+    move("pack and converter into keel", on(("Battery", "UBEC", "pad")), body, Z)
     body += pack
-    loose = ("Main_DevKitC", "Main_WROOM", "Main_USB", "Main_GY521", "Main_IMU", "Main_screw")
+    loose = ("Main_S3CAM", "Main_WROOM", "Main_USB", "Main_GY521", "Main_IMU", "Main_screw")
     deck = named(lambda k: k.startswith(("Main_", "tail_")) and not k.startswith(loose))
     move("Main onto posts", deck, body, Z)
     for i, (x, y, d) in enumerate(json.load(open("electronics/Main.json"))["holes"]):
-        driver(f"Main screw {i}", np.array([x, -y, 10 + 1.6 + 1.7]), Z, body + deck)
+        driver(f"Main screw {i}", np.array([x, -y, DECK + 1.6 + 1.7]), Z, body + deck)
     body += on(("Main_", "tail_"))
     body = list(dict(body).items())
     for end, v in (("Front", 1), ("Rear", -1)):
-        extra = on(("Nose_", "wire")) if v > 0 else []
+        extra = on(("Nose_", "wire", "BoardA_")) if v > 0 else []
         move(
             end + " shell onto keel",
             on((end + "Shell", end + "Insert")) + extra,
@@ -374,17 +388,18 @@ def body_assembly(_):
 def service(_):
     """Screws that a driver still reaches on the finished robot, hood and shells off."""
     rest = named(
-        lambda k: not k.startswith(("Hood", "Front", "Rear", "Nose_", "wire"))
+        lambda k: not k.startswith(("Hood", "Front", "Rear", "Nose_", "wire", "BoardA_"))
         and not k.endswith("Cowl")
     )
     for leg in ("FL",):
         for j in "AHK":
             F, o, horn = frame(leg, j)
-            for b in (-1, 1):
-                p = o + (OFFSET + b * PITCH / 2) * F[0] + (EAR + 1.9) * F[2]
+            for b in EARS:
+                x, y = ear_xy(b)
+                p = o + x * F[0] + y * F[1] + (EAR + 3.05) * F[2]
                 driver(f"{leg}{j} ear screw {b}", p, F[2], rest, must=False)
-            for q in (7, 14):
-                p = o + (STACK + JOINTS[j][3] + 1.65) * F[2] + F.T @ horn * q
+            for q in (9.5, 16.7):
+                p = o + (STACK + JOINTS[j][3] + 2.05) * F[2] + F.T @ horn * q
                 driver(f"{leg}{j} horn screw {q}", p, F[2], rest, 1.5, must=False)
 
 
@@ -401,7 +416,7 @@ if __name__ == "__main__":
     sections = [
         ("Servo mounts: ear bore, washer and nut room, case window", servo_mounts, legs),
         (
-            "Horn mounts: hub opening, arm contact, screw heads from 5.6 to 7.3 and 13.7 to 15 mm",
+            "Horn mounts: hub opening, arm contact, screw heads from 8.8 to 17.3 mm",
             horn_mounts,
             legs,
         ),

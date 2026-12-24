@@ -265,8 +265,8 @@ def icon(kind, x, y):
 STATES = dict(
     off="POWER OFF",
     usb="USB",
-    bench="BENCH 7.4 V",
-    pack="2S PACK",
+    bench="BENCH SUPPLY",
+    pack="3S PACK",
     open="JP1 OPEN",
     fit="JP1 FITTED",
 )
@@ -556,7 +556,8 @@ def parts(prefix, *exclude):
 
 M = parts("Main_")
 N = parts("Nose_")
-DEV = ["Main_DevKitC", "Main_WROOM", "Main_USB"]
+DEV = ["Main_S3CAM", "Main_WROOM", "Main_USB-1", "Main_USB1"]  # control board B
+CAM = parts("BoardA_")  # camera board A
 imu = ["Main_GY521", "Main_IMUspacer"]
 screws = parts("Main_screw")
 deck = [k for k in M if k not in imu + DEV + screws]
@@ -565,12 +566,12 @@ deck = [k for k in M if k not in imu + DEV + screws]
 def motor(j, d=O, q="FR", col=mot, bolts=True):
     t = q + j
     return group(t + "Servo", d, col) | (
-        group([t + "Bolt1", t + "Bolt-1"], d, GHOST if col == GHOST else bolt) if bolts else {}
+        group([t + "Bolt" + i for i in ("1", "-1", "2", "-2")], d, GHOST if col == GHOST else bolt) if bolts else {}
     )
 
 
 def heads(j, d=O, col=bolt):
-    return group("FR" + j + "Head7 FR" + j + "Head14", d, col)
+    return group("FR" + j + "Head10 FR" + j + "Head17", d, col)
 
 
 def padat(r, i=0, n="Main"):
@@ -624,6 +625,8 @@ def placement(t, x, y, s, jig=False, subset=None, names=True):
             w, h = 4.15, 1.83
         if r[0] == "U" and t == "Nose":
             w, h = 4.5, 2.48
+        if o["typ"] == "TSSOP28":
+            w, h = 5.6, 9.7
         c.saveState()
         c.translate(x + o["xy"][0] * s, H - y - o["xy"][1] * s)
         c.rotate(-o["ang"] % 180)
@@ -644,16 +647,25 @@ def placement(t, x, y, s, jig=False, subset=None, names=True):
         for r, p in data(t)["parts"].items():
             if r.startswith("J") and r[1:].isdigit() and int(r[1:]) >= 10:
                 u, v = p["xy"]
-                sideways(x + u * s, y + (v + (8.4 if u > 0 else -8.4)) * s, r, 6.6)
+                sideways(x + u * s, y + (v + (8.2 if v > 0 else -8.2)) * s, r, 6.6)
         for u, v, n in [
-            (0, 2, "A1  /  ESP32"),
-            (0, 27, "USB ↓"),
-            (-43, 0, "GY-521"),
-            (-43, -10, "J4"),
-            (-43, 10, "J3"),
-            (43, 16, "J2"),
-            (42.3, 10, "JP1"),
-            (-18.7, 30.3, "J1"),
+            (0, -24, "A1  /  BOARD B"),
+            (0, 29.3, "USB ↓"),
+            (0, 13, "GY-521"),
+            (0, 6.6, "J3"),
+            (-21.5, 3, "J4"),
+            (-31.2, 8, "J2"),
+            (-31.2, -2, "J5"),
+            (31.3, 9.8, "JP1"),
+            (18.5, 5.6, "J1"),
+            (23.1, -27.4, "J6"),
+            (23.1, 28.3, "J7"),
+            (-23.1, -27.4, "J8"),
+            (-23.1, 28.3, "J9"),
+            (18.9, -16, "C10"),
+            (18.9, 17, "C20"),
+            (-18.9, -16, "C30"),
+            (-18.9, 17, "C40"),
         ]:
             mid(x + u * s, y + v * s, n, 7.4)
     else:
@@ -679,5 +691,5 @@ def overview(x, y, s, show=(), names=False):
                 dot(a, b, dia * s / 2, white)
         if names and on and r.startswith("J") and len(k["pads"]) == 3:
             u, v = k["xy"]
-            sideways(x + u * s, y + (v + (9 if u > 0 else -9)) * s, r, 7)
+            sideways(x + u * s, y + (v + (9.3 if v > 0 else -9.3)) * s, r, 6.6)
     return lambda u, v: (x + u * s, y + v * s)

@@ -41,14 +41,15 @@ class Release(unittest.TestCase):
             self.assertEqual(j, c["Leg"] + c["Joint"])
             for rec in (s, w, c):
                 self.assertEqual(rec.get("key", rec.get("Key")), "0123456789AB"[i])
-                self.assertEqual(int(rec["GPIO"]), values("pins")[i])
+                self.assertEqual(int(rec.get("channel", rec.get("PCA9685 channel"))), values("channel")[i])
             self.assertEqual(values("signum")[i], int(s["assumed_sign"]))
             self.assertEqual(values("mid")[i], 1500)
             self.assertEqual(values("scaleUS")[i], 10)
             p = board[ref]["pads"]
             self.assertEqual([a[2] for a in p], ["S" + w["Key"], "V" + s["rail"], "GND"])
-            self.assertEqual(w["5V rail"], s["rail"])
-            self.assertEqual(p[0][1] < p[2][1], i < 6)
+            self.assertEqual(w["6V rail"], s["rail"])
+            # Signal pins face the board centre, so the left legs run toward -y.
+            self.assertEqual(p[0][1] < p[2][1], j[1] == "R")
             for k, x in zip("XYZ", axes[j[:2]][j[2]][0]):
                 self.assertAlmostEqual(x, float(s["horn_" + k + "_mm"]), delta=0.002)
 

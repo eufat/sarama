@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: GPL-3.0-only
-// sarama r0.1. Arduino ESP32 2.0.17, original WROOM-32, no PSRAM.
-// Disconnect external logic 5V jumper before connecting USB. Read the guide.
+// sarama r0.1, control board B. Arduino ESP32 2.0.17, ESP32-S3 N16R8, camera unplugged.
+// Wi-Fi and Bluetooth are never started here. Camera board A runs firmware/vision.
+// Open JP1 and unplug J5 before connecting USB. Read the guide.
 #include "gait.h"
 #include "learner.h"
+#include "link.h"
+#include "pwm.h"
 #include <Arduino.h>
 #include <Preferences.h>
 #include <VL53L0X.h>
@@ -10,8 +13,15 @@
 constexpr bool CALIBRATED =
     false; // set only after checking every channel and joint sign
 constexpr bool TINY_HOP = false; // short high-load experimental pulse
-constexpr int BTN = 23;
-const int pins[] = {13, 14, 16, 17, 18, 19, 25, 26, 27, 32, 33, 4};
+constexpr int BTN = 21, VSENSE = 1; // the PCA9685 output enable is in pwm.h
+// PCA9685 output of each joint key, 0-9 then A and B
+const int channel[] = {0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11};
+uint16_t ticks[12] = {};
+linkbus::Parser parser;
+linkbus::Watchdog watchdog;
+linkbus::Frame command = {};
+bool remote = false; // camera board selects the gait until armedAt + 3 s
+uint32_t armedAt = 0;
 const int mid[] = {1500, 1500, 1500, 1500, 1500, 1500,
                    1500, 1500, 1500, 1500, 1500, 1500};
 const int signum[] = {-1, -1, 1, 1, 1, -1, 1, -1, 1, -1, 1, -1};
@@ -121,8 +131,9 @@ bool sense() {
   return fabs(obs[0]) < .50f && fabs(obs[1]) < .50f && a[2] > .15f;
 }
 void off() {
-  for (int i = 0; i < 12; i++)
-    ledcWrite(i, 0);
+  pwm::disable();
+  memset(ticks, 0, sizeof(ticks));
+  remote = false;
   learning = false;
   sel = -1;
   jog = 0;
@@ -139,7 +150,7 @@ void neutral() {
 // angle.
 void pulse(int i, float angle) {
   float us = mid[i] + signum[i] * angle / RAD * scaleUS[i];
-  ledcWrite(i, lroundf(bound(us, 1000, 2000) * 65536 / 20000));
+  ticks[channel[i]] = lroundf(bound(us, 1000, 2000) * 4096 / 20000);
 }
 void key(char c) {
   if (c == 'x' || c == '!') {
@@ -161,6 +172,8 @@ void key(char c) {
                     learner.mean[i]);
     return;
   }
+  if (remote)
+    return;
   // Permit one unloaded channel during calibration. Whole-body motion stays
   // locked.
   if (!ready)
@@ -193,6 +206,17 @@ void key(char c) {
   }
   if (mode != 's' || tick < 40)
     return;
+  // Hand the gait choice to the camera board for one bounded run.
+  if (c == 'g') {
+    if (!watchdog.fresh(millis())) {
+      Serial.println("No camera link");
+      return;
+    }
+    armedAt = millis();
+    remote = true;
+    arm = 0;
+    return;
+  }
   if (c == 'a') {
     startMM = stableRange();
     if (startMM < 750 || startMM > 1150) {
@@ -214,20 +238,20 @@ void key(char c) {
   }
 }
 void setup() {
+  // Load the output latch before driving OE, also on a warm reboot.
+  pwm::disable();
+  pinMode(pwm::OE, OUTPUT);
+  pwm::disable();
   Serial.begin(115200);
+  Serial1.begin(460800, SERIAL_8N1, 18, 17);
+  analogSetPinAttenuation(VSENSE, ADC_11db);
   pinMode(BTN, INPUT_PULLUP);
-  storeOK = nv.begin("sarama_r01", false);
+  storeOK = nv.begin("sarama_mg996", false);
   if (storeOK && nv.getBytesLength("scores") == sizeof(learner))
     nv.getBytes("scores", &learner, sizeof(learner));
-  ready = true;
-  for (int i = 0; i < 12; i++) {
-    if (fabs(ledcSetup(i, 50, 16) - 50) > .5)
-      ready = false;
-    ledcWrite(i, 0);
-    ledcAttachPin(pins[i], i);
-  }
-  Wire.begin(21, 22, 400000);
-  Wire.setTimeOut(7);
+  Wire.begin(8, 9, 400000);
+  Wire.setTimeOut(3);
+  ready = pwm::begin();
   validIMU = setupIMU();
   tof.setTimeout(80);
   Wire.beginTransmission(0x29);
@@ -241,6 +265,44 @@ void setup() {
   lastHigh = digitalRead(BTN);
   Serial.printf("PWM %d IMU %d ToF %d calibrated %d. x off. ? status.\n", ready,
                 validIMU, ranging, CALIBRATED);
+}
+// Telemetry to the camera board every fifth control frame.
+void report(uint32_t now) {
+  static uint32_t last = 0;
+  if (now - last < 100)
+    return;
+  last = now;
+  linkbus::Frame f = {};
+  f.type = 2;
+  f.seq = watchdog.seq;
+  f.vx = lroundf(obs[0] * 1000);
+  f.vy = lroundf(obs[1] * 1000);
+  // MPU6050 has no absolute heading reference. Send yaw rate.
+  f.wz = lroundf(obs[4] * 1000);
+  // 39k over 10k divider, pack millivolts
+  f.x = analogReadMilliVolts(VSENSE) * 49 / 10;
+  f.y = !validIMU | (!ready << 1) | (!watchdog.fresh(now) << 2);
+  linkbus::send(Serial1, f);
+}
+// The strongest demand picks one tested gait. Low confidence asks for stance.
+void follow() {
+  char next = 's';
+  if (command.confidence >= 600) {
+    int x = command.vx, y = command.vy, z = command.wz;
+    if (abs(z) > 150)
+      next = z > 0 ? 'l' : 'r';
+    else if (abs(y) > 150)
+      next = y > 0 ? 'j' : 'k';
+    else if (abs(x) > 150)
+      next = x > 0 ? 'w' : 'b';
+  }
+  if (next == 'w' && ranging &&
+      (samples == 0 || millis() - lastRange > 140 || rangeMM < 260))
+    next = 's';
+  if (mode != next) {
+    mode = next;
+    tick = 0;
+  }
 }
 void loop() {
   uint32_t now = millis();
@@ -266,6 +328,14 @@ void loop() {
       key(mode == 'x' ? 's' : now - lastPress >= 900 ? 'a' : 'u');
     }
   }
+  // Expire first, so a repeated old frame cannot revive a stale link.
+  if (remote && (!watchdog.fresh(now) || now - armedAt >= 3000))
+    off();
+  for (int n = 0; n < 64 && Serial1.available(); n++) {
+    linkbus::Frame f;
+    if (parser.feed(Serial1.read(), f, 1) && watchdog.accept(f, now))
+      command = f;
+  }
   uint32_t elapsed = now - lastTick;
   if (elapsed < 20) {
     delay(1);
@@ -285,6 +355,9 @@ void loop() {
     return;
   }
   sampleRange();
+  report(now);
+  if (remote)
+    follow();
   if (mode == 'x')
     return;
   if (mode == 'z') {
@@ -293,6 +366,8 @@ void loop() {
       return;
     }
     pulse(sel, jog * RAD);
+    if (!(ready = pwm::flush(ticks)))
+      off();
     return;
   }
   if (!validIMU || !CALIBRATED) {
@@ -330,6 +405,10 @@ void loop() {
     q[i] += bound(target[i] - q[i], -step, step);
     pulse(i, q[i] - rest(i));
   }
+  if ((remote && !watchdog.fresh(millis())) || !(ready = pwm::flush(ticks))) {
+    off();
+    return;
+  }
   tick++;
   if (mode == 's') {
     if (tick >= 750)
@@ -356,6 +435,10 @@ void loop() {
     return;
   }
   if (tick >= 150) {
+    if (remote) {
+      off();
+      return;
+    }
     if (learning) {
       mode = 'd';
       tick = 0;
