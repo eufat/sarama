@@ -9,6 +9,9 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
 
+#include <algorithm>
+#include "network.h"
+
 namespace {
 constexpr auto port = UART_NUM_1;
 struct Sender {
@@ -49,9 +52,11 @@ void telemetry() {
   int n = uart_read_bytes(port, bytes, sizeof(bytes), 0);
   linkbus::Frame f;
   for (int i=0; i<n; i++) {
-    if (parser.feed(bytes[i], f, 2))
+    if (parser.feed(bytes[i], f, 2)) {
+      xQueueOverwrite(network::reports,&f);
       ESP_LOGI("control", "seq=%u roll=%d pitch=%d yaw_rate=%d mV=%d faults=%d",
                f.seq, f.vx, f.vy, f.wz, f.x, f.y);
+    }
   }
 }
 }
@@ -68,6 +73,7 @@ extern "C" void app_main() {
   ESP_ERROR_CHECK(uart_driver_install(port, 1024, 0, 0, nullptr, 0));
   ESP_ERROR_CHECK(uart_param_config(port, &config));
   ESP_ERROR_CHECK(uart_set_pin(port, 1, 2, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+  if (network::start()) return;
   setupCamera();
   PedestrianDetect detector(PedestrianDetect::PICO_S8_V1, false);
   uint16_t seq = 0;
@@ -94,6 +100,11 @@ extern "C" void app_main() {
       // Face the strongest detection. A bounding box cannot establish
       // safe following distance, so no translation is requested.
       cmd.wz = -cmd.x;
+    }
+    if (network::requested && !uxQueueMessagesWaiting(network::pixels)) {
+      memcpy(network::rgb,fb->buf,fb->len);
+      uint8_t done=1;
+      xQueueOverwrite(network::pixels,&done);
     }
     esp_camera_fb_return(fb);
     if (esp_timer_get_time()-captured < 300000) linkbus::send(sender,cmd);
