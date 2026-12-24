@@ -558,7 +558,8 @@ M = parts("Main_")
 N = parts("Nose_")
 DEV = ["Main_S3CAM", "Main_WROOM", "Main_USB-1", "Main_USB1"]  # control board B
 CAM = parts("BoardA_")  # camera board A
-imu = ["Main_GY521", "Main_IMUspacer"]
+imu = ["Main_GY521", "Main_IMUspacer", "Main_IMUpins"]
+LEADS = parts("lead_")
 screws = parts("Main_screw")
 deck = [k for k in M if k not in imu + DEV + screws]
 
@@ -651,13 +652,13 @@ def placement(t, x, y, s, jig=False, subset=None, names=True):
         for u, v, n in [
             (0, -24, "A1  /  BOARD B"),
             (0, 29.3, "USB ↓"),
-            (0, 13, "GY-521"),
-            (0, 6.6, "J3"),
-            (-21.5, 3, "J4"),
-            (-31.2, 8, "J2"),
-            (-31.2, -2, "J5"),
-            (31.3, 9.8, "JP1"),
-            (18.5, 5.6, "J1"),
+            (1.5, 13, "GY-521"),
+            (-2.6, 8.4, "J3"),
+            (-23, -1.0, "J4"),
+            (25.6, 7.2, "J2"),
+            (33.6, 8.4, "J5"),
+            (-31.3, -8.9, "JP1"),
+            (-18.5, 5.6, "J1"),
             (23.1, -27.4, "J6"),
             (23.1, 28.3, "J7"),
             (-23.1, -27.4, "J8"),

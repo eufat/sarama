@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: GPL-3.0-only
-"""README images from the released meshes: labelled exploded view and one walk loop."""
+"""README images from the released meshes: exploded view, wiring view and one walk loop."""
 
 import json, sys
 import drawing, fitz
@@ -77,10 +77,39 @@ left = ("12 Tail", "6 V servo converter", "3S battery pack", "01 Keel", "09 Side
 left += ("07R Shin + tread", "06 Cowl ×4", "05 Thigh ×4")
 render(S, 8, 8, 384, 264, (0.62, -1, 0.5), labels, pad=62, pixels=5, left=left, line=(0.8, 0.45, 0.25))
 c.save()
-page = fitz.open("build/exploded.pdf")[0]
-pix = page.get_pixmap(matrix=fitz.Matrix(10, 10))
-img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
-img.quantize(256, dither=Image.Dither.NONE).save("docs/sarama-exploded.png", optimize=True)
+
+
+def export(name):
+    page = fitz.open("build/" + name + ".pdf")[0]
+    pix = page.get_pixmap(matrix=fitz.Matrix(10, 10))
+    img = Image.frombytes("RGB", (pix.width, pix.height), pix.samples)
+    img.quantize(256, dither=Image.Dither.NONE).save("docs/sarama-" + name + ".png", optimize=True)
+
+
+export("exploded")
+
+# Wiring view --------------------------------------------------------------------------------
+# Fitted places. Board B is lifted off its sockets and part 11 moved forward to show the IMU,
+# board A and the two front leads.
+c = drawing.c = canvas.Canvas("build/wiring.pdf", pagesize=(400, 280))
+S = group("Keel Battery UBEC", col=GHOST) | group(deck + screws) | group(DEV, 46 * Z)
+S |= group(imu, col="#2F7FD1") | group(CAM) | group(LEADS)
+S |= group("FrontInsert", 40 * X, mot) | group(N, 62 * X)
+labels = {
+    "Main_S3CAM": "Control board B",
+    "Main_GY521": "GY-521 IMU on J3",
+    "Main_FR4": "Main PCB",
+    "Main_J2": "J2 nose, 4-way",
+    "Main_J5": "J5 camera, 5-way",
+    "BoardA_PCB": "Camera board A",
+    "lead_nose": "Nose lead",
+    "FrontInsert": "11 Sensor mount",
+    "Nose_FR4": "Nose PCB + ToF",
+}
+left = ("Control board B", "GY-521 IMU on J3", "Main PCB")
+render(S, 8, 8, 384, 264, (0.75, -1, 0.95), labels, pad=70, pixels=5, left=left, line=(0.8, 0.45, 0.25))
+c.save()
+export("wiring")
 
 # Walk loop ----------------------------------------------------------------------------------
 # Same rollout and joint transforms as the viewer replay, tracked in the ground plane.

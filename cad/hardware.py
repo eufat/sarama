@@ -359,12 +359,12 @@ def leg_assembly(leg):
 
 def body_assembly(_):
     """Manual pages 13 to 15."""
-    late = ("Hood", "Front", "Rear", "Battery", "pad", "strap", "UBEC", "Main_", "Nose_", "tail_", "wire", "BoardA_")
+    late = ("Hood", "Front", "Rear", "Battery", "pad", "strap", "UBEC", "Main_", "Nose_", "tail_", "wire", "BoardA_", "lead_")
     body = named(lambda k: not k.startswith(late) and not k.endswith("Cowl"))
     pack = on(("Battery", "UBEC", "pad", "strap"))
     move("pack and converter into keel", on(("Battery", "UBEC", "pad")), body, Z)
     body += pack
-    loose = ("Main_S3CAM", "Main_WROOM", "Main_USB", "Main_GY521", "Main_IMU", "Main_screw")
+    loose = ("Main_S3CAM", "Main_WROOM", "Main_USB", "Main_screw")
     deck = named(lambda k: k.startswith(("Main_", "tail_")) and not k.startswith(loose))
     move("Main onto posts", deck, body, Z)
     for i, (x, y, d) in enumerate(json.load(open("electronics/Main.json"))["holes"]):
@@ -380,6 +380,7 @@ def body_assembly(_):
             np.array([v, 0, 0.0]),
         )
         body += on((end + "Shell", end + "Insert")) + extra
+    body += on(("lead_",))  # flexible, checked in place only
     move("Hood onto rails", on("Hood"), body + named(lambda k: k.endswith("Cowl")), Z)
     for side, v in (("Front", 1), ("Rear", -1)):
         move(side + " blade onto wall", on(side + "Blade"), body, np.array([0, v, 0.0]))
@@ -388,7 +389,7 @@ def body_assembly(_):
 def service(_):
     """Screws that a driver still reaches on the finished robot, hood and shells off."""
     rest = named(
-        lambda k: not k.startswith(("Hood", "Front", "Rear", "Nose_", "wire", "BoardA_"))
+        lambda k: not k.startswith(("Hood", "Front", "Rear", "Nose_", "wire", "BoardA_", "lead_"))
         and not k.endswith("Cowl")
     )
     for leg in ("FL",):

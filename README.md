@@ -14,7 +14,7 @@ The design has passed digital checks. Physical fit, load capacity and walking sp
 
 ![sarama walking, simulated walk cycle](docs/sarama-walk.gif)
 
-Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html). The preview loops one gait cycle at 50 frames per second.
+Steady-state walk from the MuJoCo replay in the [live 3D viewer](https://eufat.github.io/sarama/). The preview loops one gait cycle at 50 frames per second.
 
 ## Exploded view
 
@@ -22,11 +22,23 @@ Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html).
 
 Printed part numbers match the STL names in the [print folder](print/). The front-right leg is exploded; the other three corners are shown assembled. Main PCB carries control board B, the IMU and the servo driver. Camera board A sits in the front shell. Nose PCB carries the ToF sensor. The print set also includes two fit coupons.
 
+## Sensors and wiring
+
+![sarama wiring view with both boards, the IMU and the two front leads](docs/sarama-wiring.png)
+
+Board B is lifted and the front shell is hidden to show what sits behind them.
+
+- **IMU:** the GY-521 solders flat onto its own 8-pin header under board B, X arrow to the nose. It needs no cable.
+- **Camera board A:** stands in the front shell on a foam pad. Four posts on part 11 clamp it. A 5-way JST XH lead carries 5 V, ground and the serial link from J5.
+- **Nose PCB:** a 4-way JST XH lead carries 3.3 V, ground and I²C from J2. The two plugs have different sizes, so they cannot be swapped.
+
+Lead lengths and pin order are in the [hand-fit list](assembly/Hand-fit.csv).
+
 ## Start here
 
-1. Open [the 3D viewer](viewer/sarama.html) locally in a WebGL2 browser. Rotate the model, separate the parts or play a simulated motion.
+1. Open the [live 3D viewer](https://eufat.github.io/sarama/), or download [viewer/sarama.html](viewer/sarama.html) and open it offline in a WebGL2 browser. Rotate the model, separate the parts or play a simulated motion.
 2. Follow the [illustrated assembly manual](docs/sarama-assembly.pdf). Print pages 4 and 12 on A4 at 100% and measure the 50 mm bars. Test one servo with [plate A](print/A_fit.3mf) before printing the rest. Use the wall and infill settings on page 3. The load-bearing parts depend on them.
-3. Check the [Indonesia cost estimate](assembly/Indonesia-budget.csv). The planning subtotal is Rp4,461,500 before shipping, assembly and other extras. Confirm the delivered cost before ordering.
+3. Check the [Indonesia cost estimate](assembly/Indonesia-budget.csv). The planning subtotal is Rp4,481,500 before shipping, assembly and other extras. Confirm the delivered cost before ordering.
 
 | Need | Open |
 | --- | --- |

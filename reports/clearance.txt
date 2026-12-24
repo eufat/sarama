@@ -1,4 +1,4 @@
-base fixed contacts 12 [('BoardA_PCB', 'BoardA_USB1'), ('BoardA_PCB', 'BoardA_USB2'), ('BoardA_PCB', 'BoardA_WROOM'), ('FLAServo', 'Keel'), ('FRAServo', 'Keel'), ('FrontInsert', 'FrontShell'), ('Keel', 'RLAServo'), ('Keel', 'RRAServo'), ('Main_S3CAM', 'Main_USB-1'), ('Main_S3CAM', 'Main_USB1'), ('Main_S3CAM', 'Main_WROOM'), ('RearInsert', 'RearShell')]
+base fixed contacts 38 [('BoardA_PCB', 'BoardA_USB1'), ('BoardA_PCB', 'BoardA_USB2'), ('BoardA_PCB', 'BoardA_WROOM'), ('BoardA_pins1', 'BoardA_plug1'), ('BoardA_pins1', 'BoardA_plug2'), ('BoardA_pins1', 'BoardA_plug3'), ('BoardA_pins2', 'BoardA_plug0'), ('BoardA_plug0', 'lead_5V'), ('BoardA_plug1', 'lead_GND'), ('BoardA_plug2', 'lead_RX'), ('BoardA_plug3', 'lead_TX'), ('FLAServo', 'Keel'), ('FRAServo', 'Keel'), ('FrontInsert', 'FrontShell'), ('Keel', 'RLAServo'), ('Keel', 'RRAServo'), ('Main_GY521', 'Main_IMUpins'), ('Main_GY521', 'Main_IMUspacer'), ('Main_J2', 'lead_nose'), ('Main_J5', 'lead_camera'), ('Main_S3CAM', 'Main_USB-1'), ('Main_S3CAM', 'Main_USB1'), ('Main_S3CAM', 'Main_WROOM'), ('RearInsert', 'RearShell'), ('lead_5V', 'lead_GND'), ('lead_5V', 'lead_RX'), ('lead_5V', 'lead_TX'), ('lead_5V', 'lead_camera'), ('lead_GND', 'lead_RX'), ('lead_GND', 'lead_TX'), ('lead_GND', 'lead_camera'), ('lead_RX', 'lead_TX'), ('lead_RX', 'lead_camera'), ('lead_TX', 'lead_camera'), ('lead_camera', 'lead_nose'), ('lead_nose', 'wire-1'), ('lead_nose', 'wire-3'), ('lead_nose', 'wire1')]
 FLA fixed contacts 3 [('FLAHorn', 'FLAHub'), ('FLAHorn', 'FLCarrier'), ('FLCarrier', 'FLHServo')]
 FLH fixed contacts 3 [('FLHHorn', 'FLHHub'), ('FLHHorn', 'FLThigh'), ('FLKServo', 'FLThigh')]
 FLK fixed contacts 3 [('FLKHorn', 'FLKHub'), ('FLKHorn', 'FLShin'), ('FLShin', 'FLSole')]
@@ -17,12 +17,12 @@ FrontBlade Keel 0.3
 FrontShell Keel 2.0
 FrontInsert FrontShell 0.0
 Nose_FR4 FrontInsert 0.25
-Main_GY521 Keel 8.0449
+Main_GY521 Keel 7.3914
 Main_FR4 FLAServo 2.653
 Main_FR4 Battery 25.103
 Main_FR4 UBEC 4.103
 BoardA_PCB FrontShell 0.4294
-BoardA_Camera FrontInsert 5.1
+BoardA_Camera FrontInsert 4.1575
 FLCowl FLThigh 0.5
 FLHHead17 FLCowl 8.69
 FLAHead17 FLHServo 4.14
@@ -40,8 +40,15 @@ Main_USB1 hood gap 4.4
 Main_WROOM hood gap 4.4
 ['tail_'] ['Keel', 'Battery', 'UBEC', 'strap', 'FLAServo', 'FRAServo', 'RLAServo', 'RRAServo'] (0.6988388110598693, ('tail_J7_1', 'Keel'))
 ['wire'] ['FrontInsert', 'FrontShell', 'BoardA_'] (1.6000001430511475, ('wire3', 'FrontInsert'))
-['BoardA_'] ['Front', 'Keel'] (0.0500030517578125, ('BoardA_foam', 'FrontShell'))
-['Main_screw'] ['Main_R', 'Main_L', 'Main_C', 'Main_U', 'Main_J', 'Main_GY', 'Main_IMU'] (8.224436754083941, ('Main_screw2', 'Main_J19'))
+['BoardA_'] ['Front', 'Keel'] (0.01000213623046875, ('BoardA_foam3', 'FrontInsert'))
+['Main_screw'] ['Main_R', 'Main_L', 'Main_C', 'Main_U', 'Main_J', 'Main_GY', 'Main_IMU'] (7.9926525815182785, ('Main_screw3', 'Main_GY521'))
+lead_nose nearest (0.8000001907348633, ('lead_nose', 'FrontShell'))
+lead_camera nearest (1.9942066144241208, ('lead_camera', 'BoardA_plug2'))
+lead_5V nearest (1.4084663391113281, ('lead_5V', 'FrontShell'))
+lead_GND nearest (1.3899507522583008, ('lead_GND', 'FrontShell'))
+lead_RX nearest (1.6203584671020508, ('lead_RX', 'FrontShell'))
+lead_TX nearest (1.6203584671020508, ('lead_TX', 'FrontShell'))
+Main_GY521 nearest (1.8999977111816406, ('Main_GY521', 'Main_R3'))
 FL conservative XY minmax [-16.808 190.133  12.594 130.865]
 FL 343 collisions {} minimums [(('FrontShell', 'FLCarrier'), (1.6776129385342984, (7, 6, 20))), (('FLKServo', 'FLKHub'), (4.59999262570781, (7, 21, 88))), (('FLHServo', 'FLHHub'), (4.599993051867322, (7, 6, 20))), (('FLAServo', 'FLAHub'), (4.599998474121094, (-5, 6, 20))), (('Keel', 'FLKServo'), (6.252722094610597, (-2, 46, 20))), (('Keel', 'FLThigh'), (25.929731057429724, (-13, 21, 20))), (('FLAServo', 'FLThigh'), (32.19710528615415, (-2, 6, 20)))]
 FR conservative XY minmax [ -16.808  190.133 -130.865  -12.594]

@@ -207,7 +207,7 @@ P.at(P.top + 107).table(
             "180° all-metal gear, 6 V supply. Confirm 3.3 V signal. Supplied single arm, hub screw.",
         ],
         ["ESP32-S3-CAM N16R8", "2", "Freenove S3 pin map, 2 × 20 pins, 25.4 rows. One OV2640, on board A only."],
-        ["GY-521 / MPU6050", "1", "3.3 V compatible. Maximum 16 × 22. Rigid 3 mm insulator."],
+        ["GY-521 / MPU6050", "1", "3.3 V compatible. About 21 × 16, one 8-pin row, VCC first."],
         [
             "3S LiPo, XT60",
             "1",
@@ -279,9 +279,9 @@ P.at(y + 24).table(
         ["A1 sockets", "2 × 1-by-20", "2.54 pitch, 8.5 housing height"],
         ["Servo blocks", "4 × 3-by-3", "Straight male, 2.54 pitch. One block takes three plugs"],
         ["C10, C20, C30, C40", "4", "470 µF 16 V low ESR, Ø8, 3.5 pitch"],
-        ["JP1 / J4", "1 each", "1-by-2 header with a ≥1 A shunt / normally open button"],
+        ["JP1, J4", "1 each", "1-by-2 header. ≥1 A shunt for JP1, normally open button for J4"],
         ["J1, J6–J9 on Main", "1 + 4 pairs", "20 AWG logic pair, 18 AWG 6 V leg pairs, fused as {7.1}"],
-        ["J2, J3, J4, J5 leads", "4 + 4 + 2 + 4", "Flexible insulated wire, 26–28 AWG, up to 150 long"],
+        ["J2 / J5", "1 each", "JST XH 2.5, vertical, 4 / 5 way. Keyed 200 long leads, 4 crimped single sockets"],
     ],
     h=12.8,
 )
@@ -573,27 +573,27 @@ w_ = (P.w - 14) / 4
 for i, (ctr, a, b, s, refs) in enumerate(
     [
         (
-            (-1.5, -6.4),
+            (-3.2, -9.0),
             "Servo driver, U1",
             "Under board B, fit first",
-            5.6,
+            4.6,
             "U1 C1 C2 C3",
         ),
         (
-            (27.3, -8.1),
+            (27.6, -13.0),
             "One leg, R10–12, R30–32",
-            "Pack sense at the lower left",
+            "10 kΩ row nearer the headers",
             7.2,
-            "R10 R11 R12 R30 R31 R32 R5 R6 C4",
+            "R10 R11 R12 R30 R31 R32",
         ),
         (
-            (31.3, -1.1),
-            "Logic supply, U5",
-            "Pin 1 points upper right",
-            8,
-            "U5 L5 C51 C52 C53 C54 C55",
+            (-28.6, 2.0),
+            "Logic supply, pack sense",
+            "U5 pin 1 at the lower left",
+            7.4,
+            "U5 L5 C51 C52 C53 C54 C55 R5 R6",
         ),
-        ((-0.5, 9.4), "Host resistors", "R4 left, R3 right of the IMU", 4.2, "R1 R2 R3 R4"),
+        ((0, 9.4), "Host resistors", "R3 sits under the IMU, fit it first", 4.2, "R1 R2 R3 R4"),
     ]
 ):
     x = P.l + i * w_
@@ -647,8 +647,8 @@ stroke(P.l + 162, P.top + 154, P.r, P.top + 154, line)
 txt(P.l + 344, P.top + 168, "Thread the cable before soldering", 8.4, "B")
 P.at(P.top + 182).steps(
     [
-        "Pull four 26–28 AWG wires, ≤150 long, out through 10, then 11. Keep the parts loose.",
-        "Enter Nose J1 from the rear, solder on the front. Leave the far ends free until {7.2}.",
+        "Pass the bare end of a 200 long XH 4-way lead out through 11 from behind.",
+        "Enter Nose J1 from the rear, solder on the front. Wire order as {7.2}.",
     ],
     P.l + 344,
 )
@@ -659,7 +659,7 @@ P.say(
 y = T + 276
 P = Panel(L, y, FULL, 316, 2, "Sockets and servo headers on Main", "BODIES ON TOP, SOLDER BELOW")
 F = overview(
-    W / 2, y + 162, 4.2, ["A1", "JP1", "J5"] + ["C%d0" % i for i in (1, 2, 3, 4)] + ["J%d" % i for i in range(10, 22)]
+    W / 2, y + 162, 4.2, ["A1", "JP1", "J2", "J4", "J5"] + ["C%d0" % i for i in (1, 2, 3, 4)] + ["J%d" % i for i in range(10, 22)]
 )
 for u in (-12.7, 12.7):
     a, b = F(u, 2.86)
@@ -669,9 +669,11 @@ for u, v in [(31.6, -20), (31.6, 20), (-31.6, -20), (-31.6, 20)]:
     frame(a - 16.5, b - 16.5, 33, 33, ink, 1.3)
 call(P.l, y + 40, *F(-12.7, -21.27), "3V3, square pad")
 call(P.l, y + 190, *F(-12.7, 9), "A1 sockets ×2")
-call(P.l, y + 140, *F(-35, -5.2), "J5")
+call(P.l, y + 110, *F(-32.54, -7), "JP1")
+call(P.l, y + 150, *F(-23, -3.4), "J4 button")
 call(P.r, y + 60, *F(35.4, -20), "3 × 3 block ×4", "right")
-call(P.r, y + 192, *F(32.5, 7), "JP1", "right")
+call(P.r, y + 150, *F(33.6, 0), "J5 camera, 5-way", "right")
+call(P.r, y + 192, *F(25.6, 3.75), "J2 nose, 4-way", "right")
 call(P.r, y + 290, *F(20.65, 13), "470 µF ×4, + is square", "right")
 mid(W / 2, y + 304, "USB ↓", 8)
 y += 322
@@ -680,7 +682,7 @@ for i, (t, lab) in enumerate(
     [
         ("A1: two 1 × 20 sockets", "25.40 between rows"),
         ("J10–J21: 4 blocks", "Three plugs per 3 × 3"),
-        ("JP1, J5: male", "Leave the shunt off"),
+        ("JP1, J4: male", "Leave the shunt off"),
     ]
 ):
     x, yy = P.l + 100 * i, y + 26
@@ -698,7 +700,7 @@ for i, (t, lab) in enumerate(
     mid(x + 48, yy + 81, lab, 7.4, ink, "R")
 P.at(y + 34).steps(
     [
-        "Straight 2.54 pitch headers. Keep the controller and shunt out. JP1 needs a ≥1 A shunt.",
+        "Keep the controller and shunt out. Match the pin 1 square on J2 and J5 to pin 1 of each XH socket.",
         "Trim tails to ≤1.5 below the board. Fit C10–C40 last, stripe away from the square pad.",
         "Look for bent pins, bridges and bare wire. Three plugs must fit one block without force.",
     ],
@@ -745,7 +747,7 @@ P.at(P.top + 137).warn(
     "J1 takes the pack, J6–J9 take 6 V only. First pack connection is {15.2}."
 )
 y = T + 172
-P = Panel(L, y, 352, 186, 2, "Wire by signal name", "3V3 ONLY, COMMON GROUND", "off")
+P = Panel(L, y, 352, 186, 2, "Solder the IMU, check the sensor bus", "3V3 ONLY", "off")
 for i, t in enumerate(["3V3", "GND", "SCL", "SDA"]):
     yy = y + 52 + i * 19
     wire([(P.l + 40, yy), (P.l + 300, yy)], [ink, ink, steel, steel][i], 1.8)
@@ -757,9 +759,9 @@ for i, t in enumerate(["3V3", "GND", "SCL", "SDA"]):
 for j, t in enumerate(["Nose J1", "Main J2", "Main J3", "GY-521"]):
     mid(P.l + 40 + j * 86.6, y + 38, t, 8.4)
 P.at(y + 130).say(
-    "Order from the square pad: 3V3, GND, SCL, SDA. IMU VCC goes to 3V3. Strap AD0 to GND on the GY-521. Feed the "
-    "free Nose leads through the front window of keel 01 before soldering to Main J2. Rest both boards on insulation "
-    "beside the keel and keep the wires slack. J5 goes to camera board A in {14.1}."
+    "Solder an 8-pin header to the GY-521, chip side up. Seat it on J3 with VCC on the square pad and the free edge on a "
+    "2.5 insulating strip. Solder it flat, trim the tips to 1.5. X must point to the nose. No jumper wires: the board "
+    "ties AD0 low. Check each nose wire from J1 to its J2 plug contact with a meter before power."
 )
 P = Panel(L + 358, y, FULL - 358, 186, 3, "Rear button", "J4", "off")
 x = P.l
@@ -772,7 +774,7 @@ dot(x + 78, y + 49, 3)
 dot(x + 110, y + 49, 3)
 P.at(y + 86).say(
     "Normally open, momentary. It mounts outside at the rear, clear of moving parts. "
-    "Solder the short IMU leads to J3 at the same time."
+    "Its 2-way plug fits J4 either way round."
 )
 y += 192
 P = Panel(L, y, FULL, B - y, 4, "Measure every rail", "NO ESP32, NO SERVOS", "open bench")
@@ -850,7 +852,7 @@ P.at(P.top + 36).steps(
     [
         "3V3 meets the square pad. Antenna to the left side, USB to the right side.",
         "Seat both 20-pin rows evenly. Pull the camera off board B, its pins are used here.",
-        "Rest the wired sensors on insulation. Keep the IMU level and still. Uncover the nose optics without "
+        "Plug the nose lead into J2 and rest Nose on insulation. Keep Main level and still. Uncover the nose optics without "
         "touching the windows.",
         "Leave CALIBRATED and TINY_HOP false.",
     ],
@@ -1522,8 +1524,7 @@ render(
 )
 P.at(P.top + 38).steps(
     [
-        "Take off board B and the JP1 shunt. Lay the loose IMU aside on insulation. The nose cable stays in the "
-        "front opening.",
+        "Take off board B and the JP1 shunt. Unplug the nose lead. J2 and J5 face the nose, J1 and JP1 the tail.",
         "Lay leads clear of the posts. Start all four {9.4} loosely, then tighten diagonally until the board sits flat.",
         "Solder tails must clear the converter and servos. Check cable slack before the final turn.",
     ],
@@ -1531,23 +1532,26 @@ P.at(P.top + 38).steps(
 )
 y = T + 2 * h + 12
 h = B - y
-P = Panel(L, y, HALF, h, 3, "Mount the IMU under board B", "16 × 22", "off")
+P = Panel(L, y, HALF, h, 3, "Check IMU, plan front leads", "", "off")
 S = (
-    group(deck + screws, col=GHOST)
-    | group("Main_GY521", Z * 24, chip)
-    | group("Main_IMUspacer", Z * 12, arm)
+    group("Keel Battery UBEC FrontShell", col=GHOST)
+    | group(deck + screws, col=GHOST)
+    | group(CAM, col=chip)
+    | group(LEADS, col=hub)
+    | group(imu, col=arm)
+    | group("Main_J2 Main_J5", col=dark)
 )
 render(
     S,
     P.l,
     P.top + 22,
-    176,
-    150,
-    (-0.5, -1, 0.75),
-    {"Main_GY521": "IMU", "Main_IMUspacer": "Spacer"},
-    [((0, -16.5, 62), (0, -16.5, 48))],
-    34,
-    left=("IMU", "Spacer"),
+    184,
+    158,
+    (0.55, -0.75, 1.15),
+    {"BoardA_PCB": "Board A", "Main_J5": "J5", "Main_J2": "J2", "Main_GY521": "IMU"},
+    [],
+    26,
+    left=("J5", "J2", "IMU", "Board A"),
 )
 x, yy = P.l + 203, y + 114
 box(x - 21, yy - 29, 42, 58, prev, 2)
@@ -1561,13 +1565,12 @@ mid(x + 2, yy - 57, "+Y left", 8)
 mid(x, yy + 42, "+Z out of page", 8)
 P.at(y + 188).steps(
     [
-        "Fit after the PCB screws. It lies between the sockets, 16.5 right of centre, on a rigid 3 mm insulated spacer.",
-        "Match the real sensor axes to the arrows. Keep it level and flat. "
-        "Use removable tape on the spacer.",
-        "Refit board B as {8.1}. Check that nothing touches its underside.",
+        "IMU arrows: X to the nose, Y to the left side, chip up. Refit board B as {8.1}. Nothing may touch its underside.",
+        "Both front leads run through the front window of keel 01, over the pack and up the front edge of Main.",
+        "Nose lead to J2, 4-way. Camera lead to J5, 5-way. Neither plug fits the wrong socket. Plug them in {14.1}.",
     ]
 )
-P.warn("Module parts must stay below 7.5 above Main. If it cannot sit flat, fix the fit and axis mapping before powering legs.")
+P.warn("IMU parts must stay below 8 above Main. If the module cannot sit flat, fix that before powering legs.")
 P = Panel(RIGHT, y, HALF, h, 4, "Plug in the legs", "NOSE →", "off")
 for i, (lab, ports, axis) in enumerate(
     [
@@ -1629,11 +1632,13 @@ render(
 )
 P.at(P.top + 36).steps(
     [
-        "Dry-fit first. Slide board A into the front shell, camera forward and up, USB down at the lower opening.",
-        "Rest it on the bar with 2.5 foam and tie it. Fold the camera on its foam, lens at the upper window.",
-        "Wire J5: 5V, GND, TXB to GPIO42, RXB to GPIO1. Run both 4-wire tails through the shell.",
-        "Aim and focus, then bond 11 to 10 with a thin film.",
-        "Hold Nose with 0.25 tape on its rear margins. Peel its liner before measuring.",
+        "Fix the camera to its shield with 1.0 foam tape, ribbon folded up. Stick 0.5 foam on the four posts of 11 and "
+        "2.5 foam on the bar of 10.",
+        "Push the four single sockets onto board A: **J5.1** 5V, **J5.2** GND, **J5.3** GPIO42, **J5.4** GPIO1. J5.5 stays "
+        "empty. Tape each socket.",
+        "Lay the nose lead over the right top corner of board A. Slide both into 10, plugs first. Tie both leads to the bar.",
+        "Close 11 on 10 with thin film. Its posts press the USB shells and the module shield. No tie on board A.",
+        "Feed both plugs through the keel window, then into J2 and J5. Hold Nose with 0.25 tape.",
     ],
     P.l + 326,
 )
@@ -1961,8 +1966,8 @@ P.at(y + 24).table(
     [
         ["SYMPTOM", "CHECK FIRST", "SEE"],
         ["No serial output", "USB data cable, correct port, 115200 baud, RST.", "{8.2}"],
-        ["IMU 0 or tilt fault", "Level boot, J3, AD0 low, 0x68, axis alignment.", "{7.2} {13.3}"],
-        ["ToF 0 or range −1", "3V3, J2 order, 0x29, liner, five stable samples.", "{6.1} {16.1}"],
+        ["IMU 0 or tilt fault", "Level boot, J3 joints, 0x68, X arrow to the nose.", "{7.2} {13.3}"],
+        ["ToF 0 or range −1", "J2 plug, wire order, 0x29, liner, five stable samples.", "{6.1} {16.1}"],
         [
             "Jitter, sensor errors",
             "I²C rise time ≤300 ns at 400 kHz. Move motor leads away.",
@@ -1971,7 +1976,7 @@ P.at(y + 24).table(
         ["No movement", "6 V feed, PWM flag, calibration lock, key.", "{7.4} {8.3} {9.1}"],
         ["Wrong motion", "Corner, plug orientation, signum.", "{8.3} {14.3}"],
         ["Buzzing or binding", "Unplug. Horn index, screws, cable loops.", "{9.3} {10.1} {12.3}"],
-        ["No camera link", "J5 order, TX and RX crossed, board A running, JP1.", "{8.2} {14.1}"],
+        ["No camera link", "J5 plug, GPIO42 and GPIO1 swapped, board A running, JP1.", "{8.2} {14.1}"],
         ["Brownout or hot part", "Remove load. Converter, grounds, fuses, pack.", "{7.1} {7.4}"],
         ["Scores do not persist", "Trial validity, serial flash-save warnings.", "{16.2}"],
     ],

@@ -93,7 +93,7 @@ Print files against the fitted parts
 08_hood            matches Hood within 0.016
 09_blade           matches FrontBlade, RearBlade within 0.010
 10_ends            matches FrontShell, RearShell within 0.002
-11_sensor_mount    matches FrontInsert within 0.009
+11_sensor_mount    matches FrontInsert within 0.008
 12_tail            matches RearInsert within 0.002
 
 Assembly moves in manual order: least gap on the way in
