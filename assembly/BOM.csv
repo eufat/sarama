@@ -1,0 +1,24 @@
+Count,Item,Selection
+2,ESP32-S3-CAM N16R8,Freenove S3 pin mapping with 16 MB flash and 8 MB octal PSRAM
+1,OV2640,Compatible ribbon on A only
+1,MPU6050,3.3 V compatible with AD0 grounded
+1,PCA9685,3.3 V logic with accessible OE
+1,4.7k resistor,OE pull-up
+1,39k resistor,1% divider top
+1,10k resistor,1% divider bottom
+1,100 nF capacitor,ADC filter
+12,MG996R,Matched lot with horns and retained centre screws
+1,LiPo pack,2S or 3S with protection and suitable balance charger
+1,5 V buck,At least 2 A continuous
+1,6 V regulator,Provisional 30 A peak or greater subject to load measurements
+1,Power harness,Main fuse and switch plus converter fuses and four fused leg branches
+1,Emergency cutoff,DC rated for servo power under load
+1,Deck,Printed
+2,Carrier,FL and RR
+2,Mirrored carrier,FR and RL
+4,Thigh,Rotate about Z for right
+4,Shin,Rotate about Z for right
+48,Servo ear fasteners,M3 with washers and locking nuts sized from coupon
+24,Horn attachment fasteners,Match actual arm holes and plate stock
+1,Mounting kit,Insulated spacers and straps for electronics and battery
+0 or 1,VL53L0X,Optional 3.3 V compatible range board for learner
