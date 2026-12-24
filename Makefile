@@ -55,6 +55,7 @@ docs: prepare
 	$(PY) tools/manual.py
 	$(PY) tools/forms.py
 	$(PY) tools/sheets.py
+	$(PY) tools/preview.py
 	$(PY) tests/documents.py
 firmware:
 	$(PY) -m platformio run -d firmware -j 2

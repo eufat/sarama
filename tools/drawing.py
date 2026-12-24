@@ -1,68 +1,76 @@
 # SPDX-License-Identifier: GPL-3.0-only
-import ctypes, math, os, subprocess
-from pathlib import Path
-import numpy as np, trimesh as tr
+"""Page furniture for the manual: ruled panels, callouts, arrows, icons and links."""
+
+import csv, json, math, re
+import numpy as np
 from PIL import Image
-from reportlab.lib.utils import ImageReader
-from reportlab.pdfgen import canvas
+from reportlab.lib.colors import Color
 from reportlab.lib.pagesizes import A4
+from reportlab.lib.utils import ImageReader
 from reportlab.pdfbase import pdfmetrics as fm
 from reportlab.pdfbase.ttfonts import TTFont
-from reportlab.lib.colors import Color
+from reportlab.pdfgen import canvas
+from render import G, GHOST, group, tr, unit, view
 
-
-def HexColor(color):
-    # Keep all line art neutral. Mesh materials bypass this path.
-    tones = {
-        "#172E40": 0,
-        "#006D70": 36,
-        "#2D4655": 49,
-        "#C74723": 75,
-        "#24588D": 82,
-        "#16BAA5": 176,
-        "#FFBE28": 223,
-        "#F57937": 142,
-        "#62849B": 104,
-        "#D74A22": 48,
-    }
-    y = (
-        tones.get(color, sum(a * b for a, b in zip(bytes.fromhex(color[1:]), (0.25, 0.65, 0.1))))
-        / 255
-    )
-    return Color(y, y, y)
-
-
-os.chdir(Path(__file__).resolve().parents[1])
-Path("build").mkdir(exist_ok=True)
-libpath = "build/raster.so"
-subprocess.run(["g++", "-fPIC", "-O3", "-shared", "tools/raster.cpp", "-o", libpath], check=True)
-lib = ctypes.CDLL(libpath)
-G = tr.load_scene("models/sarama.glb").geometry
+PAGES = 16
+MM = 72 / 25.4
+W, H = A4
+L, T, R, B = 22, 56, W - 22, 808  # panel area
 for name, fn in [
     ("R", "inter/Inter_400Regular"),
     ("B", "inter/Inter_700Bold"),
     ("D", "barlow-condensed/BarlowCondensed_700Bold"),
+    ("M", "dejavu/DejaVuSansMono"),
 ]:
     fm.registerFont(TTFont(name, "tools/fonts/" + fn + ".ttf"))
-W, H = A4
 c = canvas.Canvas("build/pages.pdf", pagesize=A4)
-ink = "#172E40"
-sea = "#006D70"
-gold = "#FFBE28"
-dark = "#2D4655"
-pale = "#E5F2F1"
-white = "#FFFFFF"
-red = "#C74723"
-line = "#B9CBCF"
-mist = "#F0F4F5"
+c.setTitle("sarama r0.1 • Assembly, wiring and commissioning")
+
+# Line art is neutral. Colour is reserved for rendered hardware.
+ink, dark, steel, line, prev, light, white = (
+    "#111111",
+    "#444444",
+    "#808080",
+    "#B4B4B4",
+    "#C8C8C8",
+    "#EFEFEF",
+    "#FFFFFF",
+)
+# Mesh materials. The part being fitted keeps its colour, fitted parts are GHOST.
+new, mot, arm, bolt, hub, pcb, pack, chip, rubber = (
+    "#FFBE28",
+    "#5B7488",
+    "#16BAA5",
+    "#F57937",
+    "#E2401B",
+    "#2E9A72",
+    "#F08A3C",
+    "#3B6FB0",
+    "#4A5058",
+)
 
 
-def box(x, y, w, h, col, r=0):
+def HexColor(col):
+    y = sum(a * b for a, b in zip(bytes.fromhex(col[1:]), (0.25, 0.65, 0.1))) / 255
+    return Color(y, y, y)
+
+
+def box(x, y, w, h, col=ink, r=0):
     c.setFillColor(HexColor(col))
     c.roundRect(x, H - y - h, w, h, r, stroke=0, fill=1)
 
 
-def txt(x, y, s, size=10, font="R", col=ink, align="left"):
+def frame(x, y, w, h, col=line, ww=0.6, r=0):
+    c.setStrokeColor(HexColor(col))
+    c.setLineWidth(ww)
+    c.roundRect(x, H - y - h, w, h, r, stroke=1, fill=0)
+
+
+def wide(s, font="R", size=8):
+    return fm.stringWidth(s, font, size)
+
+
+def txt(x, y, s, size=8, font="R", col=ink, align="left"):
     c.setFillColor(HexColor(col))
     c.setFont(font, size)
     getattr(
@@ -70,154 +78,457 @@ def txt(x, y, s, size=10, font="R", col=ink, align="left"):
     )(x, H - y, s)
 
 
-def note(y, s, col=sea, fill=pale):
-    box(34, y, 527, 40, fill, 4)
-    box(34, y, 4, 40, col)
-    para(47, y + 16, s, 501, 9.3, 13, "B", col)
+text = txt
 
 
-def para(x, y, s, w=520, size=10, dy=14, font="R", col=ink):
-    a = ""
-    for word in s.split() + [""]:
-        if not word or fm.stringWidth((a + " " + word).strip(), font, size) > w:
-            txt(x, y, a, size, font, col)
-            y += dy
-            a = ""
-        a = (a + " " + word).strip()
-    return y
+def mid(x, y, s, size=8, col=ink, font="B"):
+    txt(x, y, s, size, font, col, "mid")
 
 
-def stroke(x, y, u, v, col=ink, width=1):
+def stroke(x, y, u, v, col=ink, width=0.8, dash=None):
     c.setLineWidth(width)
     c.setStrokeColor(HexColor(col))
+    if dash:
+        c.setDash(*dash)
     c.line(x, H - y, u, H - v)
+    c.setDash()
 
 
-def arrow(src, dst):
-    x, y = src
-    u, v = dst
+def dot(x, y, r, col=ink, edge=None, width=0.8):
+    c.setFillColor(HexColor(col))
+    c.setStrokeColor(HexColor(edge or col))
+    c.setLineWidth(width)
+    c.circle(x, H - y, r, stroke=edge != None, fill=1)
+
+
+def shape(points, col=ink, edge=None, width=0.8):
+    p = c.beginPath()
+    for i, (x, y) in enumerate(points):
+        (p.lineTo if i else p.moveTo)(x, H - y)
+    p.close()
+    c.setFillColor(HexColor(col))
+    c.setStrokeColor(HexColor(edge or col))
+    c.setLineWidth(width)
+    c.setLineJoin(1)
+    c.drawPath(p, stroke=edge != None, fill=1)
+    c.setLineJoin(0)
+
+
+def wire(pts, col=dark, w=1.6):
+    for a, b in zip(pts, pts[1:]):
+        stroke(*a, *b, col, w)
+
+
+def head(u, v, a, b, size=6.5, edge=1.4):
+    """Solid arrowhead with a white keyline. (a, b) is the unit direction."""
+    s = size * 0.42
+    p = [(u, v), (u - size * a + s * b, v - size * b - s * a)]
+    p += [(u - size * a - s * b, v - size * b + s * a)]
+    shape(p, ink, white, edge)
+    shape(p)
+
+
+def arrow(src, dst, dash=(4, 2), width=1.5):
+    """Dashed for an insertion path, solid for flow and motion."""
+    (x, y), (u, v) = src, dst
     l = math.hypot(x - u, y - v)
-    if l < 8:
+    if l < 5:
         return
     a, b = (u - x) / l, (v - y) / l
-    for co, wid in [(white, 4.5), (red, 2.2)]:
-        stroke(x, y, u, v, co, wid)
-        for i in [-1, 1]:
-            stroke(u, v, u - 6 * a + i * 3 * b, v - 6 * b - i * 3 * a, co, wid)
+    e, f = u - 5 * a, v - 5 * b
+    stroke(x, y, e, f, white, width + 2.2)
+    stroke(x, y, e, f, ink, width, dash)
+    head(u, v, a, b)
+
+
+def swing(project, centre, axis, start, degrees):
+    """Curved arrow that follows a joint motion about a world axis."""
+    centre, axis, start = [np.array(q, float) for q in (centre, axis, start)]
+    r = start - centre
+    pts = []
+    for t in np.linspace(0, math.radians(degrees), 25):
+        q = r * math.cos(t) + np.cross(axis, r) * math.sin(t) + axis * (axis @ r) * (1 - math.cos(t))
+        pts.append(project(centre + q))
+    for col, w in [(white, 4), (ink, 1.8)]:
+        for a, b in zip(pts[:-1], pts[1:-1]):
+            stroke(*a, *b, col, w)
+    d = unit(pts[-1] - pts[-3])
+    head(*pts[-1], *d, 8)
+
+
+# Text. **bold**, {12.3} is a linked page and panel reference. Values keep their unit.
+def goto(x, y, w, h, target):
+    # Whole pages are named p1 to p16, panels by their printed reference.
+    name = f"p{target}" if isinstance(target, int) else target
+    c.linkRect("", name, (x, H - y - h, x + w, H - y), relative=0, thickness=0)
+
+
+def tokens(s):
+    bold = False
+    s = re.sub(r"(\d) (mm|m|V|A|s|µs|µF|nF|ns|kΩ|kHz|AWG|baud)\b", "\\1\u00a0\\2", s)
+    for word in s.split(" "):
+        run = []
+        for part in re.split(r"(\*\*|\{[\d.]+\})", word):
+            if part == "**":
+                bold = not bold
+            elif part.startswith("{"):
+                run.append((part[1:-1], "ref"))
+            elif part:
+                run.append((part, "B" if bold else "R"))
+        yield run
+
+
+def para(x, y, s, w, size=8, dy=None, bold=False, col=ink, draw=True):
+    """Wrap text. y is the first baseline. Returns the baseline after the last line."""
+    dy = dy or size * 1.3
+    u = x
+    if bold:
+        s = "**" + s.replace("**", "") + "**"
+    gap = wide(" ", "R", size)
+    for run in tokens(s):
+        length = sum(
+            wide(t, "B", size - 1) + 5 if f == "ref" else wide(t, f, size) for t, f in run
+        )
+        if u > x and u + length > x + w + 0.1:
+            u = x
+            y += dy
+        for t, f in run:
+            if f == "ref":
+                l = wide(t, "B", size - 1) + 4
+                if draw:
+                    frame(u + 0.3, y - size * 0.83, l, size * 1.1, steel, 0.5, 1.5)
+                    txt(u + 2.3, y - 0.5, t, size - 1, "B", col)
+                    goto(u, y - size, l, size * 1.3, t)
+                u += l + 1
+            else:
+                if draw:
+                    txt(u, y, t, size, f, col)
+                u += wide(t, f, size)
+        u += gap
+    return y + dy
+
+
+def number(x, y, n, r=5.2):
+    dot(x, y, r)
+    mid(x, y + r * 0.5, str(n), r * 1.42, white)
+
+
+def warn(x, y, s, w, size=8, dy=None):
+    """Caution triangle and bold text."""
+    shape([(x + 6.5, y - 9), (x + 13, y + 2.4), (x, y + 2.4)])
+    mid(x + 6.5, y + 1.1, "!", 8.4, white)
+    return para(x + 18, y, s, w - 18, size, dy, True)
+
+
+def tick(x, y, s, w=200, size=8.5):
+    frame(x, y - 7.2, 8, 8, ink, 0.8)
+    return para(x + 13, y, s, w - 13, size)
+
+
+# Power pictograms
+def icon(kind, x, y):
+    """13 pt square, (x, y) is its top left corner."""
+    box(x, y, 13, 13, ink, 2)
+    c.setLineCap(1)
+    if kind == "off":
+        dot(x + 6.5, y + 6.5, 4.2, ink, white, 1.1)
+        stroke(x + 3.6, y + 9.4, x + 9.4, y + 3.6, white, 1.1)
+    if kind == "usb":
+        stroke(x + 6.5, y + 11, x + 6.5, y + 3.6, white, 1)
+        shape([(x + 6.5, y + 1.4), (x + 8.2, y + 4), (x + 4.8, y + 4)], white)
+        wire([(x + 6.5, y + 9.2), (x + 3.6, y + 7.4), (x + 3.6, y + 5.8)], white, 0.9)
+        wire([(x + 6.5, y + 8), (x + 9.4, y + 6.4), (x + 9.4, y + 5)], white, 0.9)
+        dot(x + 3.6, y + 5.6, 1.1, white)
+        box(x + 8.4, y + 3.8, 2, 2, white)
+        dot(x + 6.5, y + 11, 1.3, white)
+    if kind == "bench":
+        frame(x + 1.8, y + 2.6, 9.4, 7.8, white, 0.9)
+        wire([(x + 3.4, y + 5.4), (x + 6, y + 5.4)], white, 0.9)
+        wire([(x + 3.4, y + 7.6), (x + 6, y + 7.6)], white, 0.9)
+        dot(x + 8.8, y + 6.5, 1.2, white)
+    if kind == "pack":
+        frame(x + 1.8, y + 3.8, 8.4, 5.4, white, 0.9)
+        box(x + 10.4, y + 5.2, 1.4, 2.6, white)
+        box(x + 3, y + 5, 3.8, 3, white)
+    if kind in ("open", "fit"):
+        for u in (3.6, 9.4):
+            dot(x + u, y + 8.6, 1.5, white)
+        if kind == "fit":
+            box(x + 2.1, y + 3.2, 8.8, 3, white, 1)
+            stroke(x + 3.6, y + 8, x + 3.6, y + 5, white, 1)
+            stroke(x + 9.4, y + 8, x + 9.4, y + 5, white, 1)
+        else:
+            stroke(x + 3.6, y + 4, x + 9.4, y + 4, white, 0.8, (1.2, 1.4))
+    c.setLineCap(0)
+
+
+STATES = dict(
+    off="POWER OFF",
+    usb="USB",
+    bench="BENCH 7.4 V",
+    pack="2S PACK",
+    open="JP1 OPEN",
+    fit="JP1 FITTED",
+)
+
+
+def chips(right, y, kinds):
+    """Right-aligned row of icons and names. Returns the left end."""
+    for k in reversed(kinds.split()):
+        l = wide(STATES[k], "B", 6.6)
+        txt(right, y + 9.2, STATES[k], 6.6, "B", ink, "right")
+        icon(k, right - l - 16, y)
+        right -= l + 23
+    return right
+
+
+pg = 0
+
+
+def start(n, title, section="", size="A4", unit="mm    •    "):
+    global pg
+    assert n == pg + 1
+    pg = n
+    c.bookmarkPage(f"p{n}")
+    c.addOutlineEntry(f"{n:02}   {title}", f"p{n}")
+    box(L, 20, 36, 28)
+    mid(L + 18, 43, f"{n:02}", 25, white, "D")
+    txt(L + 45, 42, title, 22, "D")
+    txt(R, 32, "sarama", 11, "B", ink, "right")
+    txt(R, 43, "r0.1  /  " + size, 7, "M", ink, "right")
+    box(L, 50, R - L, 1.6)
+    txt(L, H - 21, "sarama  r0.1   /   " + section, 7.2, "B", dark)
+    place = f"{n:02} OF {PAGES:02}"
+    txt(R, H - 21, unit + "INDEX 01    •    " * (PAGES > 1) + place, 7.2, "B", dark, "right")
+    if PAGES > 1:
+        goto(R - 90, H - 30, 48, 14, 1)
 
 
 def end():
     c.showPage()
 
 
-def unit(x):
-    return x / np.linalg.norm(x)
+class Panel:
+    """A ruled cell with its own step number, title and vertical text cursor."""
+
+    def __init__(self, x, y, w, h, num, title, tag="", power=""):
+        self.x, self.top, self.w, self.h, self.num = x, y, w, h, num
+        frame(x, y, w, h, ink, 1)
+        box(x, y, 19, 19)
+        mid(x + 9.5, y + 15.6, str(num), 17, white, "D")
+        ref = f"{pg}.{num}"
+        c.bookmarkHorizontal(ref, x, H - y + 8)
+        c.addOutlineEntry(f"{ref}   {title}", ref, 1, 1)
+        txt(x + 25, y + 13.2, title, 9.4, "B")
+        right = x + w - 6
+        if power:
+            right = chips(right, y + 3, power)
+        if tag:
+            txt(right, y + 12.6, tag, 7.2, "B", dark, "right")
+            right -= wide(tag, "B", 7.2)
+            m = re.search(r"\d+\.\d$", tag)
+            if m and "AS " in tag:
+                goto(right, y + 4, wide(tag, "B", 7.2), 12, m[0])
+        if x + 25 + wide(title, "B", 9.4) > right:
+            print("title clash", ref)
+        self.l, self.r = x + 7, x + w - 7
+        self.y = y + 31
+
+    def area(self, x=None, w=None):
+        x = self.l if x is None else x
+        return x, (self.r - x if w is None else w)
+
+    def at(self, y):
+        self.y = y
+        return self
+
+    def say(self, s, x=None, w=None, size=8.5, bold=False):
+        x, w = self.area(x, w)
+        self.y = para(x, self.y, s, w, size, bold=bold) + 2
+        return self.check()
+
+    def warn(self, s, x=None, w=None, size=8.5):
+        x, w = self.area(x, w)
+        self.y = warn(x, self.y, s, w, size) + 2
+        return self.check()
+
+    def steps(self, lines, x=None, w=None, first=1, size=8.5, gap=2.6):
+        x, w = self.area(x, w)
+        for i, s in enumerate(lines):
+            number(x + 5.2, self.y - 2.8, i + first)
+            self.y = para(x + 15, self.y, s, w - 15, size) + gap
+        return self.check()
+
+    def table(self, cols, rows, x=None, w=None, h=13, size=8, bold=(0,)):
+        """cols are fractions of the width. self.y is the top of the table."""
+        x, w = self.area(x, w)
+        edges = [x + w * f for f in cols] + [x + w]
+        for j, row in enumerate(rows):
+            box(x, self.y, w, h, ink if j == 0 else light if j % 2 == 0 else white)
+            for i, v in enumerate(row):
+                f = "B" if j == 0 or i in bold else "R"
+                room = edges[i + 1] - edges[i] - 6
+                s = str(v)
+                fits = size
+                length = sum(
+                    wide(t, "B", size - 1) + 5 if k == "ref" else wide(t, f, size)
+                    for run in tokens(s)
+                    for t, k in run
+                ) + wide(" ", "R", size) * s.count(" ")
+                if length > room:
+                    fits = size * room / length
+                    if fits < 6.7:
+                        print("small", pg, self.num, s, round(fits, 2))
+                para(
+                    edges[i] + 4,
+                    self.y + h / 2 + size * 0.35,
+                    s,
+                    1e4,
+                    fits,
+                    bold=f == "B",
+                    col=white if j == 0 else ink,
+                )
+            self.y += h
+        stroke(x, self.y, x + w, self.y, ink, 0.7)
+        self.y += 11
+        return self.check()
+
+    def check(self):
+        if self.y - 8 > self.top + self.h:
+            print("overflow", pg, self.num, round(self.y - 8 - self.top - self.h, 1))
+        return self
 
 
-def render(S, x, y, w, h, eye=(0.64, -1, 0.48), labels={}, arrows=[], pad=83):
-    E = unit(np.array(eye))
-    R = unit(np.cross([0, 0, 1] if abs(E[2]) < 0.999 else [0, 1, 0], E))
-    P = np.array([R, np.cross(R, E), E]).T
-    pix = 3.0
-    ww, hh = int(w * pix), int(h * pix)
-    V = {n: (G[n].vertices + off) @ P for n, (off, col) in S.items()}
-    full = np.concatenate(list(V.values()))
-    scale = 0.975 * min(
-        (ww - 2 * pad * pix) / max(np.ptp(full[:, 0]), 1), hh / max(np.ptp(full[:, 1]), 1)
-    )
-    offset = np.array([ww / 2, hh / 2, 0]) - scale * (full.max(0) + full.min(0)) * 0.5
+def callout(x, y, s, align):
+    """Printed part numbers sit in a black disc, other names are plain bold text."""
+    m = re.match(r"(\d\d[LR]?)(?: (.*))?$", s)
+    key, name = (m[1], m[2] or "") if m else ("", s)
+    kw = 0 if not key else 14 if len(key) == 2 else 19
+    l = kw + (3 if key and name else 0) + wide(name, "B", 7.8)
+    u = x if align == "left" else x - l
+    box(u - 2, y - 7.5, l + 4, 15, white)
+    if key:
+        box(u, y - 7, kw, 14, ink, 7)
+        mid(u + kw / 2, y + 2.8, key, 7.8, white)
+    if name:
+        txt(u + l, y + 2.8, name, 7.8, "B", ink, "right")
+    return u, u + l
+
+
+def render(
+    S,
+    x,
+    y,
+    w,
+    h,
+    eye=(0.64, -1, 0.48),
+    labels={},
+    arrows=[],
+    pad=60,
+    pixels=4.2,
+    left=(),
+    line=(1.3, 0.75, 0.42),
+):
+    """Place a view and its callouts. Labels in left go to the left column."""
+    img, ids, local, pix = view(S, w, h, eye, pixels, pad, line=line)
+    c.drawImage(ImageReader(Image.fromarray(img)), x, H - y - h, w, h)
 
     def project(a):
-        return ((np.array(a) @ P * scale + offset) / pix)[:2] + (x, y)
+        return local(a) + (x, y)
 
-    ts = []
-    names = list(S)
-    for i, (n, (off, col)) in enumerate(S.items()):
-        m = G[n]
-        if col is None:
-            col = m.visual.material.baseColorFactor[:3]
-        if isinstance(col, str):
-            col = bytes.fromhex(col[1:])
-            col = list(col)
-        tri = (V[n] * scale + offset)[m.faces].reshape(-1, 9)
-        src = unit(0.75 * E - 0.5 * R + 0.9 * np.array([0, 0, 1]))
-        ts.append(
-            np.column_stack(
-                [
-                    tri,
-                    np.tile(col, (len(tri), 1)),
-                    0.76 + 0.29 * abs(m.face_normals @ src),
-                    np.full(len(tri), i + 1),
-                ]
-            )
-        )
-    tris = np.ascontiguousarray(np.concatenate(ts), dtype=np.float64)
-    img = np.full((hh, ww, 3), 255, np.uint8)
-    ids = np.zeros((hh, ww), np.int32)
-    lib.paint(ww, hh, len(tris), *[ctypes.c_void_p(a.ctypes.data) for a in (tris, img, ids)])
-    c.drawImage(ImageReader(Image.fromarray(img)), x, H - y - h, w, h)
     for a, b in arrows:
         arrow(project(a), project(b))
+    names = list(S)
     pts = []
     for n, s in labels.items():
         ys, xs = np.where(ids == 1 + names.index(n))
-        if not len(xs):
+        if len(xs) < 30:
             print("hidden", pg, n, s)
             continue
         i = ((xs - xs.mean()) ** 2 + (ys - ys.mean()) ** 2).argmin()
-        pts.append((x + xs[i] / pix, y + ys[i] / pix, s))
+        # A leader stops at the edge of a part too small to carry a dot.
+        small = max(np.ptp(xs), np.ptp(ys)) < 9 * pix
+        ends = [(xs[k], ys[k]) for k in (xs.argmin(), xs.argmax())] if small else None
+        ends = ends and [(x + u / pix, y + v / pix) for u, v in ends]
+        pts.append((x + xs[i] / pix, y + ys[i] / pix, s, ends))
     pts.sort()
-    for side in [0, 1]:
-        l = len(pts) // 2
-        arr = sorted(pts[l:] if side else pts[:l], key=lambda a: a[1])
-        prev = y - 16
-        for j, (a, b, s) in enumerate(arr):
-            t = max(prev + 24, min(b, y + h - 10 - (len(arr) - 1 - j) * 24))
-            prev = t
-            lx = x + w - pad + 4 if side else x
-            u = lx if side else lx + pad - 4
-            for co, width in [(white, 2.5), (sea, 1)]:
-                stroke(u, t, a, b, co, width)
-            c.setFillColor(HexColor(sea))
-            c.setStrokeColor(HexColor(white))
-            c.circle(a, H - b, 2.6, stroke=1, fill=1)
-            box(lx, t - 9, pad - 4, 18, sea, 3)
-            txt(
-                lx + (pad - 4) / 2,
-                t + 3,
-                s,
-                min(9, 8.8 * (pad - 10) / fm.stringWidth(s, "B", 8.8)),
-                "B",
-                white,
-                "mid",
-            )
+    if left:
+        sides = [[p for p in pts if p[2] in left], [p for p in pts if p[2] not in left]]
+    else:
+        sides = [pts[: len(pts) // 2], pts[len(pts) // 2 :]]
+    for side, arr in enumerate(sides):
+        arr.sort(key=lambda a: a[1])
+        last = y - 9
+        for j, (a, b, s, ends) in enumerate(arr):
+            if ends:
+                a, b = ends[side]
+            t = max(last + 17, min(b, y + h - 9 - (len(arr) - 1 - j) * 17))
+            last = t
+            lx, rx = callout(x + w if side else x, t, s, "right" if side else "left")
+            u = lx - 3 if side else rx + 3
+            stroke(u, t, a, b, white, 2.4)
+            stroke(u, t, a, b, ink, 0.75)
+            if not ends:
+                dot(a, b, 1.6, ink, white, 0.7)
     return project
 
 
-def group(keys, ofs=(0, 0, 0), col=None):
-    if type(keys) == str:
-        keys = keys.split()
-    return {k: (ofs, col) for k in keys}
+def dim(a, b, t, dy=-4, size=7.8):
+    x, y = a
+    u, v = b
+    stroke(x, y, u, v, dark, 0.7)
+    if abs(v - y) < 0.01:
+        for i in [x, u]:
+            stroke(i, y - 3.5, i, y + 3.5, dark, 0.7)
+        mid((x + u) / 2, y + dy, t, size)
+    else:
+        for i in [y, v]:
+            stroke(x - 3.5, i, x + 3.5, i, dark, 0.7)
+        c.saveState()
+        c.translate(x, H - (v + y) / 2)
+        c.rotate(90)
+        c.setFillColor(HexColor(ink))
+        c.setFont("B", size)
+        c.drawCentredString(0, -dy, t)
+        c.restoreState()
 
 
-import json, csv
+def scale(x, y):
+    stroke(x, y, x + 50 * MM, y, ink, 1.5)
+    for i in range(11):
+        stroke(x + i * 5 * MM, y - 4, x + i * 5 * MM, y + (6 if i % 2 == 0 else 3))
+    mid(x + 25 * MM, y + 16, "50 mm")
 
-fm.registerFont(TTFont("M", "tools/fonts/dejavu/DejaVuSansMono.ttf"))
-c.setTitle("sarama r0.1 • Assembly, wiring and commissioning")
-MM = 72 / 25.4
-blue = "#24588D"
-hot = "#D74A22"
-orange = "#F57937"
-steel = "#62849B"
-prev = "#B5C6CE"
-arm = "#16BAA5"
-mot = "#405768"
-black = "#293944"
-bg = "#EAF2F4"
-slate = dark
-light = mist
-green = sea
-text = txt
+
+def tile(x, y, w, h, t, small="", col=ink, size=8.6):
+    box(x, y, w, h, col, 2)
+    fg = white if sum(bytes.fromhex(col[1:])) < 400 else ink
+    mid(x + w / 2, y + h * 0.5 + (-1 if small else size * 0.36), t, size, fg)
+    if small:
+        mid(x + w / 2, y + h * 0.5 + 8, small, 6.9, fg, "R")
+
+
+def keys(x, y, items, w=46, gap=13, h=20):
+    """A sequence of key caps or actions joined by arrows."""
+    for i, (t, small) in enumerate(items):
+        u = x + i * (w + gap)
+        frame(u, y, w, h, ink, 1, 3)
+        stroke(u + 2.5, y + h + 1.4, u + w - 2.5, y + h + 1.4, ink, 1.4)
+        mid(u + w / 2, y + h / 2 + 3.3, t, 9)
+        mid(u + w / 2, y + h + 11, small, 6.9, ink, "R")
+        if i:
+            arrow((u - gap + 1.5, y + h / 2), (u - 1.5, y + h / 2), None, 1)
+
+
+def call(x, y, tx, ty, s, align="left"):
+    lx, rx = callout(x, y, s, align)
+    u = rx + 3 if tx > rx else lx - 3
+    stroke(u, y, tx, ty, white, 2.2)
+    stroke(u, y, tx, ty, ink, 0.75)
+    dot(tx, ty, 1.9, ink, white, 0.8)
+
+
+# Release data shared by the pages
 X = np.array([1.0, 0, 0])
 Z = np.array([0.0, 0.0, 1.0])
 O = 0 * X
@@ -225,7 +536,6 @@ ax = json.load(open("cad/axes.json"))
 A, U, K = [np.array(ax["FR"][k][0]) for k in "AHK"]
 Y = np.array(ax["FR"]["H"][1])
 legs = ["FL", "FR", "RL", "RR"]
-keys = "0123456789AB"
 bds = {n: json.load(open("electronics/" + n + ".json")) for n in ("Main", "Nose")}
 
 
@@ -255,294 +565,89 @@ deck = [k for k in M if k not in imu + DEV + screws]
 def motor(j, d=O, q="FR", col=mot, bolts=True):
     t = q + j
     return group(t + "Servo", d, col) | (
-        group([t + "Bolt1", t + "Bolt-1"], d, orange) if bolts else {}
+        group([t + "Bolt1", t + "Bolt-1"], d, GHOST if col == GHOST else bolt) if bolts else {}
     )
 
 
-def heads(j, d=O):
-    return group("FR" + j + "Head7 FR" + j + "Head14", d, orange)
-
-
-def scale(x, y):
-    stroke(x, y, x + 50 * MM, y, ink, 1.5)
-    for i in range(11):
-        stroke(x + i * 5 * MM, y - 4, x + i * 5 * MM, y + (7 if i % 2 == 0 else 3))
-    txt(x + 25 * MM, y + 22, "50 mm", 10, "B", ink, "mid")
-
-
-def dot(x, y, r, col, edge=None, width=0.8):
-    c.setFillColor(HexColor(col))
-    c.setStrokeColor(HexColor(edge or col))
-    c.setLineWidth(width)
-    c.circle(x, H - y, r, stroke=edge != None, fill=1)
-
-
-def frame(x, y, w, h, col=line, ww=0.8):
-    c.setStrokeColor(HexColor(col))
-    c.setLineWidth(ww)
-    c.rect(x, H - y - h, w, h, stroke=1, fill=0)
-
-
-def mid(x, y, s, size=10, col=ink, font="B"):
-    txt(x, y, s, size, font, col, "mid")
-
-
-def tag(x, y, s, col=sea):
-    dot(x, y, 10, col, white, 1.3)
-    mid(x, y + 3.4, str(s), 9.2, white)
-
-
-def link(rect, num):
-    x, y, w, h = rect
-    c.linkRect("", str(num), (x, H - y - h, x + w, H - y), relative=0, thickness=0)
-
-
-pg = 0
-
-
-def start(n, title, section="", desc=""):
-    global pg
-    assert n == pg + 1
-    pg = n
-    print("page", n, flush=True)
-    c.bookmarkPage(str(pg))
-    c.addOutlineEntry(f"{pg:02}   {title}", str(pg))
-    frame(17, 12, W - 34, H - 24, ink, 0.6)
-    txt(565, 29, "ASSEMBLY" if n == 1 else "sarama", 11, "B", ink, "right")
-    txt(565, 43, "r0.1   /   A4", 8.5, "M", ink, "right")
-    box(29, 22, 35, 24, ink)
-    mid(46.5, 39, f"{pg:02}", 12, white)
-    txt(75, 39, title, min(22, 22 * 417 / fm.stringWidth(title, "B", 22)), "B")
-    stroke(29, 58, 566, 58, ink, 1.3)
-    if desc:
-        txt(30, 78, desc, min(10, 10 * 532 / fm.stringWidth(desc, "R", 10)), "R", dark)
-    stroke(29, 807, 566, 807, line)
-    txt(30, 824, "sarama  r0.1     /     " + section, 8.5, "B", dark)
-    txt(
-        565,
-        824,
-        "mm      •      INDEX    01       /       " + f"{pg:02}    OF    32",
-        8.5,
-        "B",
-        sea,
-        "right",
-    )
-    link((424, 809, 140, 25), 1)
-
-
-def sub(y, s, q="", x=30, w=535):
-    box(x, y, w, 25, bg)
-    box(x, y, 3, 25, sea)
-    txt(x + 10, y + 17, s, 11, "B", ink)
-    if q:
-        txt(x + w - 9, y + 17, q, 9, "B", sea, "right")
-
-
-def foot(s, bad=False):
-    col = red if bad else sea
-    box(30, 751, 535, 42, "#FFF0E8" if bad else pale)
-    box(30, 751, 4, 42, col)
-    e = para(43, 768, s, 512, 9.5, 13, "B", col)
-    if e > 795:
-        print("foot too long", pg)
-    end()
-
-
-def table(y, cols, rows, h=24, sz=9.7):
-    for j, row in enumerate(rows):
-        box(30, y, 535, h, ink if j == 0 else mist if j % 2 else white)
-        for i, v in enumerate(row):
-            s = str(v)
-            f = "B" if not j or i == 0 else "R"
-            w = (cols + [565])[i + 1] - cols[i] - 5
-            size = min(sz, sz * w / max(1, fm.stringWidth(s, f, sz)))
-            if size < 7.65:
-                print("small", pg, s, size)
-            txt(
-                cols[i],
-                y + h * 0.5 + size * 0.34,
-                s,
-                size,
-                f,
-                white if j == 0 else sea if i == 0 else ink,
-            )
-        y += h
-    return y
-
-
-def steps(y, lines, x=30, w=535, first=1, gap=9, sz=10):
-    for k, s in enumerate(lines):
-        tag(x + 11, y + 5, k + first)
-        y = para(x + 30, y + 9, s, w - 32, sz, 14, "R") + gap - 3
-    if y > 763 and w > 500:
-        print("step end", pg, y)
-    return y
-
-
-def check(x, y, s, size=9.5):
-    frame(x, y - 9, 10, 10, sea)
-    txt(x + 17, y, s, size, "R")
-
-
-def dim(a, b, t, dy=-5, co=dark):
-    x, y = a
-    u, v = b
-    stroke(x, y, u, v, co, 0.85)
-    if abs(v - y) < 0.01:
-        for i in [x, u]:
-            stroke(i, y - 4, i, y + 4, co)
-        mid((x + u) / 2, y + dy, t, 9, co)
-    else:
-        for i in [y, v]:
-            stroke(x - 4, i, x + 4, i, co)
-        c.saveState()
-        c.translate(x, H - (v + y) / 2)
-        c.rotate(90)
-        c.setFillColor(HexColor(co))
-        c.setFont("B", 9)
-        c.drawCentredString(0, -dy, t)
-        c.restoreState()
-
-
-def tile(x, y, w, h, t, small="", col=ink):
-    box(x, y, w, h, col, 3)
-    mid(x + w / 2, y + h * 0.5 + (0 if small else 3.5), t, 10.4, white)
-    if small:
-        mid(x + w / 2, y + h * 0.5 + 13, small, 8.65, white, "R")
-
-
-def call(x, y, tx, ty, s, align="left", col=sea):
-    wid = fm.stringWidth(s, "B", 9.2) + 14
-    xx = x - (wid if align == "right" else 0)
-    for color, th in [(white, 3), (col, 1)]:
-        stroke(x, y, tx, ty, color, th)
-    dot(tx, ty, 2.8, col, white, 1)
-    box(xx, y - 9, wid, 18, col, 2)
-    mid(xx + wid / 2, y + 3, s, 9.2, white)
-
-
-def pic(path, x, y, w, h):
-    im = Image.open(path)
-    ratio = min(w / im.width, h / im.height)
-    a = im.width * ratio
-    b = im.height * ratio
-    c.drawImage(ImageReader(im), x + (w - a) / 2, H - y - (h + b) / 2, a, b, mask="auto")
-
-
-def panel(y, t, q, S, labs, arr, s, eye=(0.72, -1, 0.45), pad=83, ht=203):
-    sub(y, t, q)
-    proj = render(S, 31, y + 33, 533, ht, eye, labs, arr, pad)
-    a = para(33, y + ht + 52, s, 530, 10, 14)
-    if a > y + 324:
-        print("panel long", pg, t, a - y)
-    return proj
-
-
-def wire(pts, col=dark, w=2):
-    for a, b in zip(pts, pts[1:]):
-        stroke(*a, *b, col, w)
-
-
-def bread(x, y, txts, w=74):
-    for i, t in enumerate(txts):
-        tile(x + i * (w + 20), y, w, 34, t, col=sea if i == len(txts) - 1 else ink)
-        if i:
-            arrow((x + i * (w + 20) - 17, y + 17), (x + i * (w + 20) - 3, y + 17))
+def heads(j, d=O, col=bolt):
+    return group("FR" + j + "Head7 FR" + j + "Head14", d, col)
 
 
 def padat(r, i=0, n="Main"):
     return np.array(data(n)["parts"][r]["pads"][i][:2])
 
 
-def mapxy(x, y, s):
-    return lambda a, b: (x + s * a, y + s * b)
+def outline(t, x, y, s, fill=white):
+    shape([(x + a * s, y + b * s) for a, b in data(t)["border"]], fill, ink, 0.9)
+    for a, b, dia in data(t)["holes"]:
+        dot(x + a * s, y + b * s, dia * s / 2, white, ink, 0.6)
 
 
-def placement(t, x, y, s, jig=False, subset=None):
-    d = data(t)
+def sideways(x, y, s, size=7.4):
+    c.saveState()
+    c.translate(x, H - y)
+    c.rotate(90)
+    c.setFillColor(HexColor(ink))
+    c.setFont("B", size)
+    c.drawCentredString(0, -size * 0.34, s)
+    c.restoreState()
 
-    def P(u, v):
-        return x + u * s, y + v * s
 
-    p = c.beginPath()
-    for i, (a, b) in enumerate(d["border"]):
-        (p.lineTo if i else p.moveTo)(x + a * s, H - y - b * s)
-    p.close()
-    c.setFillColor(HexColor(white if jig else light))
-    c.setStrokeColor(HexColor(slate))
-    c.setLineWidth(0.7)
-    c.drawPath(p, stroke=1, fill=1)
+# Body size in mm, fill and text colour of each component family
+BODY = {
+    "C": (2.72, 1.18, white, ink),
+    "R": (2.72, 1.18, prev, ink),
+    "U": (3.7, 2.9, ink, white),
+    "L": (5.35, 5.35, dark, white),
+}
 
-    def circ(x, y, r, col, stroke=False):
-        c.setStrokeColor(HexColor(slate))
-        c.setFillColor(HexColor(col))
-        c.setLineWidth(0.5)
-        c.circle(x, H - y, r, stroke=stroke, fill=1)
 
-    for a, b, dia in d["holes"]:
-        circ(*P(a, b), dia * s / 2, white, True)
-    for r, o in d["parts"].items():
+def placement(t, x, y, s, jig=False, subset=None, names=True):
+    """Board seen from the top. jig draws bare lands for a paper comparison."""
+    outline(t, x, y, s)
+    for r, o in data(t)["parts"].items():
         if subset is not None and r not in subset:
             continue
-        a, b = P(*o["xy"])
         pd = o["pads"]
-        pth = pd[0][5]
-        if pth:
+        if pd[0][5] or jig:
             for i, (u, v, n, w, h, dia, fn) in enumerate(pd):
-                xx, yy = P(u, v)
-                col = (
-                    slate
-                    if jig
-                    else ink if n == "GND" else red if n.startswith("V") or n == "3V3" else green
-                )
-                if i == 0:
-                    box(xx - w * s / 2, yy - h * s / 2, w * s, h * s, col)
+                a, b = x + u * s, y + v * s
+                if dia and i:
+                    dot(a, b, w * s / 2, dark)
                 else:
-                    circ(xx, yy, w * s / 2, col)
-                circ(xx, yy, dia * s / 2, white)
+                    box(a - w * s / 2, b - h * s / 2, w * s, h * s, dark)
+                if dia:
+                    dot(a, b, dia * s / 2, white)
             continue
-        if jig:
-            for u, v, n, w, h, *_ in pd:
-                xx, yy = P(u, v)
-                box(xx - w * s / 2, yy - h * s / 2, w * s, h * s, slate)
-            continue
-        first = r[0]
-        w, h = {
-            "C": (4.15, 1.83) if "1206" in o["typ"] else (2.72, 1.18),
-            "R": (2.72, 1.18),
-            "U": (4.5, 2.48) if t == "Nose" else (3.7, 2.9),
-            "L": (5.35, 5.35),
-        }[first]
-        col = {"C": blue, "R": slate, "U": green, "L": ink}[first]
+        w, h, fill, fg = BODY[r[0]]
+        if "1206" in o["typ"]:
+            w, h = 4.15, 1.83
+        if r[0] == "U" and t == "Nose":
+            w, h = 4.5, 2.48
         c.saveState()
-        c.translate(a, H - b)
+        c.translate(x + o["xy"][0] * s, H - y - o["xy"][1] * s)
         c.rotate(-o["ang"] % 180)
-        c.setFillColor(HexColor(col))
-        c.roundRect(-w * s / 2, -h * s / 2, w * s, h * s, 0.8, stroke=0, fill=1)
-        sz = min(13, h * s * 0.71, w * s * 0.47)
-        c.setFont("D", sz)
-        c.setFillColor(HexColor(white))
-        c.drawCentredString(0, -0.35 * sz, r)
+        c.setFillColor(HexColor(fill))
+        c.setStrokeColor(HexColor(ink))
+        c.setLineWidth(0.6)
+        c.roundRect(-w * s / 2, -h * s / 2, w * s, h * s, 0.6, stroke=1, fill=1)
+        size = min(13, h * s * (0.97 if h < 1.2 else 0.8), w * s * 0.47)
+        c.setFont("D", size)
+        c.setFillColor(HexColor(fg))
+        c.drawCentredString(0, -0.35 * size, r)
         c.restoreState()
-        if first == "U":
-            circ(*P(*pd[0][:2]), s * 0.21, gold)
-    if jig or subset is not None:
+        if r[0] == "U":
+            dot(x + pd[0][0] * s, y + pd[0][1] * s, s * 0.24, white, ink, 0.5)
+    if jig or subset is not None or not names:
         return
     if t == "Main":
-        for r, p in d["parts"].items():
+        for r, p in data(t)["parts"].items():
             if r.startswith("J") and r[1:].isdigit() and int(r[1:]) >= 10:
                 u, v = p["xy"]
-                xx, yy = P(u, v + (8.6 if u > 0 else -8.6))
-                c.saveState()
-                c.translate(xx, H - yy)
-                c.rotate(90)
-                c.setFillColor(HexColor(ink))
-                c.setFont("B", 7.4)
-                c.drawCentredString(0, -2.5, r)
-                c.restoreState()
-        for u, v, txt in [
-            (0, 2, "A1    /    ESP32"),
-            (0, 27, "USB"),
+                sideways(x + u * s, y + (v + (8.4 if u > 0 else -8.4)) * s, r, 6.6)
+        for u, v, n in [
+            (0, 2, "A1  /  ESP32"),
+            (0, 27, "USB ↓"),
             (-43, 0, "GY-521"),
             (-43, -10, "J4"),
             (-43, 10, "J3"),
@@ -550,47 +655,29 @@ def placement(t, x, y, s, jig=False, subset=None):
             (42.3, 10, "JP1"),
             (-18.7, 30.3, "J1"),
         ]:
-            text(*P(u, v), txt, 8.5, "B", ink, "mid")
+            mid(x + u * s, y + v * s, n, 7.4)
     else:
         for i, k in enumerate(["3V3", "GND", "SCL", "SDA"]):
-            text(*P(-3 + i * 2, 6.25), k, 8, "B", ink, "mid")
-        text(*P(0, -8), "SARAMA   /   TOP", 11, "B", green, "mid")
-        text(*P(0, 8.5), "J1   /   2.00 PITCH", 9, "B", slate, "mid")
+            mid(x + (-3 + i * 2) * s, y + 6.25 * s, k, 7)
+        mid(x, y - 8.4 * s, "SARAMA / TOP", 8)
+        mid(x, y + 9 * s, "J1 / 2.00 PITCH", 7.4)
 
 
-def overview(x, y, s, show=(), idlabels=False):
-    d = data("Main")
-    P = mapxy(x, y, s)
-    p = c.beginPath()
-    for i, (u, v) in enumerate(d["border"]):
-        (p.lineTo if i else p.moveTo)(x + u * s, H - y - v * s)
-    p.close()
-    c.setFillColor(HexColor("#EFF5F3"))
-    c.setStrokeColor(HexColor(sea))
-    c.setLineWidth(0.9)
-    c.drawPath(p, stroke=1, fill=1)
-    for u, v, a in d["holes"]:
-        dot(*P(u, v), 1.25 * s, white, steel)
-    for r, k in d["parts"].items():
+def overview(x, y, s, show=(), names=False):
+    """Main PCB with only the named connectors in black."""
+    outline("Main", x, y, s)
+    for r, k in data("Main")["parts"].items():
+        on = r in show
         for i, (u, v, n, w, h, dia, fn) in enumerate(k["pads"]):
-            xx, yy = P(u, v)
-            col = "#BBCDCF"
-            if r in show:
-                col = dark if n == "GND" else red if n.startswith("V") or n == "3V3" else sea
-            if dia and i > 0:
-                dot(xx, yy, w * s / 2, col)
+            a, b = x + u * s, y + v * s
+            col = ink if on else prev
+            if dia and i:
+                dot(a, b, w * s / 2, col)
             else:
-                box(xx - w * s / 2, yy - h * s / 2, w * s, h * s, col)
+                box(a - w * s / 2, b - h * s / 2, w * s, h * s, col)
             if dia:
-                dot(xx, yy, dia * s / 2, white)
-        if idlabels and r in show and r.startswith("J") and len(k["pads"]) == 3:
+                dot(a, b, dia * s / 2, white)
+        if names and on and r.startswith("J") and len(k["pads"]) == 3:
             u, v = k["xy"]
-            xx, yy = P(u, v + (9 if u > 0 else -9))
-            c.saveState()
-            c.translate(xx, H - yy)
-            c.rotate(90)
-            c.setFillColor(HexColor(ink))
-            c.setFont("B", 8.2)
-            c.drawCentredString(0, -2, r)
-            c.restoreState()
-    return P
+            sideways(x + u * s, y + (v + (9 if u > 0 else -9)) * s, r, 7)
+    return lambda u, v: (x + u * s, y + v * s)

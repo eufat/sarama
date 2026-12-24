@@ -23,7 +23,7 @@ Applies to the whole r0.1 tree. Read the relevant subsystem, its tests and its c
 | Firmware and gait | firmware/sarama, sim/dog.py | make host, make sim, make motion, make replay, make firmware |
 | Correction policy and learner | sim/train.py, firmware/sarama/learner.h | make train, review candidates, rerun simulation and controller tests |
 | Interactive view | viewer/template.html, steps.json, build.py | make viewer, then run browser test |
-| Drawings | tools/drawing.py, manual.py, raster.cpp, forms.py, sheets.py | make docs, inspect all four PDFs, verify at actual size |
+| Drawings | tools/drawing.py, render.py, raster.cpp, manual.py, forms.py, sheets.py, preview.py | make docs, inspect all four PDFs and both README images, verify at actual size |
 
 The JSON and CSV files are explicit design inputs. Editing the KiCad projects does not update them automatically. The CAM checker reconstructs actual copper connectivity, while track-width summaries use the nominal track records. Check both after routing changes. Never repair a failed check by changing just an expected number, a status line or a generated PDF.
 
@@ -59,5 +59,5 @@ The JSON and CSV files are explicit design inputs. Editing the KiCad projects do
 
 1. Explain non-obvious units, frame transforms, power assumptions and failure paths in adjacent comments. Maintain existing Python and C++ formatting. Keep external dependencies out of the archive. Do not remove copyright notices. Project code uses GPL-3.0-only. Preserve original font notices in tools/fonts.
 2. Run the affected narrow checks, then `make rebuild` and the browser test. Stop on a nonzero exit. Read reports and compare with the clean release. Capture the command, tool versions, inputs and first failure if any test cannot run. Do not distribute incomplete reports.
-3. Keep the title sarama, revision r0.1, neutral drawing frame, page IDs and dimensions consistent across PDFs. Reserve color for rendered hardware. Review page 7 board scale, page 23 leg scale, all 55 blank fields, form persistence, bookmarks, labels and the two schematic sheets. Verify that all relative links work offline except external references.
+3. Keep the title sarama, revision r0.1, neutral drawing frame, page IDs and dimensions consistent across PDFs. Reserve color for rendered hardware. Review page 4 board scale, page 12 leg scale, all 55 blank fields, form persistence, bookmarks, labels and the two schematic sheets. Verify that all relative links work offline except external references.
 4. Run `make archive` only from a clean working tree after reviewing its contents. This packages the named source and output folders. It excludes caches, build products, virtual environments and KiCad local settings. Inspect for untracked personal data and local calibration before distribution. Extract into an empty folder, run `make check`, then run `make test`. The ZIP must contain one sarama folder. Keep the two order archives intact.

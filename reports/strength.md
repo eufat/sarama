@@ -4,7 +4,7 @@ Calculated, not physically tested. Values come from linear finite-element models
 
 ## Result
 
-Safety factor (SF) is strength divided by peak stress. Below 1 the part is expected to fail at that load. Each pair is before → after. The settings are those on page 5 of the manual. "Before" uses 4 walls, 4 skins and 40% infill.
+Safety factor (SF) is strength divided by peak stress. Below 1 the part is expected to fail at that load. Each pair is before → after. The settings are those on page 3 of the manual. "Before" uses 4 walls, 4 skins and 40% infill.
 
 | Part | Mass each, g | Gait SF | Overload SF | Servo stall SF | Fatigue SF, 1e6 cycles |
 |---|---|---|---|---|---|

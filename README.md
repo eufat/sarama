@@ -12,20 +12,20 @@ The design has passed digital checks. Physical fit, load capacity and walking sp
 
 ## See it walk
 
-![sarama walking in the 3D viewer — simulated walk cycle](docs/sarama-walk.gif)
+![sarama walking, simulated walk cycle](docs/sarama-walk.gif)
 
-Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html). The preview loops one gait cycle at 50 Hz.
+Steady-state walk from the MuJoCo replay in the [3D viewer](viewer/sarama.html). The preview loops one gait cycle at 50 frames per second.
 
 ## Exploded view
 
 ![sarama exploded view with labeled parts](docs/sarama-exploded.png)
 
-Printed part numbers match the STL names in the [print folder](print/). The front-right leg is exploded; the other three corners are shown assembled. Main PCB carries the ESP32 and IMU, and Nose PCB carries the ToF sensor. The print set also includes two fit coupons. Both preview images show the earlier part shapes. The 3D viewer and manual show the current ones.
+Printed part numbers match the STL names in the [print folder](print/). The front-right leg is exploded; the other three corners are shown assembled. Main PCB carries the ESP32 and IMU, and Nose PCB carries the ToF sensor. The print set also includes two fit coupons.
 
 ## Start here
 
 1. Open [the 3D viewer](viewer/sarama.html) locally in a WebGL2 browser. Rotate the model, separate the parts or play a simulated motion.
-2. Follow the [illustrated assembly manual](docs/sarama-assembly.pdf). Print pages 7 and 23 on A4 at 100% and measure the 50 mm bars. Test one servo with [plate A](print/A_fit.3mf) before printing the rest. Use the wall and infill settings on page 5. The load-bearing parts depend on them.
+2. Follow the [illustrated assembly manual](docs/sarama-assembly.pdf). Print pages 4 and 12 on A4 at 100% and measure the 50 mm bars. Test one servo with [plate A](print/A_fit.3mf) before printing the rest. Use the wall and infill settings on page 3. The load-bearing parts depend on them.
 3. Check the [Indonesia cost estimate](assembly/Indonesia-budget.csv). The planning subtotal is Rp1,706,500 before shipping, assembly and other extras. Confirm the delivered cost before ordering.
 
 | Need | Open |
@@ -58,9 +58,9 @@ make firmware
 
 ## First power-up
 
-Keep the battery disconnected. Test the rails first. For USB flashing, remove JP1 and switch off servo power. With the USB cable connected, run `.venv/bin/pio run -d firmware -t upload` and open `.venv/bin/pio device monitor -d firmware -b 115200`. Follow pages 13–16 before jogging. A jog can move one servo while walking is locked. Keep jumping disabled.
+Keep the battery disconnected. Test the rails first. For USB flashing, remove JP1 and switch off servo power. With the USB cable connected, run `.venv/bin/pio run -d firmware -t upload` and open `.venv/bin/pio device monitor -d firmware -b 115200`. Follow pages 7–9 before jogging. A jog can move one servo while walking is locked. Keep jumping disabled.
 
-Desktop training learns a small correction to the walking gait. The ESP32 evaluates it in C++ and learns which of six slow presets works best on a particular floor. The optional LiteRT file holds the correction model. Follow page 30 for supervised trials.
+Desktop training learns a small correction to the walking gait. The ESP32 evaluates it in C++ and learns which of six slow presets works best on a particular floor. The optional LiteRT file holds the correction model. Follow page 16 for supervised trials.
 
 ## License
 
