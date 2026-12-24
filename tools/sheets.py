@@ -117,7 +117,7 @@ for name, stress in [("walk", 0), ("fast", 0), ("walk", 1), ("fast", 1)]:
     )
 P.at(y + 25).table([0, 0.2, 0.4, 0.62, 0.8], data, h=15.5, size=8.5)
 P.say(
-    "Stress adds 100 g, actuator delay and a 20% torque reduction. The mass distribution is approximate. "
+    "Servos are modelled at 4.8 V, their weakest rated supply. Stress adds 100 g, actuator delay and a 20% torque reduction. The mass distribution is approximate. "
     "Simulation cannot establish a safe speed."
 )
 

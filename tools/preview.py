@@ -13,6 +13,7 @@ from pose import legs, tags, transforms
 
 group_of = json.load(open("cad/groups.json"))
 X, Y, Z = np.eye(3)
+THIN = (0.4, 0.24, 0.14)  # outline, part and crease weights in points
 
 # Exploded view ------------------------------------------------------------------------------
 # The canvas is 400 × 280 points, so callouts stay readable at README width.
@@ -75,7 +76,7 @@ labels = {
 }
 left = ("12 Tail", "6 V servo converter", "3S battery pack", "01 Keel", "09 Side blades ×2", "K knee servo ×4")
 left += ("07R Shin + tread", "06 Cowl ×4", "05 Thigh ×4")
-render(S, 8, 8, 384, 264, (0.62, -1, 0.5), labels, pad=62, pixels=5, left=left, line=(0.8, 0.45, 0.25))
+render(S, 8, 8, 384, 264, (0.62, -1, 0.5), labels, pad=62, pixels=5, left=left, line=THIN)
 c.save()
 
 
@@ -107,7 +108,7 @@ labels = {
     "Nose_FR4": "Nose PCB + ToF",
 }
 left = ("Control board B", "GY-521 IMU on J3", "Main PCB")
-render(S, 8, 8, 384, 264, (0.75, -1, 0.95), labels, pad=70, pixels=5, left=left, line=(0.8, 0.45, 0.25))
+render(S, 8, 8, 384, 264, (0.75, -1, 0.95), labels, pad=70, pixels=5, left=left, line=THIN)
 c.save()
 export("wiring")
 
@@ -137,7 +138,7 @@ for k in range(begin, begin + PERIOD):
     mat[:3, 3] = np.array([0, 0, row[3]]) * 1000
     pose = [mat] + [mat @ t for i in range(4) for t in transforms(i, row[8 + 3 * i : 11 + 3 * i])]
     S = {n: (pose[tags.index(g)], None) for n, g in group_of.items() if n in G}
-    img, ids, project, _ = view(S, WIDE, TALL, EYE, 1, fit=fit, line=(2.2, 1.3, 0.8))
+    img, ids, project, _ = view(S, WIDE, TALL, EYE, 1, fit=fit, line=(1.1, 0.7, 0.45))
     # Moving floor. Its pitch divides the travel per cycle, so the loop closes.
     floor = Image.new("RGB", (WIDE * 2, TALL * 2), "#FFFFFF")
     pen = ImageDraw.Draw(floor)

@@ -14,7 +14,7 @@ The design has passed digital checks. Physical fit, load capacity and walking sp
 
 ![sarama walking, simulated walk cycle](docs/sarama-walk.gif)
 
-Steady-state walk from the MuJoCo replay in the [live 3D viewer](https://eufat.github.io/sarama/). The preview loops one gait cycle at 50 frames per second.
+Steady-state walk from the MuJoCo replay in the [live 3D viewer](https://eufat.github.io/sarama/). The preview loops one gait cycle at 50 frames per second. The policy is trained with the MG996R at 4.8 V, its lowest rated supply (9.4 kgf·cm, 0.17 s/60°). The robot runs its servos at 6 V, which leaves a margin.
 
 ## Exploded view
 

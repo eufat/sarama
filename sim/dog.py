@@ -171,15 +171,17 @@ def rollout(W, seed=-1, seconds=3.0, mode="walk", trace=None, extra=0.0, lag=0, 
     m = mj.MjModel.from_xml_string(xml())
     d = mj.MjData(m)
     d.qpos[7:] = HOME
-    # MG996R at 6 V: 11 kgf cm stall, 0.14 s per 60 degrees, both nominal
-    tau, speed, bias = 1.079, 7.48, np.zeros(12)
+    # MG996R at 4.8 V, its lowest rated supply: 9.4 kgf cm stall, 0.17 s per 60 degrees.
+    # The robot feeds 6 V, so the nominal run keeps a supply margin.
+    tau, speed, bias = 0.922, 6.16, np.zeros(12)
     if seed >= 0:
         m.body_mass[1] *= rng.uniform(0.85, 1.2)
         m.body_inertia[1] *= m.body_mass[1] / BASE
         m.body_ipos[1, 0] += rng.uniform(-0.004, 0.004)
         m.geom_friction[1:, 0] = rng.uniform(0.48, 1.1)
-        tau = rng.uniform(0.80, 1.27, 12)
-        speed = rng.uniform(5.8, 9.2, 12)
+        # From 20% below the 4.8 V rating for weak copies up to the 6 V rating
+        tau = rng.uniform(0.74, 1.08, 12)
+        speed = rng.uniform(5.2, 7.5, 12)
         bias = rng.uniform(-0.025, 0.025, 12)
         mj.mj_setConst(m, d)
         d.qpos[7:] = HOME
