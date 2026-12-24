@@ -10,13 +10,13 @@ struct Action {
   float stride, lift, trim;
   int period;
 };
-const Action options[] = {{19, 12, 0, 26},    {16, 11, 0, 28},
-                          {20, 13, 0, 26},    {19, 12, 1.6, 26},
-                          {19, 12, -1.6, 26}, {18, 10, 0, 30}};
+const Action options[] = {{12, 6, 0, 44}, {10, 5, 0, 46},
+                          {13, 6, 0, 44}, {12, 6, 1, 44},
+                          {12, 6, -1, 44}, {11, 5, 0, 48}};
 inline void gait(int frame, const float *obs, float *q, char mode = 'w',
                  int arm = 0, float heading = 0) {
   const bool rapid = mode == 'f' || mode == 'v';
-  const Action other = {14, 9, 0, rapid ? 14 : 32};
+  const Action other = {10, 5, 0, rapid ? 14 : 44};
   const Action g = mode == 'w' ? options[arm] : other;
   float phase = (frame % g.period) / float(g.period),
         ramp = fminf(1, frame * .05f);
@@ -61,8 +61,8 @@ inline void gait(int frame, const float *obs, float *q, char mode = 'w',
     }
     if (mode == 'l' || mode == 'r') {
       int j = mode == 'l' ? 1 : -1;
-      x = -s * j * 8 * r;
-      y += s * f * j * 11 * r;
+      x = -s * j * 5 * r;
+      y += s * f * j * 7 * r;
     }
     if (mode == 'q' || mode == 'e') {
       float v = (mode == 'q' ? -6 : 6) * RAD;
@@ -72,7 +72,7 @@ inline void gait(int frame, const float *obs, float *q, char mode = 'w',
     }
     if (mode == 'j' || mode == 'k') {
       x = 0;
-      y += s * (mode == 'j' ? 1 : -1) * 10 * r;
+      y += s * (mode == 'j' ? 1 : -1) * 7 * r;
     }
     if (mode == 'b')
       x = -x;

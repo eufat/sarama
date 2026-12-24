@@ -219,7 +219,7 @@ void key(char c) {
     tick = 0;
     return;
   }
-  if (c == 'u' || strchr("wblrqejkfvp", c) || (TINY_HOP && c == 'h')) {
+  if (c == 'u' || strchr("wblrqejk", c) || (TINY_HOP && c == 'h')) {
     arm = c == 'u' ? learner.best() : 0;
     mode = c == 'u' ? 'w' : c;
     tick = 0;
