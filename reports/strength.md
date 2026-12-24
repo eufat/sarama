@@ -38,6 +38,7 @@ Displacement of the loaded face for 10 N at the foot, one part flexible at a tim
 
 - **Slow gait.** Largest foot forces in the simulator for walk, reverse, turns, leans, side steps, orbit and stand, four runs per mode plus two stressed walks. The peak is 32 N.
 - **Rapid gait.** The same for fast trot and slalom. The peak is 62 N. It is one 2 ms simulator step with a rigid floor and foot, so a real tread should soften it. The simulator does not flex the leg.
+- **Servo supply.** Both gait loads come from the 6 V servo model. The current 4.8 V model and policy peak lower, at 28 N and 57 N, so the table keeps the higher loads.
 - **Overload.** 43 N on one foot in any direction, about three times the robot's weight. It is reduced where it would load a servo beyond twice stall, because the gears yield first.
 - **Stall.** One MG996R at 11 kgf·cm (its 6 V figure) against a jammed foot.
 - **Fatigue.** Nominal walk, with 15% of static strength allowed at 1e6 cycles. Published PETG tests stop below 2e5 cycles, so this is an extrapolation. The same 15% is applied to PETG-CF without data.

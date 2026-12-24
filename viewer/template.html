@@ -6,29 +6,50 @@
 <section id=buildUI hidden><button id=prevStep aria-label="Previous step">‹</button><select id=stepList aria-label="Assembly step"></select><button id=nextStep aria-label="Next step">›</button><label>Fitted<input type=range id=separation min=0 max=100 value=100 aria-label="Part separation">Exploded</label><div id=notes></div></section>
 <section id=assembly hidden><select id=focusPart aria-label="Inspect assembly"><option value=body>Whole assembly</option><option value=deck>Main PCB</option><option value=servo>12 servos</option><option value=FR>FR · Front right</option><option value=FL>FL · Front left</option><option value=RR>RR · Rear right</option><option value=RL>RL · Rear left</option></select>Neutral pose · drag to rotate</section>
 <section id=controls><select id=motion aria-label="Select motion"><option value=fast>Fast trot · f</option><option value=weave>Slalom · v</option><option value=orbit>Body orbit · p</option><option value=walk>Walk · w</option><option value=reverse>Reverse</option><option value=left>Turn left</option><option value=right>Turn right</option><option value=sideL>Step left</option><option value=sideR>Step right</option><option value=leanL>Lean left</option><option value=leanR>Lean right</option><option value=hop>Micro-hop · ¼ speed</option></select><button id=play>Play</button><input aria-label="Playback" type=range min=0 max=149 value=0 id=seek><output id=reading></output></section><div id=stats></div>
-<footer><div id=hint>MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, wiring omitted.</div><small>DRAG TO ORBIT &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
+<footer><div id=hint>MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, servo wiring omitted.</div><small>DRAG TO ORBIT &nbsp; / &nbsp; SCROLL TO ZOOM</small></footer>
 <script>
 const parts=PARTDATA,replays=FRAMESET,gl=v.getContext('webgl2',{antialias:true})
 if(!gl){hint.textContent="WebGL 2 is required. Try a hardware-accelerated browser.";throw "No WebGL2"}
 const prog=gl.createProgram()
 function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.compileShader(s);if(!gl.getShaderParameter(s,gl.COMPILE_STATUS))throw gl.getShaderInfoLog(s);gl.attachShader(prog,s)}
 shader(gl.VERTEX_SHADER,`#version 300 es
-in vec3 vert; uniform mat4 m;uniform vec3 eye,rt,up,ofs;uniform vec2 scale;uniform float shadow;
+in vec3 vert,n1,n2; uniform mat4 m;uniform vec3 eye,rt,up,ofs;uniform vec2 scale;uniform float shadow,edge;
 out vec3 w;
-void main(){w=(m*vec4(vert,1.)).xyz+ofs;if(shadow>0.){w.xy+=vec2(-.11,.09)*w.z; w.z=.02;}vec3 p=w-vec3(0,0,95);gl_Position=vec4(vec2(dot(rt,p),dot(up,p))*scale,-dot(eye,p)/700.,1.);}`)
+void main(){vec3 a=mat3(m)*n1,b=mat3(m)*n2;float len=length(b);if(edge>0.&&(len<edge||dot(a,b)>.8*len&&dot(a,eye)*dot(b,eye)>0.)){gl_Position=vec4(2.,2.,2.,1.);return;}w=(m*vec4(vert,1.)).xyz+ofs;if(shadow>0.){w.xy+=vec2(-.11,.09)*w.z; w.z=.02;}vec3 p=w-vec3(0,0,95);gl_Position=vec4(vec2(dot(rt,p),dot(up,p))*scale,-dot(eye,p)/700.-(edge>0.?.0009:0.),1.);}`)
 shader(gl.FRAGMENT_SHADER,`#version 300 es
-precision highp float;in vec3 w;uniform vec3 col;uniform float shadow;out vec4 frag;
-void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));float l=.72+.35*dot(n,normalize(vec3(1.,-.6,1.6)))+.12*max(0.,n.z);frag=vec4(shadow>0.?col:col*l+.025,1.);}`)
+precision highp float;in vec3 w;uniform vec3 col;uniform float shadow,edge;out vec4 frag;
+void main(){if(edge>0.){frag=vec4(.05,.08,.11,1.);return;}vec3 n=normalize(cross(dFdx(w),dFdy(w)));float l=.72+.35*dot(n,normalize(vec3(1.,-.6,1.6)))+.12*max(0.,n.z);frag=vec4(shadow>0.?col:col*l+.025,1.);}`)
 gl.linkProgram(prog);gl.useProgram(prog);gl.enable(gl.DEPTH_TEST)
-const U=k=>gl.getUniformLocation(prog,k),a=gl.getAttribLocation(prog,'vert')
+const U=k=>gl.getUniformLocation(prog,k),[a,n1,n2]=['vert','n1','n2'].map(k=>gl.getAttribLocation(prog,k))
 function buf(x){let b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,x,gl.STATIC_DRAW);return [b,x.length/3]}
-for(let p of parts)p[3]=buf(new Float32Array(Uint8Array.from(atob(p[3]),c=>c.charCodeAt(0)).buffer))
+// Hairline outlines. Each mesh edge carries both face normals, so the vertex shader keeps only creases and silhouettes.
+// The second normal is scaled by the edge length. Edges below 0.4 pixel are dropped, they can break through the depth test.
+function outline(x){
+ const ids=new Map,seen=new Map,out=[],N=[],pt=[]
+ for(let i=0;i<x.length;i+=9){
+  const [ax,ay,az,bx,by,bz,cx,cy,cz]=x.subarray(i,i+9),u=[bx-ax,by-ay,bz-az],q=[cx-ax,cy-ay,cz-az]
+  let n=[u[1]*q[2]-u[2]*q[1],u[2]*q[0]-u[0]*q[2],u[0]*q[1]-u[1]*q[0]],l=Math.hypot(...n)
+  // Slivers from tessellation have unreliable normals and would leave specks.
+  if(l<.012*Math.max(Math.hypot(...u),Math.hypot(...q),Math.hypot(bx-cx,by-cy,bz-cz)))continue
+  n=n.map(k=>k/l)
+  const id=[0,3,6].map(o=>{const s=x[i+o]+','+x[i+o+1]+','+x[i+o+2];let k=ids.get(s);if(k===undefined){ids.set(s,k=pt.length);pt.push([x[i+o],x[i+o+1],x[i+o+2]])}return k})
+  for(let e=0;e<3;e++){
+   const s=id[e],t=id[(e+1)%3],key=Math.min(s,t)*4194304+Math.max(s,t),o=seen.get(key)
+   if(o){const len=Math.hypot(...pt[s].map((c,k)=>c-pt[t][k])),r=n.map(c=>c*len);out.push(...pt[s],...o,...r,...pt[t],...o,...r);seen.delete(key)}else seen.set(key,n)
+  }
+ }
+ const b=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,b);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(out),gl.STATIC_DRAW);return [b,out.length/9]
+}
+for(let p of parts){const x=new Float32Array(Uint8Array.from(atob(p[3]),c=>c.charCodeAt(0)).buffer);p[3]=buf(x);p[3].push(outline(x))}
 let grid=[]
 for(let i=-20;i<=20;i++)grid.push(i*25,-500,0,i*25,500,0,-500,i*25,0,500,i*25,0)
 const floor=buf(new Float32Array(grid)),I=[1,0,0,0,0,1,0,0,0,0,1,0,0,0,0,1]
 let az=-1.07,el=.25,zoom=1,mode=0,running=false,start=0
 function draw(buffer,m,col,ofs,sh,lines=false){gl.bindBuffer(gl.ARRAY_BUFFER,buffer[0]);gl.enableVertexAttribArray(a);gl.vertexAttribPointer(a,3,gl.FLOAT,false,0,0)
-gl.uniformMatrix4fv(U("m"),false,m);gl.uniform3fv(U('col'),col);gl.uniform3fv(U('ofs'),ofs);gl.uniform1f(U('shadow'),sh);gl.drawArrays(lines?gl.LINES:gl.TRIANGLES,0,buffer[1])}
+gl.uniformMatrix4fv(U("m"),false,m);gl.uniform3fv(U('col'),col);gl.uniform3fv(U('ofs'),ofs);gl.uniform1f(U('shadow'),sh);gl.drawArrays(lines?gl.LINES:gl.TRIANGLES,0,buffer[1])
+ if(!buffer[2]||sh)return
+ gl.bindBuffer(gl.ARRAY_BUFFER,buffer[2][0]);[a,n1,n2].forEach((k,i)=>{gl.enableVertexAttribArray(k);gl.vertexAttribPointer(k,3,gl.FLOAT,false,36,12*i)})
+ gl.uniform1f(U('edge'),.4/density);gl.drawArrays(gl.LINES,0,buffer[2][1]);gl.uniform1f(U('edge'),0);gl.disableVertexAttribArray(n1);gl.disableVertexAttribArray(n2)}
 const steps=STEPDATA
 steps.forEach((o,i)=>stepList.add(new Option(o.num+' / '+o.title,i)))
 function stepChange(){
@@ -41,7 +62,7 @@ prevStep.onclick=()=>{stepList.selectedIndex--;stepChange()}
 nextStep.onclick=()=>{stepList.selectedIndex++;stepChange()}
 separation.oninput=()=>render()
 stepList.onchange=stepChange
-let pick='',drawVersion=0
+let density=1,pick='',drawVersion=0
 const add=(a,b)=>a.map((x,i)=>x+b[i]),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0)
 const corners=['FL','FR','RL','RR'],pins=[0,1,2,3,4,5,6,7,8,9,10,11]
 // Project displaced bounds first so the fitted and exploded views share a camera.
@@ -98,7 +119,7 @@ function spread(w,h,rt,up){
  }
  let [l,t,r,bm]=box,S=zoom*.96*Math.min((W-2*pad)/(r-l),(H-20)/(bm-t)),cx=(r+l)/2,cy=(bm+t)/2
  const offset=add([0,0,95],rt.map((value,i)=>-cx*value+cy*up[i]))
- gl.uniform2f(U('scale'),2*S/W,2*S/H)
+ gl.uniform2f(U('scale'),2*S/W,2*S/H);density=S*w/W
  for(let [key,b,col,ofs] of items)draw(b,I,key==pick?[1,.22,.05]:pick?col.map(c=>.56+.31*c):col,add(ofs,offset),0)
  let html='',yMin=15,yMax=H-15
  targets.sort((a,b)=>a.pt[0]-b.pt[0])
@@ -109,7 +130,7 @@ function spread(w,h,rt,up){
    const x=W/2+(pt[0]-cx)*S,y=H/2+(pt[1]-cy)*S,ty=Math.min(yMax-(list.length-1-i)*gap,Math.max(last+gap,y)),tx=side?W-pad+9:pad-9,x0=side?W-pad+5:5
    last=ty
    let color=key==pick?'#df481a':'#145967'
-   html+='<g data-part="'+key+'" style="cursor:pointer"><path fill="none" stroke="white" stroke-width="3" d="M'+tx+' '+ty+' L'+x+' '+y+'"/><path stroke="'+color+'" stroke-width="1.4" d="M'+tx+' '+ty+' L'+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="3.6" stroke="white" fill="'+color+'"/><rect x="'+x0+'" y="'+(ty-12)+'" width="'+(pad-10)+'" height="24" rx="5" fill="'+color+'"/><text text-anchor="middle" x="'+(x0+(pad-10)/2)+'" y="'+(ty+4)+'" fill="white" font-size="'+(small?10:13)+'" font-weight="600">'+label+'</text></g>'
+   html+='<g data-part="'+key+'" style="cursor:pointer"><path fill="none" stroke="white" stroke-width="1.8" d="M'+tx+' '+ty+' L'+x+' '+y+'"/><path stroke="'+color+'" stroke-width=".7" d="M'+tx+' '+ty+' L'+x+' '+y+'"/><circle cx="'+x+'" cy="'+y+'" r="2.6" stroke="white" stroke-width=".7" fill="'+color+'"/><rect x="'+x0+'" y="'+(ty-12)+'" width="'+(pad-10)+'" height="24" rx="5" fill="'+color+'"/><text text-anchor="middle" x="'+(x0+(pad-10)/2)+'" y="'+(ty+4)+'" fill="white" font-size="'+(small?10:13)+'" font-weight="600">'+label+'</text></g>'
   })
  }
  leaders.innerHTML=html
@@ -128,7 +149,7 @@ function render(){
 const w=v.width,h=v.height,s=Math.min(w,h)*zoom/(mode==2?290:212)
 gl.viewport(0,0,w,h);gl.clearColor(.934,.957,.957,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 let c=Math.cos(az),d=Math.sin(az),e=Math.cos(el),f=Math.sin(el)
-gl.uniform3f(U('eye'),e*c,e*d,f);gl.uniform3f(U('rt'),-d,c,0);gl.uniform3f(U('up'),-f*c,-f*d,e);gl.uniform2f(U('scale'),s/w,s/h)
+gl.uniform3f(U('eye'),e*c,e*d,f);gl.uniform3f(U('rt'),-d,c,0);gl.uniform3f(U('up'),-f*c,-f*d,e);gl.uniform2f(U('scale'),s/w,s/h);density=s/2
 if(mode>=2)return spread(w,h,[-d,c,0],[-f*c,-f*d,e]);
 let i=+seek.value,[x,dy,yaw,roll,ms]=replays[motion.value][i];reading.textContent=(i*.02).toFixed(2)+' / 3 s'
 stats.textContent=({fast:'Fast trot',walk:'Walk',weave:'Slalom',orbit:'Body orbit'}[motion.value]||'Simulation')+' · simulation'+'  /  X '+x+' mm   ·   Y '+dy+' mm   ·   yaw '+yaw+'°   ·   roll '+roll+'°'+(motion.value=='hop'?'   /   Simulation only · firmware locked':'')
@@ -138,7 +159,8 @@ for(let sh of mode!==2?[1,0]:[0])for(let [key,j,col,b] of parts){
  let z=0,y=0,X=0
  draw(b,ms[j],sh?[.78,.84,.85]:col,[X,y,z],sh)
 }}
-function resize(){v.width=v.clientWidth*Math.min(2,devicePixelRatio);v.height=v.clientHeight*Math.min(2,devicePixelRatio);render()}
+// Always two device pixels per CSS pixel, so the outlines stay thin on every screen.
+function resize(){v.width=v.clientWidth*2;v.height=v.clientHeight*2;render()}
 onresize=resize;new ResizeObserver(resize).observe(v);resize()
 v.onpointerdown=e=>v.setPointerCapture(e.pointerId)
 v.onpointermove=e=>{if(v.hasPointerCapture(e.pointerId)){az-=e.movementX*.01;el=Math.max(-1.5,Math.min(1.57,el+e.movementY*.01));render()}}
@@ -149,6 +171,6 @@ function stop(){running=false;play.textContent='Play'}
 function animate(now,id){if(!running||id!=drawVersion)return;seek.value=Math.min(149,Math.floor((now-start)/msFrame()));render();if(+seek.value>=149)stop();else requestAnimationFrame(t=>animate(t,id))}
 play.onclick=()=>{if(running)return stop();running=true;play.textContent='Pause';start=performance.now()-(+seek.value==149?0:seek.value*msFrame());const id=++drawVersion;requestAnimationFrame(t=>animate(t,id))}
 seek.oninput=()=>{stop();render()}
-;[full,openD,apart,stepsBtn].forEach((b,j)=>b.onclick=()=>{mode=j;buildUI.hidden=j!=3;controls.hidden=j>=2;assembly.hidden=j!=2;leaders.innerHTML='';if(j>=2)stop();az=j==1?-1.57:-1.07;el=[.36,1.46,.4][j];zoom=1;document.querySelector('button.on').classList.remove('on');b.classList.add('on');hint.textContent=['MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, wiring omitted.','Nose at right. Control board B in the middle over the IMU and PCA9685. One 6 V feed at each corner, logic supply at front.','Select a corner for horns and handed parts. Separation is illustrative. See the guide for fitting order.','Slide toward Fitted to check orientation. Travel is illustrative. Follow the PDF for fasteners, power isolation and calibration.'][j];if(j==3)stepChange();else if(j==2){align();resize()}else resize()})
+;[full,openD,apart,stepsBtn].forEach((b,j)=>b.onclick=()=>{mode=j;buildUI.hidden=j!=3;controls.hidden=j>=2;assembly.hidden=j!=2;leaders.innerHTML='';if(j>=2)stop();az=j==1?-1.57:-1.07;el=[.36,1.46,.4][j];zoom=1;document.querySelector('button.on').classList.remove('on');b.classList.add('on');hint.textContent=['MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, servo wiring omitted.','Nose at right. Control board B in the middle over the IMU and PCA9685. One 6 V feed at each corner, logic supply at the tail.','Select a corner for horns and handed parts. Separation is illustrative. See the guide for fitting order.','Slide toward Fitted to check orientation. Travel is illustrative. Follow the PDF for fasteners, power isolation and calibration.'][j];if(j==3)stepChange();else if(j==2){align();resize()}else resize()})
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()
 </script></html>

@@ -11,9 +11,13 @@ print(out, flush=True)
 (out / "sim").mkdir()
 for src in Path("sim").glob("*.py"):
     shutil.copy2(src, out / "sim")
+shutil.copy2("sim/start.npy", out / "sim")
 shutil.copytree("firmware/sarama", out / "firmware/sarama")
 for cmd in [
-    ["train.py", "--iters", "36", "--pairs", "12", "--workers", "6", "--seed", "15"],
+    [
+        *["train.py", "--iters", "48", "--pairs", "12", "--workers", "6", "--seed", "18"],
+        *["--init", str(out / "sim/start.npy")],
+    ],
     ["verify.py"],
     ["litert.py"],
 ]:

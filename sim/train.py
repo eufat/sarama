@@ -22,7 +22,8 @@ def export(W):
 
 def run(a):
     rng = np.random.default_rng(a.seed)
-    W = np.zeros((8, 8))
+    # A warm start refines deployed weights. The default starts from the plain gait.
+    W = np.load(a.init) if a.init else np.zeros((8, 8))
     champ = W.copy()
     with ProcessPoolExecutor(a.workers) as p:
 
@@ -79,4 +80,5 @@ if __name__ == "__main__":
     p = argparse.ArgumentParser()
     for key, n in dict(workers=6, iters=36, seed=15, pairs=12).items():
         p.add_argument("--" + key, type=int, default=n)
+    p.add_argument("--init", help="policy.npy to refine, default zero correction")
     run(p.parse_args())
