@@ -33,6 +33,7 @@ fit: prepare
 	$(PY) cad/fit.py > reports/fit.txt
 	$(PY) cad/stepcheck.py > reports/step.txt
 	$(PY) cad/clearance.py > reports/clearance.txt
+	$(PY) cad/hardware.py > reports/hardware.txt
 drc: prepare
 	$(PY) tools/boards.py --check
 boards: prepare

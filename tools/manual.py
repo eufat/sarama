@@ -277,7 +277,7 @@ for i, t in enumerate(
         "0.4 nozzle, PETG, slicer",
         "Calipers, deburring tool, file",
         "Pin vice, Ø2.1 bit, scrap backing",
-        "M2 drivers, nut tool, tweezers",
+        "M2 drivers, fine pliers, tweezers",
         "Solder station, flux, magnifier",
         "Fume extraction, eye protection",
         "Cutters, stripper, heat-shrink",
@@ -1016,7 +1016,7 @@ P.at(y + 236).steps(
     [
         "Head against the servo ear, through Ø2.35 in the print.",
         "Ø4.5 washer inside, then nut. On keel 01 both sit in a cone pocket.",
-        "Hold the nut while tightening. Do not crush the ear.",
+        "Hold the nut with fine tweezers or pliers. The case leaves no room for a nut driver. Do not crush the ear.",
         "Check the 0.6 nominal tip and the wires around it.",
     ]
 )
@@ -1092,7 +1092,7 @@ mid(x + 6, y + 56, "Ø6.8 hub opening", 8)
 P.at(P.top + 34).steps(
     [
         "Centre the nylon hub in the opening. The socket faces the servo.",
-        "Mark two real holes near 7 and 14. Both must land in solid material.",
+        "Mark two real holes, one at 5.6–7.3 and one at 13.7–15 from the hub centre.",
         "Remove the horn. Back the print with scrap. Drill Ø2.1 through the print only.",
         "Deburr both faces. Drive two short screws from outside into the nylon.",
     ],
@@ -1120,7 +1120,7 @@ for j, (t, part, name, eye, axis, k) in enumerate(
     mid(x + w_ / 2 - 2, P.top + 198, f"2 × M2 × {k}", 8)
 P.at(P.top + 215).say("**Heads outside. Horn socket toward the motor. Centre hole open.**")
 P.warn(
-    "7 and 14 are examples, use the real nylon holes. Never drill on an installed servo. Leave the spline centre "
+    "7 and 14 are examples, use real nylon holes in the {10.1} ranges. Never drill on an installed servo. Leave the spline centre "
     "screw out until the angle is set."
 )
 y = T + h + 6
@@ -1834,7 +1834,7 @@ for i, (name, thick, qty, s_) in enumerate(
         stroke(x, yy - 16, P.r, yy - 16, line)
 P.at(y + 244).say(
     "Let adhesive cure fully. Repeat the suspended clearance check, then a slow walk. Recheck every screw after the "
-    "first run and the first hour. White lines at the carrier corners or keel servo screws mean a crack: stop.",
+    "first run and the first hour. The roll ear and horn screws and the lower hip and knee ear screws sit behind the next link, so take it off to reach them. White lines at the carrier corners or keel servo screws mean a crack: stop.",
     P.l + 326,
 )
 P.at(y + 326).warn(

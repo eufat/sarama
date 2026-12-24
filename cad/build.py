@@ -197,9 +197,10 @@ for z in [-13.7, 21.9]:
     br = br.fuse(plan(z, 2.4, (71.7, 24), (89.7, 35.8), (71.7, 35.8)))
 br = side(servoCut(rot(br, 90).translate((0, 0, -37.4)), 83, -OFFSET, True)).translate((0, 37.4, 0))
 br = br.cut(face(cyl(29, 0, 70, 6.8, 20)))
-# arm screw heads stay on the original 3.2 mm seat
-for z in [7, 14]:
-    br = br.cut(face(cyl(29, z, 76.7, 4.8, 10)))
+# Arm screw heads stay on the original 3.2 mm seat. The pockets take holes at 5.6-7.3 and 13.7-15 mm.
+# Keep the rib between them. One open slot lowers the gait safety factor from 2.6 to 2.2.
+for z in [(5.5, 7), (14, 15.5)]:
+    br = br.cut(face(link(29, z[0], 29, z[1], 2.4, 10).translate((0, 0, 71.7))))
 br = br.clean()
 # Wing, cap, shank. Rounded load-bearing outlines with one spline access per link.
 RAIL = 2  # raised on the outer face, 0.5 mm below the cowl

@@ -8,31 +8,31 @@ Safety factor (SF) is strength divided by peak stress. Below 1 the part is expec
 
 | Part | Mass each, g | Gait SF | Overload SF | Servo stall SF | Fatigue SF, 1e6 cycles |
 |---|---|---|---|---|---|
-| 03/04 carrier, PETG | 4.58 → 4.62 | 1.26 → 2.80 | 1.69 → 3.55 | 2.34 → 4.83 | 0.21 → 0.48 |
+| 03/04 carrier, PETG | 4.58 → 4.59 | 1.26 → 2.56 | 1.69 → 3.30 | 2.34 → 4.35 | 0.21 → 0.43 |
 | 01 keel, PETG | 51.5 → 49.6 | 2.26 → 3.46 | 1.98 → 2.99 | 6.16 → 9.64 | 0.41 → 0.62 |
 | 05 thigh, PETG | 5.64 → 6.26 | 4.85 → 7.29 | 2.12 → 2.60 | 5.89 → 7.61 | 0.89 → 1.30 |
 | 07 shin, PETG | 4.46 → 4.48 | 4.94 → 8.67 | 2.57 → 4.82 | 10.0 → 14.7 | 1.10 → 1.88 |
-| 03/04 carrier, PETG-CF | 4.51 → 4.55 | 2.77 → 5.19 | 3.66 → 6.76 | 4.93 → 8.40 | 0.46 → 0.88 |
+| 03/04 carrier, PETG-CF | 4.51 → 4.52 | 2.77 → 4.82 | 3.66 → 6.18 | 4.93 → 7.83 | 0.46 → 0.82 |
 | 01 keel, PETG-CF | 50.7 → 48.9 | 2.62 → 4.21 | 2.29 → 3.66 | 8.79 → 14.1 | 0.47 → 0.76 |
 | 05 thigh, PETG-CF | 5.55 → 6.16 | 5.93 → 9.37 | 2.54 → 3.02 | 7.16 → 8.86 | 1.09 → 1.50 |
 | 07 shin, PETG-CF | 4.39 → 4.41 | 6.21 → 10.5 | 3.23 → 5.82 | 12.5 → 17.3 | 1.38 → 2.27 |
 
 The design targets were gait 4, overload 3 and fatigue 1. In PETG the carrier misses gait and fatigue, the keel misses gait and fatigue, and the thigh misses overload. In PETG-CF only carrier and keel fatigue miss.
 
-With PETG layer strength one standard deviation low (12.6 MPa), the new gait SF is 1.86 for the carrier, 2.29 for the keel, 4.83 for the thigh and 6.61 for the shin. The earlier carrier drops to 0.84.
+With PETG layer strength one standard deviation low (12.6 MPa), the new gait SF is 1.70 for the carrier, 2.29 for the keel, 4.83 for the thigh and 6.61 for the shin. The earlier carrier drops to 0.84.
 
-Foot deflection under a 10 N side load, one part flexible at a time: carrier 3.77 → 2.24 mm, keel 3.03 → 2.74 mm, thigh 26.3 → 11.7 mm, shin 7.00 → 2.92 mm.
+Foot deflection under a 10 N side load, one part flexible at a time: carrier 3.77 → 2.35 mm, keel 3.03 → 2.74 mm, thigh 26.3 → 11.7 mm, shin 7.00 → 2.92 mm.
 
 ## What changed
 
-- **Carrier.** End gussets, a 5.5 mm inner chamfer and a thicker pad with screw pockets. It prints pad down as before.
+- **Carrier.** End gussets, a 5.5 mm inner chamfer and a thicker pad with two screw pockets. The pockets accept horn holes at 5.6–7.3 and 13.7–15 mm, because purchased horns vary. A single open slot would cut the gait SF to 2.18. It prints pad down as before.
 - **Keel.** A 3.2 mm frame behind each servo window, floor gussets and rail ramps. Stock came out of the floor, side walls and centre bulkhead. It needs 8 walls. At 4 walls and 40% its overload SF falls to about 2.3, and at 3 walls and 15% it is weaker than the earlier keel.
 - **Thigh.** Two 2 mm rails on the outer face. The cowl sits on them with 0.5 mm foam. The tie slots moved from 7 to 4.2 mm off centre.
 - **Shin.** A straight plate with a tapered spine that forks around the horn screws. Left and right are now the same shape.
 
 Joint axes, 62 and 65 mm link lengths, horn and servo seats, screw positions and screw lengths are unchanged. The clearance grid (1,372 poses) and the 12-mode replay report no collisions. The smallest moving gap is 3.70 mm, previously 3.56 mm.
 
-Total robot mass rises by about 0.8 g. With the part masses applied to the gait simulator over 11 modes, 13 seeds and two load cases, no run fell and joint angles differed by at most 1.5° RMS. Travel stayed within 3%, except weave under the stressed case, which lost 11%.
+Total robot mass rises by about 0.7 g. With the part masses applied to the gait simulator over 11 modes, 13 seeds and two load cases, no run fell and joint angles differed by at most 1.5° RMS. Travel stayed within 3%, except weave under the stressed case, which lost 11%.
 
 ## Loads
 

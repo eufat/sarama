@@ -2,8 +2,8 @@ Actual print meshes to STEP tessellation. Bidirectional max vertex-to-surface di
 00_fit_frame 0.00049 0.00097 -0.0002
 00_fit_arm 0.00173 0.0036 -0.0119
 01_keel 0.00419 0.01322 0.0026
-03_carrier_FL_RR 0.0006 0.00126 0.0028
-04_carrier_FR_RL 0.0006 0.00126 0.0028
+03_carrier_FL_RR 0.00059 0.00123 0.0021
+04_carrier_FR_RL 0.00059 0.00123 0.0021
 05_thigh 0.03773 0.10852 -0.1522
 06_cowl 0.02661 0.05821 -0.1878
 07L_shin_FL_RL 0.02594 0.05166 -0.0334

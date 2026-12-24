@@ -1,0 +1,126 @@
+Measured on models/sarama.glb, mm. Purchased parts are nominal.
+
+Servo mounts: ear bore, washer and nut room, case window
+FLA Keel    lower  bore 2.35  open radius at washer 2.70, nut 2.78
+FLA Keel    upper  bore 2.35  open radius at washer 2.71, nut 2.79
+FLA Keel    window gap 0.35
+FLH Carrier lower  bore 2.35  open radius at washer 2.70, nut 2.70
+FLH Carrier upper  bore 2.35  open radius at washer 2.70, nut 2.70
+FLH Carrier window gap 0.35
+FLK Thigh   knee   bore 2.35  open radius at washer 99.00, nut 99.00
+FLK Thigh   hip    bore 2.35  open radius at washer 99.00, nut 99.00
+FLK Thigh   window gap 0.35
+FRA Keel    lower  bore 2.35  open radius at washer 2.70, nut 2.78
+FRA Keel    upper  bore 2.35  open radius at washer 2.71, nut 2.79
+FRA Keel    window gap 0.35
+FRH Carrier lower  bore 2.35  open radius at washer 2.70, nut 2.70
+FRH Carrier upper  bore 2.35  open radius at washer 2.70, nut 2.70
+FRH Carrier window gap 0.35
+FRK Thigh   knee   bore 2.35  open radius at washer 99.00, nut 99.00
+FRK Thigh   hip    bore 2.35  open radius at washer 99.00, nut 99.00
+FRK Thigh   window gap 0.35
+RLA Keel    lower  bore 2.35  open radius at washer 2.70, nut 2.78
+RLA Keel    upper  bore 2.35  open radius at washer 2.71, nut 2.79
+RLA Keel    window gap 0.35
+RLH Carrier lower  bore 2.35  open radius at washer 2.70, nut 2.70
+RLH Carrier upper  bore 2.35  open radius at washer 2.70, nut 2.70
+RLH Carrier window gap 0.35
+RLK Thigh   knee   bore 2.35  open radius at washer 99.00, nut 99.00
+RLK Thigh   hip    bore 2.35  open radius at washer 99.00, nut 99.00
+RLK Thigh   window gap 0.35
+RRA Keel    lower  bore 2.35  open radius at washer 2.70, nut 2.78
+RRA Keel    upper  bore 2.35  open radius at washer 2.71, nut 2.79
+RRA Keel    window gap 0.35
+RRH Carrier lower  bore 2.35  open radius at washer 2.70, nut 2.70
+RRH Carrier upper  bore 2.35  open radius at washer 2.70, nut 2.70
+RRH Carrier window gap 0.35
+RRK Thigh   knee   bore 2.35  open radius at washer 99.00, nut 99.00
+RRK Thigh   hip    bore 2.35  open radius at washer 99.00, nut 99.00
+RRK Thigh   window gap 0.35
+
+Horn mounts: hub opening, arm contact, screw heads from 5.6 to 7.3 and 13.7 to 15 mm
+FLA Carrier hub bore 6.80  arm contact 135/135  open radius at heads 2.10, hub 3.40  full screw past print 1.8
+FLH Thigh   hub bore 6.80  arm contact 135/135  open radius at heads 2.05, hub 3.40  full screw past print 1.8
+FLK Shin    hub bore 6.80  arm contact 135/135  open radius at heads 2.70, hub 3.40  full screw past print 2.0
+FRA Carrier hub bore 6.80  arm contact 135/135  open radius at heads 2.10, hub 3.40  full screw past print 1.8
+FRH Thigh   hub bore 6.80  arm contact 135/135  open radius at heads 2.05, hub 3.40  full screw past print 1.8
+FRK Shin    hub bore 6.80  arm contact 135/135  open radius at heads 2.70, hub 3.40  full screw past print 2.0
+RLA Carrier hub bore 6.80  arm contact 135/135  open radius at heads 2.10, hub 3.40  full screw past print 1.8
+RLH Thigh   hub bore 6.80  arm contact 135/135  open radius at heads 2.05, hub 3.40  full screw past print 1.8
+RLK Shin    hub bore 6.80  arm contact 135/135  open radius at heads 2.70, hub 3.40  full screw past print 2.0
+RRA Carrier hub bore 6.80  arm contact 135/135  open radius at heads 2.10, hub 3.40  full screw past print 1.8
+RRH Thigh   hub bore 6.80  arm contact 135/135  open radius at heads 2.05, hub 3.40  full screw past print 1.8
+RRK Shin    hub bore 6.80  arm contact 135/135  open radius at heads 2.70, hub 3.40  full screw past print 2.0
+
+Main board posts
+(-35, 12) pilot 1.7 least wall 1.5 engagement 6.4
+(35, 12) pilot 1.7 least wall 1.5 engagement 6.4
+(-35, -12) pilot 1.7 least wall 1.5 engagement 6.4
+(35, -12) pilot 1.7 least wall 1.5 engagement 6.4
+
+Print files against the fitted parts
+01_keel            matches Keel within 0.010
+03_carrier_FL_RR   matches FLCarrier, RRCarrier within 0.002
+04_carrier_FR_RL   matches FRCarrier, RLCarrier within 0.002
+05_thigh           matches FLThigh, FRThigh, RLThigh, RRThigh within 0.196
+06_cowl            matches FLCowl, FRCowl, RLCowl, RRCowl within 0.241
+07L_shin_FL_RL     matches FLShin, RLShin within 0.027
+07R_shin_FR_RR     matches FRShin, RRShin within 0.027
+08_hood            matches Hood within 0.021
+09_blade           matches FrontBlade, RearBlade within 0.020
+10_ends            matches FrontShell, RearShell within 0.026
+11_sensor_mount    matches FrontInsert within 0.005
+12_tail            matches RearInsert within 0.005
+
+Assembly moves in manual order: least gap on the way in
+FL roll servo into keel            clear, least gap 0.35
+FLA nut -1                         clear, least gap 0.25
+FLA nut 1                          clear, least gap 0.25
+FL carrier onto roll shaft         clear, least gap 1.35
+FL hip servo into carrier          clear, least gap 0.35
+FLH nut -1                         clear, least gap 0.26
+FLH nut 1                          clear, least gap 0.26
+FL knee servo into thigh           clear, least gap 0.35
+FLK nut -1                         clear, least gap 0.25
+FLK nut 1                          clear, least gap 0.25
+FL thigh onto hip shaft            clear, least gap 1.35
+FL shin onto knee shaft            clear, least gap 1.35
+FL cowl onto thigh                 clear, least gap 1.75
+RR roll servo into keel            clear, least gap 0.35
+RRA nut -1                         clear, least gap 0.25
+RRA nut 1                          clear, least gap 0.25
+RR carrier onto roll shaft         clear, least gap 1.35
+RR hip servo into carrier          clear, least gap 0.35
+RRH nut -1                         clear, least gap 0.26
+RRH nut 1                          clear, least gap 0.26
+RR knee servo into thigh           clear, least gap 0.35
+RRK nut -1                         clear, least gap 0.25
+RRK nut 1                          clear, least gap 0.25
+RR thigh onto hip shaft            clear, least gap 1.35
+RR shin onto knee shaft            clear, least gap 1.35
+RR cowl onto thigh                 clear, least gap 1.75
+
+Body assembly
+pack into keel                     clear, least gap 1.26
+Main onto posts                    clear, least gap 0.91
+Front shell onto keel              clear, least gap 3.25
+Rear shell onto keel               clear, least gap 3.25
+Hood onto rails                    clear, least gap 0.50
+Front blade onto wall              clear, least gap 1.55
+Rear blade onto wall               clear, least gap 1.55
+
+Retightening on the finished robot, FL shown
+FLA ear screw -1                   blocked by FLCarrier
+FLA ear screw 1                    blocked by FLAHorn, FLCarrier
+FLA horn screw 7                   blocked by FLHServo
+FLA horn screw 14                  blocked by FLHServo
+FLH ear screw -1                   blocked by FLHHorn, FLThigh
+FLH ear screw 1                    open
+FLH horn screw 7                   open
+FLH horn screw 14                  open
+FLK ear screw -1                   blocked by FLShin
+FLK ear screw 1                    open
+FLK horn screw 7                   open
+FLK horn screw 14                  open
+
+Failures: 0
