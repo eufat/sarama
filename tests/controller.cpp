@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // Compile the release sketch unchanged against isolated host peripherals.
-#include "../firmware/control/main.cpp"
+#include "../firmware/sarama/sarama.ino"
 void frame(int ms = 20) {
   now_ms += ms;
   loop();

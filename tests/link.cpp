@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: GPL-3.0-only
-#include "../firmware/link.h"
+#include "../firmware/sarama/link.h"
 #include <cassert>
 using namespace linkbus;
 struct Port {

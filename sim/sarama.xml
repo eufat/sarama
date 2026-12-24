@@ -1,0 +1,70 @@
+<mujoco model="sarama">
+<compiler angle="radian"/>
+<option timestep=".002" integrator="implicitfast" cone="elliptic"/>
+<default><joint armature=".0003" damping=".011"/><geom contype="1" conaffinity="2" friction=".88 .005 .0001" solref=".006 1" solimp=".92 .99 .001"/></default>
+<worldbody><light pos="0 0 1"/>
+ <geom type="plane" size="2 2 .01" contype="2" conaffinity="1" friction=".2 .005 .0001"/>
+ <body name="base" pos="0 0 .1495">
+  <freejoint/>
+  <geom type="box" size=".064 .044 .0375" pos="0 0 .015" mass=".700" rgba="1 .56 .03 1"/>
+  <geom type="box" size=".017 .0165 .031" pos=".083 0 .0115" mass=".035" rgba=".1 .12 .2 1"/>
+  <geom type="box" size=".017 .0165 .031" pos="-.083 0 .0115" mass=".020" rgba=".1 .12 .2 1"/>
+  
+  <body name="FLroll" pos="0.106 0.03 0">
+   <joint name="FLA" axis="1 0 0" range="-.32 .22"/>
+   <geom type="box" pos="0 0.0107 .010" size=".0100 .0183 .0203" mass=".081" rgba=".09 .12 .14 1"/>
+   <body name="FLthigh" pos="0 0.0425 0">
+    <joint name="FLH" axis="0 1 0" range="0 1"/>
+    <geom type="capsule" fromto="0 0 0 0 0 -.0744" size=".010" mass=".030" rgba="1 .57 .04 1"/>
+    <geom type="box" pos="0 -0.0058 -.0644" size=".0100 .0183 .0203" mass=".055" rgba=".1 .12 .15 1"/>
+    <body name="FLshin" pos="0 0.0285 -.0744">
+      <joint name="FLK" axis="0 -1 0" range=".18 1.74"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -.078" size=".007" mass=".013" rgba=".08 .1 .13 1"/>
+      <geom name="FLtoe" type="sphere" pos="0 0 -.078" size=".010" mass=".002" rgba=".04 .05 .06 1"/>
+    </body>
+   </body>
+  </body>
+  <body name="FRroll" pos="0.106 -0.03 0">
+   <joint name="FRA" axis="-1 0 0" range="-.32 .22"/>
+   <geom type="box" pos="0 -0.0107 .010" size=".0100 .0183 .0203" mass=".081" rgba=".09 .12 .14 1"/>
+   <body name="FRthigh" pos="0 -0.0425 0">
+    <joint name="FRH" axis="0 1 0" range="0 1"/>
+    <geom type="capsule" fromto="0 0 0 0 0 -.0744" size=".010" mass=".030" rgba="1 .57 .04 1"/>
+    <geom type="box" pos="0 0.0058 -.0644" size=".0100 .0183 .0203" mass=".055" rgba=".1 .12 .15 1"/>
+    <body name="FRshin" pos="0 -0.0285 -.0744">
+      <joint name="FRK" axis="0 -1 0" range=".18 1.74"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -.078" size=".007" mass=".013" rgba=".08 .1 .13 1"/>
+      <geom name="FRtoe" type="sphere" pos="0 0 -.078" size=".010" mass=".002" rgba=".04 .05 .06 1"/>
+    </body>
+   </body>
+  </body>
+  <body name="RLroll" pos="-0.106 0.03 0">
+   <joint name="RLA" axis="1 0 0" range="-.32 .22"/>
+   <geom type="box" pos="0 0.0107 .010" size=".0100 .0183 .0203" mass=".081" rgba=".09 .12 .14 1"/>
+   <body name="RLthigh" pos="0 0.0425 0">
+    <joint name="RLH" axis="0 1 0" range="0 1"/>
+    <geom type="capsule" fromto="0 0 0 0 0 -.0744" size=".010" mass=".030" rgba="1 .57 .04 1"/>
+    <geom type="box" pos="0 -0.0058 -.0644" size=".0100 .0183 .0203" mass=".055" rgba=".1 .12 .15 1"/>
+    <body name="RLshin" pos="0 0.0285 -.0744">
+      <joint name="RLK" axis="0 -1 0" range=".18 1.74"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -.078" size=".007" mass=".013" rgba=".08 .1 .13 1"/>
+      <geom name="RLtoe" type="sphere" pos="0 0 -.078" size=".010" mass=".002" rgba=".04 .05 .06 1"/>
+    </body>
+   </body>
+  </body>
+  <body name="RRroll" pos="-0.106 -0.03 0">
+   <joint name="RRA" axis="-1 0 0" range="-.32 .22"/>
+   <geom type="box" pos="0 -0.0107 .010" size=".0100 .0183 .0203" mass=".081" rgba=".09 .12 .14 1"/>
+   <body name="RRthigh" pos="0 -0.0425 0">
+    <joint name="RRH" axis="0 1 0" range="0 1"/>
+    <geom type="capsule" fromto="0 0 0 0 0 -.0744" size=".010" mass=".030" rgba="1 .57 .04 1"/>
+    <geom type="box" pos="0 0.0058 -.0644" size=".0100 .0183 .0203" mass=".055" rgba=".1 .12 .15 1"/>
+    <body name="RRshin" pos="0 -0.0285 -.0744">
+      <joint name="RRK" axis="0 -1 0" range=".18 1.74"/>
+      <geom type="capsule" fromto="0 0 0 0 0 -.078" size=".007" mass=".013" rgba=".08 .1 .13 1"/>
+      <geom name="RRtoe" type="sphere" pos="0 0 -.078" size=".010" mass=".002" rgba=".04 .05 .06 1"/>
+    </body>
+   </body>
+  </body>
+ </body></worldbody>
+<actuator><motor joint="FLA" name="FLA"/><motor joint="FLH" name="FLH"/><motor joint="FLK" name="FLK"/><motor joint="FRA" name="FRA"/><motor joint="FRH" name="FRH"/><motor joint="FRK" name="FRK"/><motor joint="RLA" name="RLA"/><motor joint="RLH" name="RLH"/><motor joint="RLK" name="RLK"/><motor joint="RRA" name="RRA"/><motor joint="RRH" name="RRH"/><motor joint="RRK" name="RRK"/></actuator></mujoco>

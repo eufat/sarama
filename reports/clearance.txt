@@ -1,0 +1,52 @@
+base fixed contacts 12 [('BoardA_PCB', 'BoardA_USB1'), ('BoardA_PCB', 'BoardA_USB2'), ('BoardA_PCB', 'BoardA_WROOM'), ('FLAServo', 'Keel'), ('FRAServo', 'Keel'), ('FrontInsert', 'FrontShell'), ('Keel', 'RLAServo'), ('Keel', 'RRAServo'), ('Main_S3CAM', 'Main_USB-1'), ('Main_S3CAM', 'Main_USB1'), ('Main_S3CAM', 'Main_WROOM'), ('RearInsert', 'RearShell')]
+FLA fixed contacts 3 [('FLAHorn', 'FLAHub'), ('FLAHorn', 'FLCarrier'), ('FLCarrier', 'FLHServo')]
+FLH fixed contacts 3 [('FLHHorn', 'FLHHub'), ('FLHHorn', 'FLThigh'), ('FLKServo', 'FLThigh')]
+FLK fixed contacts 3 [('FLKHorn', 'FLKHub'), ('FLKHorn', 'FLShin'), ('FLShin', 'FLSole')]
+FRA fixed contacts 3 
+FRH fixed contacts 3 
+FRK fixed contacts 3 
+RLA fixed contacts 3 
+RLH fixed contacts 3 
+RLK fixed contacts 3 
+RRA fixed contacts 3 
+RRH fixed contacts 3 
+RRK fixed contacts 3 
+Distances, mm
+Hood Keel 0.45
+FrontBlade Keel 0.3
+FrontShell Keel 2.0
+FrontInsert FrontShell 0.0
+Nose_FR4 FrontInsert 0.25
+Main_GY521 Keel 8.0449
+Main_FR4 FLAServo 2.653
+Main_FR4 Battery 25.103
+Main_FR4 UBEC 4.103
+BoardA_PCB FrontShell 0.4294
+BoardA_Camera FrontInsert 5.1
+FLCowl FLThigh 0.5
+FLHHead17 FLCowl 8.69
+FLAHead17 FLHServo 4.14
+FLAServo FLAW1 0.9
+FLANut-1 Main_FR4 48.1243
+Main_J10 hood gap 5.75
+Main_J11 hood gap 5.75
+Main_J13 hood gap 5.75
+Main_J14 hood gap 5.75
+Main_J16 hood gap 5.75
+Main_J17 hood gap 5.75
+Main_J19 hood gap 5.75
+Main_J20 hood gap 5.75
+Main_USB1 hood gap 4.4
+Main_WROOM hood gap 4.4
+['tail_'] ['Keel', 'Battery', 'UBEC', 'strap', 'FLAServo', 'FRAServo', 'RLAServo', 'RRAServo'] (0.6988388110598693, ('tail_J7_1', 'Keel'))
+['wire'] ['FrontInsert', 'FrontShell', 'BoardA_'] (1.6000001430511475, ('wire3', 'FrontInsert'))
+['BoardA_'] ['Front', 'Keel'] (0.0500030517578125, ('BoardA_foam', 'FrontShell'))
+['Main_screw'] ['Main_R', 'Main_L', 'Main_C', 'Main_U', 'Main_J', 'Main_GY', 'Main_IMU'] (8.224436754083941, ('Main_screw2', 'Main_J19'))
+FL conservative XY minmax [-16.808 190.133  12.594 130.865]
+FL 343 collisions {} minimums [(('FrontShell', 'FLCarrier'), (1.6776129385342984, (7, 6, 20))), (('FLKServo', 'FLKHub'), (4.59999262570781, (7, 21, 88))), (('FLHServo', 'FLHHub'), (4.599993051867322, (7, 6, 20))), (('FLAServo', 'FLAHub'), (4.599998474121094, (-5, 6, 20))), (('Keel', 'FLKServo'), (6.252722094610597, (-2, 46, 20))), (('Keel', 'FLThigh'), (25.929731057429724, (-13, 21, 20))), (('FLAServo', 'FLThigh'), (32.19710528615415, (-2, 6, 20)))]
+FR conservative XY minmax [ -16.808  190.133 -130.865  -12.594]
+FR 343 collisions {} minimums [(('FrontShell', 'FRCarrier'), (1.6776129385342984, (7, 6, 20))), (('FRKServo', 'FRKHub'), (4.59999262570781, (7, 21, 88))), (('FRHServo', 'FRHHub'), (4.599993051867322, (7, 6, 20))), (('FRAServo', 'FRAHub'), (4.599998474121094, (-5, 6, 20))), (('Keel', 'FRKServo'), (6.252722094610597, (-2, 46, 20))), (('Keel', 'FRThigh'), (25.929731057429724, (-13, 21, 20))), (('FRAServo', 'FRThigh'), (32.19710528615415, (-2, 6, 20)))]
+RL conservative XY minmax [-228.808  -21.867   12.594  130.865]
+RL 343 collisions {} minimums [(('RearShell', 'RLCarrier'), (1.6776129385342984, (7, 6, 20))), (('RLKServo', 'RLKHub'), (4.599992555220849, (7, 14, 88))), (('RLHServo', 'RLHHub'), (4.599993051867333, (-13, 6, 20))), (('RLAServo', 'RLAHub'), (4.599998474121094, (-5, 6, 20))), (('RLAServo', 'RLThigh'), (31.996752278477352, (-13, 6, 20))), (('RLCarrier', 'RLShin'), (60.32860953738735, (7, 29, 35))), (('RLHBolt-2', 'RLShin'), (61.122990990620494, (-13, 14, 35)))]
+RR conservative XY minmax [-228.808  -21.867 -130.865  -12.594]
+RR 343 collisions {} minimums [(('RearShell', 'RRCarrier'), (1.6776129385342984, (7, 6, 20))), (('RRKServo', 'RRKHub'), (4.599992555220849, (7, 14, 88))), (('RRHServo', 'RRHHub'), (4.599993051867333, (-13, 6, 20))), (('RRAServo', 'RRAHub'), (4.599998474121094, (-5, 6, 20))), (('RRAServo', 'RRThigh'), (31.996752278477352, (-13, 6, 20))), (('RRCarrier', 'RRShin'), (60.32860953738735, (7, 29, 35))), (('RRHBolt-2', 'RRShin'), (61.122990990620494, (-13, 14, 35)))]

@@ -1,2 +1,0 @@
-2700 target vectors, max absolute error (rad) 7.003473627698042e-07
-UCB synthetic preference test passed

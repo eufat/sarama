@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-only
 // The generated host-only copy enables the post-calibration path.
-#include "calibrated.cpp"
+#include "calibrated.ino"
 struct Tx {
   void write(const uint8_t *bytes, size_t n) {
     Serial1.rx.insert(Serial1.rx.end(), bytes, bytes + n);

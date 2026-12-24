@@ -1,0 +1,22 @@
+﻿Part or allowance,Qty,IDR unit,IDR line,Reference listing,Assumptions
+MG996R metal gear,12,70000,840000,https://www.tokopedia.com/dielectronics/motor-servo-metal-gear-mg996r,Listed near 70k in December 2026. Select all-metal 180 degree positional units with single-arm horn and hub screw. Same batch. Avoid nylon gears and continuous rotation.
+ESP32-S3-CAM N16R8 with OV2640,2,350000,700000,https://www.tokopedia.com/ogituyogii/sp32-s3-development-board-2-4g-wifi-bt-module-with-mic-ov2640-camera-module-esp32-s3-n16r8-8mb-psram-16mb-electronic-component,"Allowance, not a quote. The one local listing found asks 700k each and overseas listings about USD 16-20. Match the Freenove S3 WROOM pin map and board size. One camera is spare."
+GY-521 MPU6050,1,54000,54000,https://store.easyware.id/produk/modul-mpu-6050-gy-521-sensor-accelerometer-gyroscope-6-axis-i2c-3-5v-arduino-esp32-gerak-kemiringan-2-versi-pcb/,EasyWare. Use original option with 3.3 V interface.
+3S 2200 mAh 40C LiPo with XT60,1,350000,350000,,"Allowance, not a quote. At most 106 x 34 x 24 mm. A 2S pack fits only a converter that still regulates 6 V at 6.6 V input."
+ZTW 30 A HV UBEC set to 6 V,1,900000,900000,https://hobbyking.com/ztw-ubec-30a-hv-3-18s-adjustable-output-voltage-5-2v-12v-external-bec.html,"Allowance, not a quote. 3S minimum on the main input. About 55 x 41 x 17 mm. 30 A continuous and 50 A burst by its listing."
+3S balance charger,1,200000,200000,,"Allowance, not a quote. Set the charge rate that the specific pack authorizes."
+3S per-cell adjustable buzzer,1,22500,22500,https://shopee.co.id/1-8S-Lipo-Battery-Low-Voltage-Buzzer-Alarm-Red-i.189362216.5420820004,Monitor on balance plug. Secure outside at rear.
+XT60 plugs and 30 A DC disconnect,1,90000,90000,,"Allowance, not a quote. Check plug gender and polarity. The disconnect must break DC under load."
+Fuses and holders,1,120000,120000,,"Allowance, not a quote. 25 A main, 2 A logic and four 7.5 A leg fuses. Size wiring for each fuse and validate on bench."
+M3 machine screws + nuts + washers,1,90000,90000,,"Allowance, not a quote. Need 48 M3 x 12 with nuts and washers for ears."
+M2 x 8 and M2.5 x 8 screws,1,40000,40000,,"Allowance, not a quote. Four M2 x 8 for the deck. 24 thread-forming M2.5 x 8 for horns. Trim for actual horn. Buy spares."
+Harness and insulation,1,150000,150000,,"Allowance, not a quote. 14 AWG main pair, 18 AWG leg pairs, 20 AWG logic pair, signal wire, heat shrink."
+Grip and retention,1,50000,50000,,"Allowance, not a quote. Two 10 mm soft straps, structural tape, 0.5/2/2.5 mm foam pads, insulating fishpaper, ties, adhesive, 2 mm rubber tread."
+PETG and PETG-CF allowance,1,300000,300000,,"Allowance, not a quote. About 0.4 kg installed plus trial pieces and supports. Parts 03, 04 and 05 need about 0.2 kg of PETG-CF."
+Dual bare PCB batches,1,190000,190000,,USD 5 each at a planning rate of 19000. No shipping or ENIG upgrade.
+PCA9685PW,1,75000,75000,,"Allowance, not a quote. TSSOP28. Buy one spare."
+AP63205WU-7 and SWPA5040S4R7MT,1,40000,40000,,"Allowance, not a quote. Buy spares of each."
+LGA12 sensor,1,100000,100000,,1 x ST VL53L0CXV0DH/1
+SMD passives + leg capacitors,1,90000,90000,,Includes reasonable extra pieces and MOQ
+Headers and accessories,1,60000,60000,,"Sockets, shunt, headers, button and insulation"
+Subtotal before extras,,,4461500,,"Planning only. Add finish premiums, freight, tax, tools, stencil and assembly."

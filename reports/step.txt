@@ -1,0 +1,15 @@
+Actual print meshes to STEP tessellation. Bidirectional max vertex-to-surface distances (mm), STL vs tessellated STEP volume delta (%).
+00_fit_frame 0.00076 0.0009 0.0001
+00_fit_arm 0.00224 0.0028 -0.0028
+01_keel 0.00144 0.00183 0.0005
+03_carrier_FL_RR 0.00077 0.00096 0.0004
+04_carrier_FR_RL 0.00077 0.00096 0.0004
+05_thigh 0.08371 0.07797 -0.0028
+06_cowl 0.01799 0.03243 -0.0021
+07L_shin_FL_RL 0.05454 0.07038 -0.0168
+07R_shin_FR_RR 0.05454 0.07038 -0.0168
+08_hood 0.0202 0.00926 0.0044
+09_blade 0.04866 0.06359 -0.028
+10_ends 0.00101 0.0012 -0.0007
+11_sensor_mount 0.00458 0.00572 0.0008
+12_tail 0.00117 0.0014 -0.0004
