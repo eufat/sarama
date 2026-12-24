@@ -72,7 +72,7 @@ extern "C" void app_main() {
   config.source_clk = UART_SCLK_DEFAULT;
   ESP_ERROR_CHECK(uart_driver_install(port, 1024, 0, 0, nullptr, 0));
   ESP_ERROR_CHECK(uart_param_config(port, &config));
-  ESP_ERROR_CHECK(uart_set_pin(port, 1, 2, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
+  ESP_ERROR_CHECK(uart_set_pin(port, 1, 42, UART_PIN_NO_CHANGE, UART_PIN_NO_CHANGE));
   if (network::start()) return;
   setupCamera();
   PedestrianDetect detector(PedestrianDetect::PICO_S8_V1, false);

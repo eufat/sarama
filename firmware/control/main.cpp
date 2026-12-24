@@ -230,7 +230,7 @@ void setup() {
   pinMode(pwm::OE, OUTPUT);
   pwm::disable();
   Serial1.begin(460800, SERIAL_8N1, 18, 17);
-  analogSetPinAttenuation(4, ADC_11db);
+  analogSetPinAttenuation(1, ADC_11db);
   storeOK = nv.begin("sarama_mg996", false);
   if (storeOK && nv.getBytesLength("scores") == sizeof(learner))
     nv.getBytes("scores", &learner, sizeof(learner));
@@ -293,7 +293,7 @@ void loop() {
     report.vy = lroundf(obs[1]*1000);
     // MPU6050 has no absolute heading reference. Send yaw rate.
     report.wz = lroundf(obs[4]*1000);
-    report.x = analogReadMilliVolts(4)*49/10;
+    report.x = analogReadMilliVolts(1)*49/10;
     report.y = !validIMU | (!ready << 1) | (!watchdog.fresh(now) << 2);
     linkbus::send(Serial1, report);
   }
