@@ -226,9 +226,11 @@ void key(char c) {
   }
 }
 void setup() {
-  Serial.begin(115200);
+  // Preload the output latch before driving OE on a warm reboot.
+  pwm::disable();
   pinMode(pwm::OE, OUTPUT);
   pwm::disable();
+  Serial.begin(115200);
   Serial1.begin(460800, SERIAL_8N1, 18, 17);
   analogSetPinAttenuation(1, ADC_11db);
   storeOK = nv.begin("sarama_mg996", false);

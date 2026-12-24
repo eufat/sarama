@@ -2,6 +2,7 @@
 #pragma once
 #include <algorithm>
 #include <cassert>
+#include <deque>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
@@ -23,8 +24,13 @@ int analogReadMilliVolts(int) { return 2000; }
 struct {
   void begin(int, int=0,int=0,int=0) {}
   void write(const uint8_t *,size_t) {}
-  int available() { return 0; }
-  char read() { return 0; }
+  std::deque<uint8_t> rx;
+  int available() { return rx.size(); }
+  int read() {
+    int value = rx.front();
+    rx.pop_front();
+    return value;
+  }
   void println(const char *) {}
   void printf(const char *, ...) {}
 } Serial, Serial1;
