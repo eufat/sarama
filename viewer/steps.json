@@ -56,7 +56,7 @@
    "FRAHub": "Centre screw",
    "FRABolt1": "Ear screw"
   },
-  "notes": "Flash the locked firmware on page 14. Start with no horn. Select its key on page 15 and send = to centre. Send x and disconnect power. Fit a loose pointer arm, recheck centre and jog + then −. Mark the shaft direction and label the lead. Remove power again."
+  "notes": "Flash the locked firmware on page 8. Start with no horn. Select its key in panel 8.3 and send = to centre. Send x and disconnect power. Fit a loose pointer arm, recheck centre and jog + then −. Mark the shaft direction and label the lead. Remove power again."
  },
  {
   "num": "02",
@@ -98,7 +98,7 @@
    "FRCarrier": "04 Roll pad",
    "FRAHub": "Hub access"
   },
-  "notes": "Practise on the arm coupon. Centre the hub in the Ø6.8 opening. Mark two existing arm holes near 7 and 14 mm radius. Remove the arm and drill Ø2.1 through the print only. Drive screws from the outside into the nylon. Keep the spline socket facing the servo."
+  "notes": "Practise on the arm coupon. Centre the hub in the Ø6.8 opening. Mark two existing arm holes, one at 5.6–7.3 mm and one at 13.7–15 mm radius. Remove the arm and drill Ø2.1 through the print only. Drive screws from the outside into the nylon. Keep the spline socket facing the servo."
  },
  {
   "num": "03",

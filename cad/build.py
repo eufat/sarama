@@ -83,29 +83,57 @@ def bevel(s, r):
     return c.Workplane(obj=s).faces(">Z").edges().fillet(r).val()
 
 
-# Two end bulkheads and a light floor
+# Two end bulkheads and a light floor. Stock is concentrated in the four servo frames.
+def prism(plane, pts, at, h):
+    return c.Workplane(plane, origin=at).polyline(pts).close().extrude(h).val()
+
+
 tub = block(0, 0, -13, 112, 80, 2, 1)
 bulk = block(0, 6, -1.6, 80, 40, 3.2)
-for n in [-1, 1]:
-    bulk = servoCut(bulk, n * 29, OFFSET, True)
+for i in [-1, 1]:
+    bulk = servoCut(bulk, i * 29, OFFSET, True)
     for j in [-1, 1]:
-        tub = tub.cut(block(n * 15, j * 18, -13, 11, 3.4, 6, 0.9))
-        tub = tub.cut(block(n * 23, j * 29, -13, 34, 12, 6, 4))
-    tub = tub.cut(block(n * 42, 0, -13, 14, 17, 6, 4))
+        tub = tub.cut(block(i * 15, j * 18, -13, 11, 3.4, 6, 0.9))
+        tub = tub.cut(block(i * 23.5, j * 28.7, -13, 39, 13.4, 6, 4))
+    tub = tub.cut(block(i * 41, 0, -13, 17, 17, 6, 4))
 bulk = bulk.cut(block(0, 8, 0, 25, 22, 10, 4))
-for n in [-1, 1]:
-    tub = tub.fuse(rz(face(bulk).translate((56, 0, 0)), 90 - 90 * n))
-    wall = block(0, -5.5, 0, 108, 35, 2.4)
+# Relieve the inner face between the servos to 2.0 mm, 45 degree ends.
+relief = c.Workplane(origin=(0, 0, -3.2)).rect(38.4, 200).workplane(offset=1.2).rect(36, 200)
+bulk = bulk.cut(relief.loft().val().intersect(block(0, 7, -1.6, 200, 38, 3.2)))
+for i in [-1, 1]:
+    tub = tub.fuse(rz(face(bulk).translate((56, 0, 0)), 90 - 90 * i))
+    wall = block(0, -5.5, 0, 108, 35, 2)
     for x in [-35, 35]:
         wall = wall.cut(block(x, -6, 0, 21, 19, 6, 4))
-    wall = wall.cut(block(0, -15, 0, 19, 11, 6, 3))
-    tub = tub.fuse(side(wall).translate((0, 38.8 * n, 0)))
+    wall = wall.cut(block(0, -10.5, 0, 25, 14, 6, 4))
+    tub = tub.fuse(side(wall).translate((0, 39 * i, 0)))
     for j in [-1, 1]:
-        x = 35 * n
+        x = 35 * i
         y = j * 12
         tub = tub.fuse(block(x, y, -1, 7, 7, 22, 1.5)).cut(cyl(x, y, 6, 1.7, 11))
         # r0.1. Set the outer face back 1.15 mm over the top 3 mm on all four posts.
-        tub = tub.cut(block(39.35 * n, y, 9, 4, 9, 4))
+        tub = tub.cut(block(39.35 * i, y, 9, 4, 9, 4))
+        # Lighten the post from below. The cone closes without a bridge, 0.8 mm under the pilot.
+        tub = tub.cut(cyl(x, y, -8.25, 4, 12.5))
+        tub = tub.cut(c.Solid.makeCone(2, 0.3, 1.7, (x, y, -2)))
+# One servo frame, front left: 3.2 mm of stock behind the bulkhead around the case window.
+frame = block(51.25, 29.5, 7, 3.3, 18, 38).cut(block(51, 29, 5.3, 9, 13.2, 23.8))
+# 45 degree undersides beside the upper nut
+frame = frame.cut(
+    prism("YZ", [(23.4, 17.1), (34.6, 17.1), (31.1, 20.8), (26.9, 20.8)], (40, 0, 0), 12.8)
+)
+for j in [-1, 1]:
+    # Conical nut pocket: Ø5.3 at the washer seat, Ø7.9 at the mouth. The seat stays 3.2 mm thick.
+    frame = frame.cut(
+        c.Solid.makeCone(2.65, 5.05, 6, (52.8, 29, OFFSET + j * PITCH / 2), (-1, 0, 0))
+    )
+# Rail ramp to the crown of the bulkhead, below the hood relief
+ramp = prism("XZ", [(53, 22), (53, 26), (52.8, 26), (46, 23), (46, 22)], (0, 40, 0), 2)
+# Floor gussets on both sides of the lower nut
+web = [(53, -12.5), (53, -4), (52.8, -4), (44.8, -12), (44.8, -12.5)]
+for s in [frame, ramp, prism("XZ", web, (0, 22.4, 0), 2.4), prism("XZ", web, (0, 38, 0), 2.4)]:
+    for t in [s, s.mirror("YZ")]:
+        tub = tub.fuse(t, t.mirror("XZ"))
 # Shell. The two thin mounting lips sit on the longitudinal rails.
 hood = bevel(block(0, 0, 30, 115, 82, 14, 12), 9)
 hood = hood.cut(bevel(block(0, 0, 26, 111, 78, 18, 10), 7))
@@ -143,33 +171,61 @@ pod = pod.cut(block(0, -13, 18, 12, 8, 28, 2))
 lid = bevel(block(0, 8, 1.15, 23, 37, 2.3, 6), 1.25)
 front = lid.cut(block(0, 8, 1, 10.6, 13.6, 8, 2.2))
 rear = lid.cut(block(0, 8, 1, 9, 12, 8, 2))
-# L-shaped roll carrier, absolute in the unrotated FL frame
-padA = block(29, 5, 70.1, 20, 37, 3.2, 3).cut(cyl(29, 0, 70, 6.8, 10))
-wallH = servoCut(block(81.75, -5.3, 0, 26.5, 38, T, 2), 83, -OFFSET, True)
-br = face(padA).fuse(side(wallH).translate((0, 37.4, 0)))
-# Wing, cap, shank. Rounded load-bearing outlines with one spline access per link.
-wing = profile(
-    [
-        (0, -14),
-        (12, -8),
-        (14, 5),
-        (11, 26),
-        (11.8, 49),
-        (11.4, 65),
-        (8.3, 73),
-        (0, 76),
-        (-8.3, 73),
-        (-11.4, 65),
-        (-11.8, 49),
-        (-11, 26),
-        (-14, 5),
-        (-12, -8),
-    ],
-    T,
+
+
+# L-shaped roll carrier, absolute in the unrotated FL frame. One XY outline, extruded over Z.
+# Prints pad down, so the horn seat is the first layer. Gussets carry the corner load past the layer lines.
+def plan(z, h, *points):
+    return c.Workplane().polyline(points).close().extrude(h).val().translate((0, 0, z))
+
+
+br = plan(
+    -13.7,
+    38,
+    (68.5, 24),
+    (71.7, 24),
+    (71.7, 30.3),
+    (77.2, 35.8),
+    (91.5, 35.8),
+    (91.5, 39),
+    (71.5, 39),
+    (68.5, 36),
 )
+# pad doubler, clear of the H case at X76.9, then the two flanges that carry the roll moment to the ears
+br = br.fuse(plan(-6, 26, (71.7, 24), (74.2, 24), (74.2, 32.8), (71.7, 30.3)))
+for z in [-13.7, 21.9]:
+    br = br.fuse(plan(z, 2.4, (71.7, 24), (89.7, 35.8), (71.7, 35.8)))
+br = side(servoCut(rot(br, 90).translate((0, 0, -37.4)), 83, -OFFSET, True)).translate((0, 37.4, 0))
+br = br.cut(face(cyl(29, 0, 70, 6.8, 20)))
+# Arm screw heads stay on the original 3.2 mm seat. The pockets take holes at 5.6-7.3 and 13.7-15 mm.
+# Keep the rib between them. One open slot lowers the gait safety factor from 2.6 to 2.2.
+for z in [(5.5, 7), (14, 15.5)]:
+    br = br.cut(face(link(29, z[0], 29, z[1], 2.4, 10).translate((0, 0, 71.7))))
+br = br.clean()
+# Wing, cap, shank. Rounded load-bearing outlines with one spline access per link.
+RAIL = 2  # raised on the outer face, 0.5 mm below the cowl
+half = [(8, -6.2), (10.6, 3), (11.6, 20), (11.6, 38), (9.9, 51), (9.2, 64), (7.8, 71.5)]
+wing = profile([(0, -10)] + half + [(0, 74.8)] + [(-u, v) for u, v in half[::-1]], T + RAIL)
+# 45 degree rail ends. The horn end and the servo tip stay at T.
+ends = [
+    (-20, 0),
+    (90, 0),
+    (90, T),
+    (47, T),
+    (47 - RAIL, T + RAIL),
+    (3 + RAIL, T + RAIL),
+    (3, T),
+    (-20, T),
+]
+wing = wing.intersect(c.Workplane("YZ").polyline(ends).close().extrude(20, both=True).val())
+# Open centre for foam and tie, horn screw heads and driver, knee servo ears.
+wing = wing.cut(block(0, 30.25, T + 5, 11.2, 21.5, 10, 2.5)).cut(slot(0, 4, 0, 14.6, 2.45, 10, T))
+wing = wing.cut(cyl(0, 0, T + 5, 6.8, 10))
+flare = [(-5.6, 32), (5.6, 32), (6.7, 39.5), (6.7, 74), (-6.7, 74), (-6.7, 39.5)]
+wing = wing.cut(c.Workplane().polyline(flare).close().extrude(10).val().translate((0, 0, T)))
 wing = servoCut(wing, 0, L - OFFSET, True).cut(cyl(0, 0, 1, 6.8, 12))
 for n in [-1, 1]:
-    wing = wing.cut(slot(n * 7, 25, n * 7, 31, 1.2))
+    wing = wing.cut(slot(n * 4.2, 25, n * 4.2, 31, 1.2))
 crown = bevel(
     profile(
         [
@@ -188,31 +244,41 @@ crown = bevel(
     ),
     5.4,
 )
-# flat underside rests on strips of 2.5 mm removable foam tape clear of screws
-shin = bevel(
-    profile(
-        [
-            (0, -10),
-            (9, -4),
-            (8, 9),
-            (3, 26),
-            (0.7, 42),
-            (4.9, 57),
-            (6.3, 65),
-            (0, 71),
-            (-6.3, 65),
-            (-7, 56),
-            (-10, 40),
-            (-9, 28),
-            (-7, 14),
-            (-10, 1),
-            (-8, -6),
-        ],
-        4,
-    ),
-    1.6,
+
+
+# The cowl's flat underside rests on 0.5 mm removable foam tape along the two thigh rails.
+def poly(points, h):
+    return c.Workplane().polyline(points).close().extrude(h).val()
+
+
+def elevation(points):  # v, w outline swept across the full width
+    return face(poly(points, 40)).translate((-20, 0, 0))
+
+
+def ease(s, r, z, l):  # round the long top edges only
+    return s.fillet(
+        r, [e for e in s.Edges() if e.BoundingBox().zmin > z and e.BoundingBox().ylen > l]
+    )
+
+
+half = [(4.99, -3.97), (6.4, 1), (7.4, 15), (6.6, 32), (5.6, 50), (6.3, 65)]
+outline = [(0, -6.4)] + half + [(0, 71)] + [(-x, y) for x, y in half[::-1]]
+# 4 mm seat under both horn screws, then a 2 mm flange to the foot
+shin = profile(outline, 4).intersect(
+    elevation([(-30, 0), (-30, 4), (17, 4), (22, 2), (80, 2), (80, 0)])
 )
-shin = shin.fuse(cyl(0, 65, 4, 14, 8)).cut(cyl(0, 0, 2, 6.8, 10))
+shin = ease(shin.clean(), 0.5, 1.95, 10)
+# Fork carries the load past the screw heads and closes into one spine at v 30.
+# Never start the spine behind the second head: that seam peels between layers.
+half = [(1.2, 62), (2, 30), (4.9, 14), (4.9, 5)]
+spine = poly(half + [(-x, y) for x, y in half[::-1]], 9).intersect(
+    elevation([(5, 0), (5, 4), (8, 7.5), (20, 7.5), (62, 4.2), (62, 0)])
+)
+shin = shin.fuse(ease(spine.clean(), 0.5, 4.15, 5))
+# Head channel leaves 1 mm for the purchased horn's true hole positions
+shin = shin.cut(link(0, 3, 0, 15, 2.7, 10).translate((0, 0, 4))).cut(cyl(0, 0, 14, 7.8, 20))
+shin = shin.fuse(cyl(0, 65, 4, 14, 8)).cut(cyl(0, 0, 2, 6.8, 10)).clean()
+shin = shin.Solids()[0]
 coupon = servoCut(block(0, 0, 1.6, 38, 20, 3.2, 2), 0, 0)
 pad = link(0, 0, 0, 16, 7, T).cut(cyl(0, 0, 0, 6.8, 10))
 parts = {

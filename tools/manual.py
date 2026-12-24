@@ -1,85 +1,90 @@
 # SPDX-License-Identifier: GPL-3.0-only
-from drawing import *
-import drawing as d
+"""Sixteen A4 sheets. Panels are numbered per page, so {12.3} means page 12, panel 3."""
 
-start(
-    1,
-    "sarama",
-    "ASSEMBLY INDEX",
-    "Assembly manual   /   All dimensions in millimetres. Only pp. 7 and 23 are full-size templates.",
-)
+from pathlib import Path
+import drawing
+from drawing import *
+
+FULL = R - L
+HALF = (FULL - 6) / 2
+RIGHT = L + HALF + 6
+fields = []
+
+
+def field(x, y, w, h, key, label, check=False):
+    """forms.py turns these records into live PDF widgets."""
+    fields.append(dict(page=drawing.pg, rect=[x, y, x + w, y + h], key=key, label=label, check=check))
+
+
+TOC = [
+    "Parts map",
+    "Gather parts and tools",
+    "Print the parts",
+    "Order and check the boards",
+    "Build the Main PCB",
+    "Build the Nose PCB, fit headers",
+    "Wire power, test the rails",
+    "Flash, test sensors, label leads",
+    "Centre servos, sort screws",
+    "Drill for horns, fit roll servos",
+    "Build shoulder and thigh",
+    "Fit the shin, set the leg angle",
+    "Fit pack, Main, IMU and leads",
+    "Fit the ends, calibrate 12 joints",
+    "First stand, first walk, covers",
+    "Learn, commands, faults",
+]
+
+# 1 ------------------------------------------------------------------------------------------
+start(1, "sarama  /  assembly manual", "PARTS MAP")
+robot = group([k for k in G if not k.startswith(("00_", "plate"))])
+frame(L, T, 332, 216, ink, 1)
 render(
-    group(G),
-    30,
-    89,
-    535,
-    295,
+    robot,
+    L + 8,
+    T + 8,
+    316,
+    200,
     (0.69, -1, 0.44),
     {
-        "Nose_FR4": "Front / ToF",
-        "Hood": "08 hood",
+        "Nose_FR4": "Front, ToF",
+        "Hood": "08",
         "FRThigh": "FR thigh",
         "RRShin": "RR shin",
-        "RearBlade": "09 blade",
-        "FRCowl": "06 cowl",
+        "RearBlade": "09",
+        "FRCowl": "06",
     },
-    pad=72,
+    pad=34,
 )
-sub(395, "Build sequence", "SELECT A ROW TO OPEN")
-toc = [
-    (2, 3, "Identify parts and tools"),
-    (4, 5, "Test one servo and print"),
-    (6, 7, "Order PCBs and check fit"),
-    (8, 10, "Place surface components"),
-    (11, 12, "Solder connectors and leads"),
-    (13, 14, "Test power and flash ESP32"),
-    (15, 16, "Map and centre servos"),
-    (17, 18, "Fit screws and drill horns"),
-    (19, 20, "Build the shoulders"),
-    (21, 23, "Build and align the legs"),
-    (24, 26, "Mount boards and route wires"),
-    (27, 28, "Calibrate and test movement"),
-    (29, 29, "Attach the covers"),
-    (30, 30, "Run floor learning trials"),
-    (31, 31, "Find a fault"),
-    (32, 32, "Order electronic components"),
-]
-for i, (a, b, t) in enumerate(toc):
-    x = 30 + 272 * (i // 8)
-    y = 428 + 36 * (i % 8)
-    box(x, y, 263, 32, mist if i % 2 == 0 else white)
-    txt(x + 8, y + 20, f"{a:02}–{b:02}" if a != b else f"{a:02}", 10, "B", sea)
-    txt(x + 61, y + 20, t, 10.1, "B")
-    link((x, y, 263, 32), a)
-foot(
-    "Prototype build. First prove one servo, one power rail and one front-right leg. Keep jumping disabled. No physical unit has been load-tested.",
-    True,
-)
-start(
-    2,
-    "Identify the assemblies",
-    "PARTS MAP",
-    "Left and right follow the robot facing forward. FR is front right. The range sensor marks the nose.",
-)
+frame(L + 338, T, FULL - 338, 216, ink, 1)
+for i, t in enumerate(TOC):
+    y = T + 5 + i * 13
+    if i % 2 == 0:
+        box(L + 341, y, FULL - 344, 12.6, light)
+    box(L + 344, y + 1.3, 15, 10, ink, 1)
+    mid(L + 351.5, y + 9.2, f"{i + 1:02}", 8, white)
+    txt(L + 365, y + 9.2, t, 8.2, "B")
+    goto(L + 341, y, FULL - 344, 12.6, i + 1)
+P = Panel(L, T + 222, FULL, 246, 1, "Body", "LEFT AND RIGHT FOLLOW THE ROBOT FACING FORWARD")
 base = (
-    group("Keel", col=steel)
-    | group("Hood", 139 * Z)
-    | group(M, 82 * Z)
-    | group("Battery", 36 * Z, orange)
-    | group("FrontShell", 38 * X)
-    | group("FrontInsert", 69 * X, steel)
-    | group(N, 103 * X)
-    | group("RearShell", -38 * X)
-    | group("RearInsert", -65 * X, steel)
-    | group("FrontBlade", (0, 39, 9))
-    | group("RearBlade", (0, -48, -5))
+    group("Keel", col="#8FA6B5")
+    | group("Hood", 126 * Z, new)
+    | group(M, 74 * Z)
+    | group("Battery", 33 * Z, pack)
+    | group("FrontShell", 38 * X, new)
+    | group("FrontInsert", 69 * X, mot)
+    | group(N, 100 * X)
+    | group("RearShell", -38 * X, new)
+    | group("RearInsert", -65 * X, mot)
+    | group("FrontBlade", (0, 39, 9), new)
+    | group("RearBlade", (0, -48, -5), new)
 )
 render(
     base,
-    28,
-    96,
-    539,
-    323,
+    P.l,
+    P.top + 22,
+    P.w - 14,
+    190,
     (0.45, -1, 0.59),
     {
         "Keel": "01 keel",
@@ -89,34 +94,38 @@ render(
         "FrontShell": "10 end ×2",
         "FrontInsert": "11 front",
         "RearInsert": "12 tail",
-        "Nose_FR4": "Nose PCB",
+        "Nose_FR4": "Nose PCB, ToF",
         "Battery": "2S pack",
         "Main_WROOM": "ESP32",
         "Main_GY521": "IMU",
     },
-    pad=74,
+    pad=64,
 )
-sub(428, "One leg in assembly order", "FR   /   FRONT RIGHT")
+P.at(P.top + 224).say(
+    "Main bolts straight onto four keel posts. Its seven regulators feed six servo pairs and one logic rail. "
+    "Nose sits outside the front insert. The range sensor marks the front."
+)
+P = Panel(L, T + 474, FULL, 190, 2, "One leg in assembly order", "FR = FRONT RIGHT")
 chain = (
-    motor("A", -X * 47)
-    | group("FRAHorn", -X * 23, arm)
-    | group("FRCarrier", col=steel)
-    | motor("H", Y * 20)
-    | group("FRHHorn", Y * 41, arm)
-    | group("FRThigh", Y * 59)
-    | motor("K", Y * 75)
-    | group("FRKHorn", Y * 94, arm)
-    | group("FRShin", Y * 112, steel)
-    | group("FRCowl", Y * 125 + Z * 29)
-    | group("FRSole", Y * 112 - Z * 15)
+    motor("A", -X * 34)
+    | group("FRAHorn", -X * 14, arm)
+    | group("FRCarrier", col=new)
+    | motor("H", Y * 34)
+    | group("FRHHorn", Y * 62, arm)
+    | group("FRThigh", Y * 84, new)
+    | motor("K", Y * 116)
+    | group("FRKHorn", Y * 142, arm)
+    | group("FRShin", Y * 164, new)
+    | group("FRCowl", Y * 112 + Z * 34, new)
+    | group("FRSole", Y * 164 - Z * 15, rubber)
 )
 render(
     chain,
-    30,
-    466,
-    535,
-    194,
-    (0.56, -0.34, 0.31),
+    P.l,
+    P.top + 22,
+    P.w - 172,
+    162,
+    (1, -0.42, 0.24),
     {
         "FRAServo": "A roll",
         "FRHServo": "H hip",
@@ -127,1679 +136,164 @@ render(
         "FRShin": "07R shin",
         "FRSole": "Tread",
     },
-    pad=71,
+    pad=58,
 )
-table(
-    679,
-    [39, 185, 285, 385, 485],
+P.at(P.top + 34).table(
+    [0, 0.36, 0.68],
     [
-        ["CORNER", "FL", "FR", "RL", "RR"],
-        ["Carrier + shin", "03 + 07L", "04 + 07R", "04 + 07L", "03 + 07R"],
+        ["CORNER", "CARRIER", "SHIN"],
+        ["FL", "03", "07L"],
+        ["FR", "04", "07R"],
+        ["RL", "04", "07L"],
+        ["RR", "03", "07R"],
     ],
-    26,
+    P.r - 142,
+    142,
+    15,
+    8.2,
 )
-foot(
-    "Main bolts directly onto the four keel posts. Its seven onboard regulators supply six servo pairs and one logic rail. Nose fits outside the front insert."
+P.say("Only the carrier hand, shin hand and lead key change between corners.", P.r - 142, 142)
+y = T + 670
+frame(L, y, FULL, B - y, ink, 1)
+for i, col in enumerate((new, GHOST)):
+    render(group("FRCarrier", col=col), L + 8, y + 5 + 19 * i, 22, 18, (0.55, -1, 0.4), pad=0)
+txt(L + 36, y + 18, "Colour: fit now", 8, "B")
+txt(L + 36, y + 36, "Grey: already fitted", 8, "B")
+arrow((L + 128, y + 15), (L + 156, y + 15))
+txt(L + 162, y + 18, "Insert here", 8, "B")
+para(L + 128, y + 36, "{12.3} Page 12, panel 3. Tap to open.", 170, bold=True)
+for i, k in enumerate(("off", "usb", "bench", "pack", "open", "fit")):
+    u, v = L + 8 + [0, 86, 156][i % 3], y + 45 + 17 * (i // 3)
+    icon(k, u, v)
+    txt(u + 17, v + 9.4, STATES[k], 7, "B")
+stroke(L + 296, y + 6, L + 296, B - 6, line)
+warn(L + 304, y + 17, "Prototype. No unit has been load-tested.", 240, 8.5)
+para(
+    L + 304,
+    y + 32,
+    "First prove one servo, one rail and one front-right leg. Keep jumping disabled. "
+    "Dimensions are in mm. Only {4.1} and {12.3} are full-size templates.",
+    240,
+    8.5,
 )
-start(
-    3,
-    "Prepare the parts and bench",
-    "INVENTORY",
-    "Check one set before buying multiples. Exact surface-mount parts are on p. 32.",
-)
+end()
+
+# 2 ------------------------------------------------------------------------------------------
+start(2, "Gather parts and tools", "BILL OF MATERIALS")
+P = Panel(L, T, FULL, 272, 1, "Modules and hardware", "CHECK ONE SET BEFORE BUYING MULTIPLES")
 for i, (S, t) in enumerate(
     [
-        (motor("A", bolts=False) | group("FRAHorn", X * 9, arm), "12 × MG90S"),
-        (group(DEV + ["Main_socket1", "Main_socket-1"]), "1 × DevKitC V4"),
-        (group("Battery", col=orange), "1 × 2S pack"),
-        (group("Main_GY521 Main_IMUspacer"), "1 × GY-521"),
+        (motor("A", bolts=False) | group("FRAHorn", X * 9, arm), "MG90S  ×12"),
+        (group(DEV + ["Main_socket1", "Main_socket-1"]), "DevKitC V4  ×1"),
+        (group("Battery", col=pack), "2S pack  ×1"),
+        (group("Main_GY521 Main_IMUspacer"), "GY-521  ×1"),
     ]
 ):
-    render(S, 32 + i * 135, 104, 123, 87, (0.77, -1, 0.76), pad=1)
-    mid(92 + 135 * i, 214, t, 9)
-table(
-    235,
-    [38, 173, 222],
+    render(S, P.l + i * 136, P.top + 24, 128, 64, (0.77, -1, 0.76), pad=2)
+    mid(P.l + 64 + 136 * i, P.top + 99, t, 8.4)
+P.at(P.top + 107).table(
+    [0, 0.2, 0.29],
     [
-        ["COMPONENT", "QTY", "REQUIRED FIT OR RATING"],
+        ["ITEM", "QTY", "MUST FIT OR MEET"],
         [
-            "MG90S positional",
+            "MG90S positional servo",
             "12",
-            "180° metal gear, 5 V supply, 3.3 V signal. Single arm + hub screw.",
+            "180° metal gear, 5 V supply, 3.3 V signal. Supplied single arm and hub screw.",
         ],
         ["ESP32 DevKitC V4", "1", "WROOM-32D/E, 38 pins, no PSRAM. 25.4 row spacing."],
         ["GY-521 / MPU6050", "1", "3.3 V compatible. Maximum 16 × 22. Rigid 3 mm insulator."],
-        ["2S LiPo / XT30", "1", "650 mAh nominal. Check 58 × 30 × 15 pack and lead exits."],
+        [
+            "2S LiPo, XT30",
+            "1",
+            "650 mAh nominal. Check the 58 × 30 × 15 pack and where its leads exit.",
+        ],
         [
             "Battery accessories",
             "1 set",
             "2S balance charger, cell alarm, mating XT30, 5 A inline fuse.",
         ],
-        ["Servo hardware", "1 set", "See p. 17. Include 24 washers, 24 nuts and four PCB screws."],
-        ["Main + Nose boards", "1 each", "Order on p. 6. Include the manual parts on pp. 11–12."],
-        ["Retention", "1 set", "Two 10 mm straps, insulation sheet, 1 mm pack pad and tread."],
-        ["Tape and adhesive", "1 set", "0.25 / 0.30 / 0.50 / 2.0 / 2.5 thick. Test on PETG first."],
-    ],
-    24,
-)
-sub(493, "Bench checklist")
-for i, (t1, t2) in enumerate(
-    [
-        ("0.4 nozzle, PETG, slicer", "Calipers, deburring tool, file"),
-        ("Pin vice, Ø2.1 bit, scrap backing", "M2 drivers, nut tool, tweezers"),
-        ("Soldering station, flux, magnifier", "Fume extraction, eye protection"),
-        ("Cutters, stripper, heat-shrink", "Reflow access or assembled boards"),
-        ("Multimeter, oscilloscope, test loads", "Isolated current-limited DC supply"),
-        ("USB data cable, PlatformIO Core", "Support stand and slack tether"),
-    ]
-):
-    check(37, 548 + i * 31, t1)
-    check(302, 548 + i * 31, t2)
-foot(
-    "Leave the battery disconnected at the bench. Use a compatible 2S balance charger away from the robot. Never charge a damaged or swollen pack or leave charging unattended.",
-    True,
-)
-start(
-    4,
-    "Print the two fit coupons first",
-    "PRINT   /   PLATE A",
-    "print/A_fit.3mf     •     PETG     •     0.4 nozzle     •     0.16–0.20 layers     •     100% scale",
-)
-for k in ("00_fit_frame", "00_fit_arm"):
-    G[k] = tr.load_mesh("print/" + k + ".stl")
-sub(99, "A   Check the case window and ear pitch", "00_fit_frame")
-render(group("00_fit_frame", col=steel), 41, 148, 238, 128, (0.23, -0.54, 1), pad=0)
-x = 427
-y = 209
-s = 6.05
-box(x - 19 * s, y - 10 * s, 38 * s, 20 * s, prev, 9)
-box(x - 11.75 * s, y - 6.45 * s, 23.5 * s, 12.9 * s, white)
-for f in [-1, 1]:
-    dot(x + f * 13.9 * s, y, 1.175 * s, white)
-dim((x - 13.9 * s, y - 68), (x + 13.9 * s, y - 68), "27.8 centres")
-mid(x, y + 3, "23.5 × 12.9", 10)
-mid(x, y + 78, "Ø2.35 through   × 2", 9)
-steps(
-    309,
-    [
-        "Measure the case below the ears. Target 22.8 × 12.2. Feed the cable first.",
-        "Seat the ears flat. Two M2 screws must slide through without bending the tabs.",
-    ],
-)
-sub(386, "B   Check the spline stack", "00_fit_arm")
-render(group("00_fit_arm", col=steel), 45, 440, 195, 138, (0.6, -0.33, 0.95), pad=1)
-box(318, 444, 89, 104, mot, 4)
-box(407, 431, 15, 130, steel, 2)
-box(422, 469, 34, 42, prev, 3)
-box(449, 477, 28, 26, arm, 2)
-box(470, 437, 13, 66, arm, 2)
-box(483, 429, 23, 46, gold)
-box(483, 507, 23, 20, gold)
-dim((407, 579), (483, 579), "12.5", 16)
-call(325, 416, 410, 435, "Ear plane")
-call(553, 416, 483, 449, "Horn face", "right")
-call(548, 553, 501, 518, "Test arm", "right")
-mid(142, 597, "Ø6.8 hub access", 10)
-steps(
-    623,
-    [
-        "Check shaft offset, 5.3 from the case centre. Seat the supplied horn on the spline.",
-        "Measure from the ear bearing plane to the horn’s outer face. Target 12.5.",
-        "Test the hole transfer and screw bite on the coupon before drilling a leg. See p. 18.",
-    ],
-)
-foot(
-    "Stop for a mismatch. Change the corresponding fit parameter in cad/build.py and recheck the assembly. Scaling the whole model changes every screw pitch.",
-    True,
-)
-start(
-    5,
-    "Slice the six print plates",
-    "PRINT   /   PLATES A–F",
-    "Use print. Keep the supplied bed orientation. Inspect first layers, bridges and supports before printing.",
-)
-for i, f in enumerate(sorted(Path("print").glob("*.3mf"))):
-    x = 30 + (i % 2) * 273
-    y = 98 + i // 2 * 194
-    sc = tr.load_scene(f)
-    S = {}
-    for j, m in enumerate(sc.dump()):
-        k = "plate" + str(i) + "_" + str(j)
-        G[k] = m
-        S.update(group(k, col=[steel, steel, steel, gold, gold, steel][i]))
-    sub(y, f.name, f"{len(S)} pcs", x, 262)
-    render(S, x + 10, y + 31, 240, 112, (0, -0.55, 1.5), pad=2)
-    mid(
-        x + 131,
-        y + 159,
         [
-            "00 frame + arm",
-            "01 keel × 1",
-            "03 × 2   /   04 × 2",
-            "05 × 4   /   07L × 2   /   07R × 2",
-            "06 × 4   /   08 × 1   /   09 × 2   /   10 × 2",
-            "11 front   /   12 rear",
-        ][i],
-        9.35,
-    )
-    mid(
-        x + 131,
-        y + 175,
-        [
-            "Both flat",
-            "Floor down. Support window roofs.",
-            "Broad roll pad down. Support windows.",
-            "Flat backs down. Foot bosses up.",
-            "Roof and distal end faces down.",
-            "Broad flat backs down.",
-        ][i],
-        9,
-        dark,
-        "R",
-    )
-table(
-    678,
-    [38, 203, 330],
-    [
-        ["PETG START POINT", "WALLS / INFILL", "POST-PROCESS"],
-        ["01, 03–05, 07L / R", "4 walls / 40%", "Deburr holes and cable slots."],
-        ["06, 08–12", "3 walls / 15%", "Dry-fit all covers before bonding."],
-    ],
-    21,
-)
-foot(
-    "Count 24 installed prints plus 2 coupons. Reject layer separation, warped posts and cracked ears. Split plates into smaller jobs if needed. Keep all parts at 100%."
-)
-start(
-    6,
-    "Order the two boards",
-    "PCB FABRICATION",
-    "Top views at different scales. Submit the ZIPs in electronics/fab as separate designs.",
-)
-placement("Main", 210, 242, 3.55, True)
-placement("Nose", 481, 242, 10.5, True)
-mid(207, 400, "MAIN   /   98 × 74", 11)
-mid(481, 400, "NOSE   /   14 × 22", 11)
-table(
-    422,
-    [39, 178, 380],
-    [
-        ["QUOTE FIELD", "MAIN", "NOSE"],
-        ["Fabrication ZIP", "sarama-r0.1-Main-PCBWay.zip", "sarama-r0.1-Nose-PCBWay.zip"],
-        ["Construction", "FR-4, 2 layers, 1.6 thick", "FR-4, 2 layers, 1.6 thick"],
-        ["Copper / finish", "1 oz¹, lead-free HASL", "1 oz, ENIG preferred"],
-        ["Mask / legend", "Green / white, routed profile", "Green / white, routed profile"],
-        ["Drills / e-test", "Plated + four Ø2.5 unplated", "Plated only, e-test both boards"],
-        ["Standard process", "6/6 mil, 0.35 smallest drill", "6/6 mil, 0.35 smallest drill"],
-    ],
-    23,
-    9.15,
-)
-steps(
-    605,
-    [
-        "Check the outline and holes in the fabricator preview. Order one first article if available.",
-        "For assembled boards, send the matching SMT-BOM, SMT-Centroids-mm and front paste file from assembly/Main or assembly/Nose. Read assembly/Fabricator-notes.txt.",
-        "Leave through-holes empty. Approve the pin 1 images and any substitutions first.",
-    ],
-)
-foot(
-    "¹ Use 1 oz only for reduced-load validation. Request a 2 oz Main quote and DFM review for higher loads. The two fabrication ZIPs alone buy empty boards."
-)
-start(
-    7,
-    "Check the footprints at actual size",
-    "1:1 TEMPLATE   /   A4",
-    "Print at 100%. Disable “Fit to page”. Measure both bars before comparing real parts.",
-)
-placement("Main", 214, 264, MM, True)
-placement("Nose", 468, 249, MM, True)
-dim((214 - 35 * MM, 398), (214 + 35 * MM, 398), "70.0 post centres", 15)
-dim((55, 264 - 12 * MM), (55, 264 + 12 * MM), "24.0", -6)
-mid(214, 133, "MAIN    /    NOSE TO RIGHT", 10)
-mid(468, 196, "NOSE", 10)
-mid(468, 307, "14 × 22", 10)
-mid(468, 324, "2.00 lead pitch", 9, dark, "R")
-scale(98, 463)
-dim((481, 373), (481, 373 + MM * 50), "50 mm", -7)
-sub(536, "Dry-fit the purchased modules", "POWER OFF")
-for i, t in enumerate(
-    [
-        "All four Ø2.50 holes match the keel pilots. Board lies flat without forcing.",
-        "Two 19-pin sockets fit the ESP32. Row spacing 25.40, pitch 2.54.",
-        "GY-521 fits a 16 × 22 envelope with its axes aligned as on p. 25.",
-        "Check two servo plugs side by side at 2.54 pitch. Test both orientations on p. 15.",
-        "Dry-fit one bare DevKitC. The antenna overhangs the notch and USB faces the right side.",
-    ]
-):
-    check(40, 590 + 31 * i, t, 9.45)
-foot(
-    "Use this page as a comparison gauge only. Keep the original Ø1.70 pilot bores in the keel. The larger 2.50 holes belong to the PCB."
-)
-start(
-    8,
-    "Place the main board components",
-    "MAIN   /   TOP VIEW",
-    "Fit surface parts before headers. The light dot is pin 1. Align the USB end toward the bottom of this page.",
-)
-placement("Main", 297.5, 296, 5.25)
-table(
-    513,
-    [39, 157, 283, 409],
-    [
-        ["GROUP", "REFERENCE", "PART", "PACKAGE"],
-        ["Regulators", "U1–U7", "AP63205WU-7", "TSOT26, fixed 5 V"],
-        ["Inductors", "L1–L7", "4.7 µH", "SWPA5040S"],
-        ["Input bypass", "Cx1 / Cx2", "10 µF / 100 nF", "1206 / 0603"],
-        ["Bootstrap", "Cx3", "100 nF", "0603"],
-        ["Output pair", "Cx4 + Cx5", "22 µF each", "1206"],
-        ["Servo signals", "R10–21 / R30–41", "330 Ω / 10 kΩ", "0603"],
-        ["Host logic", "R1, R2 / R3 / C1", "2.2 kΩ / 10 kΩ / 100 nF", "0603"],
-    ],
-    25,
-    9.1,
-)
-foot(
-    "x is the rail number, 1–7. For rail 3 fit C31 through C35. Confirm existing sensor pull-ups before fitting R1 and R2. Full part numbers are on p. 32."
-)
-start(
-    9,
-    "Inspect all seven regulator stages",
-    "MAIN   /   SOLDERING",
-    "Top view. Only the selected components are shown. Each light dot marks pin 1.",
-)
-
-
-def crop(n, x, y, w, h, center, s, i):
-    subset = [
-        "U1 L1 C11 C12 C13 C14 C15 R10 R11 R30 R31",
-        "U3 L3 C31 C32 C33 C34 C35 R16 R17 R36 R37",
-        "U7 L7 C71 C72 C73 C74 C75",
-        "C1 R1 R2 R3",
-    ][i].split()
-    c.saveState()
-    q = c.beginPath()
-    q.rect(x, H - y - h, w, h)
-    c.clipPath(q, stroke=0)
-    placement(n, x + w / 2 - center[0] * s, y + h / 2 - center[1] * s, s, subset=subset)
-    c.restoreState()
-    frame(x, y, w, h)
-
-
-for i, (ctr, a, b) in enumerate(
-    [
-        ((24, -24.6), "Front bank   /   U1", "Same rotation on U5 and U2"),
-        ((-24, -19.4), "Rear bank   /   U3", "Same rotation on U6 and U4"),
-        ((42.6, -1.45), "Logic supply   /   U7", "Pin 1 points to the upper right"),
-        ((-0.7, -11.4), "Under the ESP32", "Install before the socket strips"),
-    ]
-):
-    x = 30 + (i % 2) * 273
-    y = 102 + 236 * (i // 2)
-    sub(y, a, x=x, w=262)
-    crop("Main", x, y + 29, 262, 170, ctr, [9.3, 9.3, 11.7, 11.8][i], i)
-    mid(x + 131, y + 217, b, 9.45)
-sub(578, "Check the populated board before hand assembly", "77 NOMINAL PLACEMENTS")
-steps(
-    619,
-    [
-        "Match U1–U7 to AP63205WU-7. The adjustable AP63200 has different feedback.",
-        "Inspect all six leads on each regulator. Reject solder bridges, lifted ends and shifted parts.",
-        "Check the two output capacitors at every rail. Leave A1 empty until p. 14.",
-    ],
-)
-foot(
-    "R1 and R2 pull up SCL and SDA. Include any pull-ups already fitted to the GY-521. Target 1.5–2.2 kΩ combined per line to 3.3 V. Check timing after connection."
-)
-start(
-    10,
-    "Assemble the Nose PCB",
-    "NOSE   /   OPTICAL MODULE",
-    "Use controlled reflow or a board assembler. The VL53L0X contacts sit under the package.",
-)
-placement("Nose", 163, 311, 18.8)
-sub(110, "U1 pad view", "TOP", 306, 259)
-x = 435
-y = 203
-for i, (u, v, n, *_) in enumerate(data("Nose")["parts"]["U1"]["pads"]):
-    a = x + u * 49
-    b = y + v * 49
-    box(a - 13, b - 13, 26, 26, gold if i == 0 else dark if i != 7 else red, 2)
-    mid(a, b + 3.6, str(i + 1), 10, ink if not i else white)
-mid(x, 277, "1   AVDDVCSEL       /       8   LEAVE OPEN", 9.15)
-steps(
-    307,
-    [
-        "Align pin 1 to the upper-left land. Use ST VL53L0CXV0DH/1.",
-        "Fit C1 and C3 at 100 nF, C2 at 4.7 µF. Both resistors are 10 kΩ.",
-        "Follow the ST dry reflow profile. Keep the optical liner on. No washing.",
-        "Inspect the hidden joints. Keep glue and flux away from both windows.",
-    ],
-    306,
-    260,
-    sz=9.45,
-)
-sub(545, "Cable order before soldering", "4 × 26–28 AWG    /    ≤100 LONG")
-S = group("FrontShell", -X * 24) | group("FrontInsert", X * 8, steel) | group(N, X * 36)
-render(
-    S,
-    36,
-    582,
-    260,
-    146,
-    (0.85, -1, 0.41),
-    {"FrontShell": "10", "FrontInsert": "11", "Nose_FR4": "PCB"},
-    [],
-    42,
-)
-steps(
-    589,
-    [
-        "Thread 4 wires out through 10, then 11. Keep the parts loose.",
-        "Insert the wires from the rear of Nose J1 and solder on the front. Leave the other ends free until p. 12.",
-    ],
-    305,
-    256,
-    sz=9.55,
-)
-foot(
-    "Keep “SARAMA” above the optics. Use four individual wires. The nose pitch is 2.00 and the Main pitch is 2.54. Remove the protective liner before optical testing."
-)
-start(
-    11,
-    "Install sockets and servo headers",
-    "MAIN   /   THROUGH-HOLE",
-    "Top side up. Fit the plastic bodies on top. Solder on the underside. Keep the controller and shunt out.",
-)
-P = overview(297, 281, 4.58, ["A1", "JP1"] + ["J" + str(i) for i in range(10, 22)])
-for u, v in [(-12.7, 2.86), (12.7, 2.86)]:
-    a, b = P(u, v)
-    frame(a - 6.6, b - 110.5, 13.2, 221, blue, 1.25)
-for u, v in [(32.87, -24), (32.87, -2), (32.87, 20), (-32.87, -20), (-32.87, 2), (-32.87, 24)]:
-    a, b = P(u, v)
-    frame(a - 12, b - 18, 24, 36, hot, 1.4)
-call(118, 108, *P(-12.7, -20), "3V3")
-call(215, 216, *P(-12.7, -7), "A1 socket", "right", blue)
-call(379, 380, *P(12.7, 10), "A1 socket", "left", blue)
-call(378, 106, *P(32.87, -24), "2 × 3", "right", hot)
-call(555, 388, *P(42.27, 7), "JP1", "right")
-mid(297, 427, "USB ↓", 10)
-sub(470, "Tack one pin, check square, then finish the row")
-for i, (t, lab) in enumerate(
-    [
-        ("A1   /   Two 1 × 19 sockets", "25.40 between rows"),
-        ("J10–J21   /   6 blocks", "Two plugs per 2 × 3"),
-        ("JP1   /   1 × 2 male", "Leave shunt OFF"),
-    ]
-):
-    x = 35 + 180 * i
-    box(x, 562, 148, 9, sea)
-    for j in range([5, 3, 2][i]):
-        u = x + 74 + (j - [2, 1, 0.5][i]) * 20
-        box(u - 2, 526 if i else 546, 4, 59 if i else 39, steel)
-        if i == 0:
-            box(u - 9, 512, 18, 50, black)
-            box(u - 4, 512, 8, 7, white)
-        else:
-            box(u - 9, 547, 18, 15, black)
-        wire([(u - 6, 571), (u, 581), (u + 6, 571)], steel, 3)
-    mid(x + 74, 605, t, 9.45)
-    mid(x + 74, 621, lab, 9, dark, "R")
-steps(
-    645,
-    [
-        "Use straight 2.54 pitch headers. Fit two 1 × 19 sockets on A1. Use a ≥1 A shunt for JP1.",
-        "After soldering, trim tails to ≤1.5 below the board. Inspect J3 pin 4 near the rear post.",
-    ],
-)
-foot(
-    "Check for bent pins, solder bridges and exposed wire. The narrow servo blocks use 2.54 pitch. Test two plugs together without forcing them."
-)
-start(
-    12,
-    "Wire the battery and signal leads",
-    "MAIN   /   HARNESS",
-    "All sources disconnected. J1 on Main is the battery input. J1 on Nose carries 3.3 V and I²C.",
-)
-sub(96, "Fused harness   /   18 AWG", "J1 ON MAIN")
-tile(37, 145, 79, 62, "2S LiPo", "XT30")
-tile(183, 142, 91, 34, "5 A fuse", col=red)
-tile(456, 141, 102, 37, "J1.1    VBAT", col=red)
-tile(456, 239, 102, 37, "J1.2    GND")
-wire([(116, 159), (183, 159)], red, 3)
-wire([(274, 159), (456, 159)], red, 3)
-wire([(116, 192), (141, 192), (141, 257), (456, 257)], ink, 3)
-wire([(359, 159), (359, 199)], red, 2)
-wire([(359, 214), (359, 257)], ink, 2)
-for yy in [199, 214]:
-    stroke(340, yy, 378, yy, ink, 3)
-for yy, col in [(159, red), (257, ink)]:
-    dot(359, yy, 4, col)
-txt(334, 191, "+", 14, "B", red)
-txt(389, 204, "220 µF", 10, "B")
-txt(389, 219, "16 V", 10)
-mid(232, 195, "Close to pack", 9)
-mid(285, 275, "Common ground", 9)
-steps(
-    297,
-    [
-        "Connect the fuse in the positive lead. Verify the XT30 polarity with a meter.",
-        "Fit the low-ESR capacitor close to Main J1. Stripe to GND. Insulate both leads and anchor the cable to the chassis.",
-    ],
-)
-sub(390, "Wire by signal name", "3V3 ONLY   /   COMMON GROUND")
-cols = [red, ink, blue, sea]
-for i, t in enumerate(["3V3", "GND", "SCL", "SDA"]):
-    yy = 461 + i * 31
-    wire([(129, yy), (465, yy)], cols[i], 2)
-    for xx in [129, 229, 363, 465]:
-        box(xx - 23, yy - 10, 46, 20, cols[i], 3)
-        mid(xx, yy + 3.3, t, 9.3, white)
-for xx, t in [(129, "Nose J1"), (229, "Main J2"), (363, "Main J3"), (465, "GY-521")]:
-    mid(xx, 432, t)
-mid(
-    296,
-    574,
-    "Nose J1 and Main J2 / J3 read 3V3, GND, SCL, SDA from the square pad. IMU VCC goes to 3V3.",
-    9.3,
-)
-para(
-    35,
-    593,
-    "Feed the free Nose leads through the front window of keel 01 before soldering to Main J2. Support both boards on insulation beside the keel. Keep the wires slack throughout assembly.",
-    526,
-    9.4,
-    12,
-    "B",
-    sea,
-)
-sub(619, "J4   /   normally open momentary switch")
-tile(48, 654, 110, 36, "BTN   /   IO23")
-tile(439, 654, 105, 36, "GND")
-stroke(158, 672, 267, 672)
-stroke(321, 672, 439, 672)
-dot(267, 672, 4, ink)
-dot(321, 672, 4, ink)
-stroke(267, 672, 317, 653, ink, 2.4)
-para(
-    35,
-    713,
-    "J4 goes to the external rear button. Keep it clear of moving parts. Connect the short IMU leads to J3 and strap AD0 to GND on the GY-521.",
-    522,
-    9.5,
-    12,
-)
-foot(
-    "The pack needs an external cell alarm and fuse. There is no reverse-polarity protection, cell cutoff or onboard charger. First connect the pack in step 28B.",
-    True,
-)
-start(
-    13,
-    "Test the seven power outputs",
-    "BENCH   /   MAIN ONLY",
-    "Remove the ESP32 and JP1 shunt. Disconnect USB, battery and every servo. All seven converters start together.",
-)
-P = overview(297, 294, 4.95, ["J1", "JP1"] + ["J" + str(j) for j in range(10, 22)])
-for i, (r, n) in enumerate(
-    [("J10", 1), ("J13", 2), ("J16", 3), ("J19", 4), ("J12", 5), ("J18", 6), ("JP1", 7)]
-):
-    u, v = padat(r, 1 if n != 7 else 0)
-    a, b = P(u, v)
-    dot(a, b, 4, red, white)
-    if n == 7:
-        call(559, 430, a, b, "V7", "right", red)
-    elif u < 0:
-        call(42, b - 10, a, b, "V" + str(n), "left", red)
-    else:
-        call(552, b - 10, a, b, "V" + str(n), "right", red)
-call(88, 490, *P(*padat("J1", 1)), "Black probe")
-call(266, 489, *P(*padat("J1")), "Fused +7.4 V", "left", red)
-tile(233, 249, 128, 54, "4.85–5.15 V", "DC volts", sea)
-sub(518, "Measure to J1 ground", "DOTS   /   +5 V OUTPUT")
-steps(
-    558,
-    [
-        "Power off. Check VBAT to ground, each rail to ground and rail-to-rail for persistent shorts.",
-        "Apply a current-limited, fused 7.4 V bench source. Start low. Stop for excessive current or heat.",
-        "Probe the centre pin at each marked servo block. Measure V7 on the square side of JP1.",
-        "Record each voltage. Apply a 0.5 A test load to one rail at a time. Check droop and heating. Disconnect the supply before changing connections.",
-    ],
-    sz=9.75,
-)
-for i in range(7):
-    x = 31 + i * 77
-    txt(x, 726, "V" + str(i + 1), 9.5, "B", sea)
-    stroke(x + 17, 728, x + 65, 728, steel)
-foot(
-    "Never parallel rails. A 5 A fuse does not qualify the board for simultaneous motor stalls. Stop for a short, ripple, overheating or any unloaded rail outside the stated range.",
-    True,
-)
-start(
-    14,
-    "Flash the controller and test sensors",
-    "BENCH   /   USB ONLY",
-    "Leave all servo plugs out. J1 unpowered. Remove JP1. Support the connected sensor assemblies on insulation.",
-)
-S = (
-    group(deck, col=prev)
-    | group("Main_FR4", col=sea)
-    | group(DEV, Z * 27)
-    | group("Main_socket-1 Main_socket1", col=ink)
-)
-render(
-    S,
-    31,
-    93,
-    533,
-    226,
-    (0.34, -1, 0.94),
-    {
-        "Main_WROOM": "Antenna",
-        "Main_USB": "USB",
-        "Main_socket-1": "A1 socket",
-        "Main_JP1": "JP1 open",
-    },
-    [(np.array([a, 6, 46]), np.array([a, 6, 22])) for a in [-12.7, 12.7]],
-    75,
-)
-steps(
-    335,
-    [
-        "Align 3V3 to the square pad. Antenna over the notch, USB toward the right side. Seat both 19-pin rows evenly. Use an ESP32-WROOM-32D/E.",
-        "Keep the IMU level and still. Uncover the nose optics without touching the windows. Connect a USB data cable. Leave CALIBRATED and TINY_HOP false.",
-    ],
-    sz=9.65,
-)
-sub(438, "Install PlatformIO Core. Open a terminal in firmware/", "LINK ON p. 32")
-for i, (cmd, t) in enumerate(
-    [
-        ("pio run", "Build"),
-        ("pio run -t upload", "Flash over USB"),
-        ("pio device monitor -b 115200", "Open serial monitor"),
-    ]
-):
-    y = 481 + i * 32
-    txt(42, y + 10, t, 9.8, "B", sea)
-    box(195, y - 6, 365, 25, mist)
-    txt(207, y + 10, cmd, 10, "M")
-box(30, 582, 535, 36, ink, 3)
-txt(43, 605, "PWM 1 IMU 1 ToF 1 calibrated 0. x off. ? status.", 10.7, "M", white)
-steps(
-    637,
-    [
-        "Press EN to restart if the boot message was missed. Send ? to read roll, pitch and range.",
-        "Check IMU 0x68 and Nose 0x29. Move a matte target in front of the sensor. Range should change. Check 3.3 V and wiring if either flag is zero.",
-    ],
-    first=3,
-    sz=9.6,
-)
-foot(
-    "USB powers the ESP32 in this step. Remove JP1 before USB and disconnect USB before fitting JP1. Never feed USB and external 5 V into the DevKit together.",
-    True,
-)
-start(
-    15,
-    "Label every servo lead",
-    "MAIN   /   CHANNEL MAP",
-    "Top view. Nose to the right. Square pad S is signal, centre + is 5 V, G is ground. Match the pins, not just wire colours.",
-)
-P = overview(297, 252, 4.21, ["J" + str(i) for i in range(10, 22)], True)
-for side in [-1, 1]:
-    for i, lab in enumerate(["S", "+", "G"]):
-        pos = padat("J10" if side == 1 else "J16", i)
-        u, v = P(*pos)
-        col = [sea, red, ink][i]
-        tx = 518 if side == 1 else 74
-        ty = 209 + side * (i - 1) * 34
-        stroke(u, v, tx, ty, col, 1)
-        tag(tx, ty, lab, col)
-for x, y, t in [(190, 112, "RL"), (401, 112, "FL"), (190, 418, "RR"), (401, 418, "FR")]:
-    mid(x, y, t, 10)
-mid(298, 222, "LEFT SIDE", 10)
-mid(298, 305, "RIGHT SIDE", 10)
-mid(297, 263, "NOSE →", 11, sea)
-table(
-    436,
-    [39, 115, 192, 258, 328, 388, 460],
-    [["PORT", "JOINT", "KEY", "GPIO", "RAIL", "SIGN¹", "SIGNAL END"]]
-    + [
-        [
-            f"J{10+i}",
-            r["corner"] + "   " + r["axis"],
-            r["key"],
-            r["GPIO"],
-            "V" + r["rail"],
-            "+" if r["assumed_sign"] == "1" else "−",
-            "Top" if i < 6 else "Bottom",
-        ]
-        for i, r in enumerate(sv)
-    ],
-    22.5,
-    9.2,
-)
-foot(
-    "¹ Starting firmware sign. Verify each servo. Label the cable at both ends with the joint and key. Channel keys A and B are uppercase. The A axis means shoulder roll."
-)
-start(
-    16,
-    "Centre one servo at a time",
-    "BENCH   /   JOG MODE",
-    "Start with the front-right roll servo, J13, key 3. Keep the output shaft bare and the case secured.",
-)
-sub(98, "Power states", "CHANGE CONNECTIONS WITH ALL POWER OFF")
-table(
-    132,
-    [38, 175, 270, 380, 476],
-    [
-        ["STATE", "USB", "MAIN J1", "JP1", "SERVO"],
-        ["Flash / sensor test", "Connected", "Off", "Removed", "None"],
-        ["Serial jog or test", "Connected", "Bench 7.4 V¹", "Removed", "Test joint"],
-        ["Untethered", "Unplugged", "Fused pack", "Fitted", "Calibrated"],
-    ],
-    25,
-    9.2,
-)
-tile(35, 260, 90, 40, "USB", "data + logic")
-tile(189, 260, 90, 40, "ESP32", "A1", sea)
-arrow((127, 280), (185, 280))
-tile(351, 260, 75, 40, "JP1", "OPEN", red)
-stroke(280, 280, 330, 280, red, 1)
-stroke(333, 273, 345, 287, red, 2)
-stroke(333, 287, 345, 273, red, 2)
-tile(35, 335, 124, 40, "Fused supply", "7.4 V to J1")
-tile(208, 335, 112, 40, "V1–V6", "servo supply", sea)
-tile(396, 335, 159, 40, "One motor", "S  /  +5 V  /  G")
-arrow((161, 355), (204, 355))
-arrow((322, 355), (392, 355))
-wire([(234, 300), (234, 318), (470, 318), (470, 331)], sea, 1.5)
-mid(357, 313, "PWM", 8.6, sea)
-steps(
-    399,
-    [
-        "¹ Use an isolated, current-limited bench supply. Verify JP1 is open. Main supplies share ground. No battery. Keep USB as the only DevKit power source.",
-        "Boot the ESP32 first. Enable J1. Select the servo from PWM off. Selection starts pulses.",
-    ],
-    sz=9.55,
-)
-sub(491, "Send single characters", "115200 BAUD   /   JOG TIMEOUT 8 s")
-bread(37, 533, ["x", "3", "=", "+", "−", "x"], 70)
-mid(
-    294,
-    587,
-    "Off      /      Select FR A      /      Centre      /      +2°      /      Back 2°      /      Off",
-    9.4,
-)
-steps(
-    612,
-    [
-        "Send the ordinary minus key (-) to step back. Use = to return to centre. Repeat with the corresponding key for each lead.",
-        "Send x. Turn off J1, unplug USB and verify power is gone before fitting or removing any arm. Keep the centred shaft still.",
-    ],
-    first=3,
-    sz=9.7,
-)
-foot(
-    "Jog can drive a motor even while CALIBRATED is false. A stopped PWM signal does not isolate power. Keep hands clear. Disconnect power before changing plugs or horns.",
-    True,
-)
-start(
-    17,
-    "Sort the screws before assembly",
-    "FASTENERS   /   CROSS-SECTIONS",
-    "Measure length from the underside of the head. Thread lines identify screw shafts. See each section for stack order.",
-)
-
-
-def screw(x, y, s, l, head=1.8):
-    box(x - head * s, y - 1.9 * s, head * s, 3.8 * s, orange, 2)
-    box(x, y - s, s * l, 2 * s, "#DA7436")
-    for i in np.arange(0.28, l - 0.24, 0.45):
-        stroke(x + i * s, y - s, x + (i + 0.28) * s, y + s, "#9F411C", 0.45)
-
-
-def slab(x, y, w, h, g, col):
-    for n in (-1, 1):
-        box(x, y + n * (g + h) / 2 - h / 2, w, h, col)
-
-
-sub(98, "A   Servo ears   /   24 sets", "M2 × 8   +   WASHER   +   NUT")
-x = 79
-y = 200
-s = 23
-for a, b, h, g, col in [
-    (0, 2.3, 19, 2.05, mot),
-    (2.3, 3.2, 29, 2.35, steel),
-    (5.5, 0.3, 22, 2.1, arm),
-    (5.8, 1.6, 16, 2, mot),
-]:
-    slab(x + a * s, y, b * s, h, g * s, col)
-screw(x, y, s, 8)
-dim((x, 263), (x + 8 * s, 263), "8.0", 15)
-for xx, v in [(105, "Ear"), (169, "Print"), (231, "Nut")]:
-    mid(xx, 142, v, 9.5)
-steps(
-    152,
-    [
-        "Head against servo ear. Pass through Ø2.35 in the print.",
-        "Fit Ø4.5 washer inside, then nut. Hold the nut while tightening.",
-        "Check the 0.6 nominal tip and wire clearance. Do not crush the ear.",
-    ],
-    300,
-    260,
-    sz=9.35,
-)
-sub(305, "B   Main board   /   4 screws", "M2 × 8    /    HEAD ≤ Ø3.8")
-slab(79, 408, 1.6 * 20, 28, 50, sea)
-slab(111, 408, 9.5 * 20, 37, 34, steel)
-box(301, 354, 11, 108, steel)
-screw(79, 408, 20, 8)
-dim((111, 477), (239, 477), "6.4 engagement", 15)
-mid(95, 345, "PCB", 9)
-mid(208, 345, "Ø1.70 pilot × 9.5 deep", 9)
-steps(
-    353,
-    [
-        "Ø2.50 PCB clearance. No nut. Test the pilot on matching scrap PETG.",
-        "Start square. Tighten just enough to seat the board.",
-        "If resistance rises abruptly, back out and inspect the pilot.",
-    ],
-    327,
-    235,
-    sz=9.25,
-)
-sub(517, "C   Horn attachment   /   24 short screws", "THREAD-FORMING")
-slab(78, 619, 96, 24, 63, steel)
-box(174, 568, 54, 102, arm)
-screw(78, 619, 30, 5, 1.27)
-mid(130, 554, "3.2 print", 9)
-mid(202, 554, "Nylon", 9)
-dim((174, 694), (228, 694), "1.5–1.8 bite", 16)
-steps(
-    563,
-    [
-        "A and H, 16 × M2 × 5. K, 8 × M2 × 6. Shorten each to suit the actual stack.",
-        "No screw tip may emerge on the servo side. Check the arm can sit flat.",
-        "Reserve the 12 supplied centre screws for the servo splines.",
-    ],
-    269,
-    291,
-    sz=9.4,
-)
-foot(
-    "All section views are enlarged. Test the purchased screws in the coupons first. Never substitute an ear bolt for a centre screw or a horn fastener."
-)
-start(
-    18,
-    "Transfer the horn holes",
-    "HORN PREPARATION",
-    "Use the supplied single-arm horns. The printed hub clearance is preformed. The two arm holes must be marked.",
-)
-sub(96, "A   Mark the real arm", "PRACTISE ON 00_fit_arm")
-x = 131
-y = 267
-s = 10.3
-box(x - 7 * s, y - 23 * s + 86, 14 * s, 22 * s, prev, 39)
-box(x - 2.6 * s, y - 17.6 * s + 55, 5.2 * s, 18.2 * s, arm, 21)
-dot(x, y + 55, 3.5 * s, arm)
-dot(x, y + 55, 3.4 * s, white, sea)
-for r in [7, 14]:
-    yy = y + 55 - r * s
-    dot(x, yy, 10.5, white, hot, 2)
-    stroke(x - 14, yy, x + 14, yy, hot)
-    stroke(x, yy - 14, x, yy + 14, hot)
-    stroke(x + 18, yy, x + 108, yy, dark, 0.55)
-stroke(x + 40, y + 55, x + 108, y + 55, dark, 0.55)
-dim((x + 66, y + 55), (x + 66, y + 55 - 7 * s), "≈7")
-dim((x + 105, y + 55), (x + 105, y + 55 - 14 * s), "≈14")
-mid(x, 375, "Ø6.8 hub opening", 9.3)
-steps(
-    156,
-    [
-        "Centre the nylon hub on the Ø6.8 opening. The socket faces the servo.",
-        "Mark two actual holes near 7 and 14 radius. Keep both inside solid material.",
-        "Remove the horn. Support the print on scrap. Drill Ø2.1 through the print only.",
-        "Deburr both faces. Fit two short screws from the outside into the nylon.",
-    ],
-    267,
-    293,
-    sz=9.65,
-)
-sub(400, "B   Fit each horn on the inside face", "4 × EACH")
-for j, (t, part, name, eye, axis) in enumerate(
-    [
-        ("A", "Carrier", "03 / 04   •   Arm up", (0.7, -1, 0.55), X),
-        ("H", "Thigh", "05   •   Arm to knee", (0.83, -0.6, 0.22), Y),
-        ("K", "Shin", "07   •   Arm to toe", (0.85, -0.6, 0.22), Y),
-    ]
-):
-    x = 31 + 180 * j
-    S = (
-        group("FR" + part, col=gold if j != 2 else steel)
-        | group("FR" + t + "Horn", -axis * 24, arm)
-        | heads(t, axis * 16)
-    )
-    p = render(S, x, 439, 171, 184, eye, pad=3)
-    q = [A, U, K][j]
-    arrow(p(q - 21 * axis), p(q - 4 * axis))
-    mid(x + 85, 647, name, 9.45)
-    mid(x + 85, 668, "2 × M2 × " + ("6" if j == 2 else "5"), 9, sea)
-mid(
-    297,
-    710,
-    "Screw heads outside    /    Horn socket toward motor    /    Centre hole stays open",
-    9.7,
-)
-foot(
-    "The 7 and 14 radii are examples. Use the actual nylon holes. Do not drill the installed servo. Leave the spline centre screw out until the angle is indexed.",
-    True,
-)
-start(
-    19,
-    "Install the four roll servos",
-    "A   /   KEEL 01",
-    "Support the loose wired PCB and nose beside the keel. Feed each servo cable inside first. All shafts sit low.",
-)
-S = group("Keel", col=prev)
-for i, l in enumerate(legs):
-    S.update(motor("A", X * (44 if i < 2 else -44), l))
-panel(
-    96,
-    "A   Slide in from each end",
-    "4 × MG90S   /   8 EAR SETS",
-    S,
-    {l + "AServo": l + "   /   " + keys[3 * i] for i, l in enumerate(legs)},
-    [
-        (np.array([f * 86, a * 29, 5]), np.array([f * 60, a * 29, 5]))
-        for f in (1, -1)
-        for a in (1, -1)
-    ],
-    "Front splines face forward. Rear splines face backward. Seat the tabs against the outer end walls. Leave the rectangular centre windows clear for the wiring.",
-    (0.68, -1, 0.67),
-    72,
-    226,
-)
-S = group("Keel", col=prev) | motor("A", O, "FL") | motor("A", O, "FR", mot, False)
-for nm, off, col in [("Bolt", 23, orange), ("W", -20, arm), ("Nut", -30, steel)]:
-    S.update(group(["FRA" + nm + i for i in ["1", "-1"]], X * off, col))
-panel(
-    428,
-    "B   Clamp both ears",
-    "FR SHOWN    /    M2 × 8",
-    S,
-    {
-        "FRAServo": "FR A",
-        "FRABolt1": "Upper screw",
-        "FRABolt-1": "Lower screw",
-        "FLAServo": "FL A",
-        "Keel": "01 keel",
-    },
-    [(np.array([77, -29, z]), np.array([63, -29, z])) for z in [-8.6, 19.2]],
-    "Use the ear stack on p. 17. Fit the washer and nut on the inside of each wall. Hold the nuts and snug the screws evenly. Check all eight tips before installing the pack.",
-    (0.95, -0.48, 0.44),
-    79,
-    196,
-)
-foot(
-    "Check the mounting ears sit flush. Verify all four arm sockets are accessible. Do not glue the horns, servo tabs or splines."
-)
-start(
-    20,
-    "Lock the carrier before fitting H",
-    "A + H   /   SHOULDERS",
-    "Prove the front-right corner first. Use 04 at FR and RL. Use 03 at FL and RR. Servo power off.",
-)
-S = (
-    motor("A")
-    | group("FRAHorn", X * 9, arm)
-    | group("FRCarrier", X * 21, gold)
-    | heads("A", X * 21)
-    | group("FRAHub", X * 47, hot)
-)
-panel(
-    99,
-    "A   Index the roll arm upward",
-    "FR   /   KEY 3",
-    S,
-    {
-        "FRAServo": "A servo",
-        "FRCarrier": "04 carrier",
-        "FRAHub": "Centre screw",
-        "FRAHorn": "Arm up",
-    },
-    [(A + X * 19, A + X * 11), (A + X * 43, A + X * 28)],
-    "With A centred, choose the nearest spline tooth. The top leans about 5° out and the foot moves in. The H window faces outward. Insert the stock hub screw through the Ø6.8 opening and seat it now.",
-    (0.55, -1, 0.31),
-)
-S = (
-    group("FRCarrier", col=prev)
-    | motor("H", Y * 34, col=steel, bolts=False)
-    | group("FRHBolt-1 FRHBolt1", Y * 49, orange)
-)
-panel(
-    425,
-    "B   Seat the hip servo from outside",
-    "FR   /   KEY 4    /    2 EAR SETS",
-    S,
-    {
-        "FRCarrier": "04 carrier",
-        "FRHServo": "H servo",
-        "FRHBolt-1": "Lower ear",
-        "FRHBolt1": "Upper ear",
-    },
-    [(U + Y * 14, U - Y * 6)],
-    "Thread the lead toward the torso. The spline must be low and face outward. Clamp both ears as on p. 17. Leave a free loop where the carrier rotates. Keep it clear of both horns.",
-    (0.99, -0.63, 0.55),
-)
-foot(
-    "Check A’s centre screw before installing H. The hip servo blocks a straight driver. For service remove H first.",
-    True,
-)
-start(
-    21,
-    "Fit the knee motor and thigh",
-    "H + K   /   UPPER LEG",
-    "Work with the thigh loose. Its round hip opening goes at the top. Keep the yellow cowl off.",
-)
-S = (
-    group("FRThigh", col=gold)
-    | motor("K", Y * 39, bolts=False)
-    | group("FRKBolt1 FRKBolt-1", Y * 55, orange)
-)
-panel(
-    96,
-    "A   Insert K through the loose thigh",
-    "FR   /   KEY 5    /    2 EAR SETS",
-    S,
-    {
-        "FRThigh": "05 thigh",
-        "FRKServo": "K motor",
-        "FRKBolt1": "Upper ear",
-        "FRKBolt-1": "Lower ear",
-    },
-    [(K + Y * 22, K - Y * 4)],
-    "Fit the shaft near the foot, facing outward. Bolt both tabs to 05. Route the knee cable up the inner face. Use the paired slots for a loose tie without trapping the moving joint.",
-    (0.88, -0.67, 0.31),
-)
-upper = group("FRCarrier", col=prev) | motor("H")
-S = (
-    upper
-    | group("FRHHorn", Y * 42, arm)
-    | group("FRThigh", Y * 42, gold)
-    | heads("H", Y * 42)
-    | motor("K", Y * 42)
-    | group("FRHHub", Y * 65, hot)
-)
-panel(
-    422,
-    "B   Attach 05 to the hip spline",
-    "H   /   29.36° BACK",
-    S,
-    {
-        "FRHServo": "H motor",
-        "FRHHorn": "H arm",
-        "FRThigh": "05 thigh",
-        "FRKServo": "K installed",
-        "FRHHub": "Centre screw",
-    },
-    [(U + Y * 60, U + Y * 48), (U + Y * 35, U + Y * 4)],
-    "With H centred and power off, seat the arm fixed behind 05. Point the knee toward the tail, 30.4 behind the hip. Check p. 23 before tightening the original centre screw.",
-    (0.94, -0.6, 0.21),
-)
-foot(
-    "Make a slack loop above H. The cable must not pull tight, fold into the carrier or touch a screw tip as the thigh swings."
-)
-start(
-    22,
-    "Fit the shin and rubber tread",
-    "K   /   LOWER LEG",
-    "Use 07R on the two right legs and 07L on the two left legs. The raised foot boss faces outward.",
-)
-lower = group("FRThigh", col=prev) | motor("K")
-S = (
-    lower
-    | group("FRKHorn", Y * 42, arm)
-    | group("FRShin", Y * 42, gold)
-    | heads("K", Y * 42)
-    | group("FRKHub", Y * 68, hot)
-)
-panel(
-    98,
-    "A   Fold the shin forward",
-    "K   /   57.24° RELATIVE TO THIGH",
-    S,
-    {
-        "FRThigh": "05 thigh",
-        "FRKServo": "K servo",
-        "FRKHorn": "K arm",
-        "FRShin": "07R shin",
-        "FRKHub": "Hub screw",
-    },
-    [(K + Y * 63, K + Y * 49), (K + Y * 36, K + Y * 3)],
-    "Seat the pre-drilled shin and arm on the centred K spline. The foot centre should be below H in the side view. Tighten the supplied hub screw. Match the template on p. 23.",
-    (0.92, -0.73, 0.14),
-    78,
-    212,
-)
-sub(427, "B   Bond the tread on the contact arc", "4 × 8 WIDE    /    1 THICK")
-render(
-    group("FRShin", col=steel) | group("FRSole", -Z * 14, orange),
-    36,
-    470,
-    188,
-    195,
-    (0.42, -1, 0.22),
-    pad=5,
-)
-dot(286, 550, 39, steel)
-c.setStrokeColor(HexColor(hot))
-c.setLineWidth(7)
-c.arc(243, H - 593, 329, H - 507, 208, 124)
-dim((247, 493), (325, 493), "Ø14")
-dim((242, 612), (330, 612), "Ø16 overall", 16)
-steps(
-    477,
-    [
-        "Test the adhesive on PETG and rubber offcuts.",
-        "Clean the arc. Fit the rubber around the underside only.",
-        "Let it cure fully. Check equal height on all four feet.",
-    ],
-    356,
-    209,
-    sz=9.45,
-)
-mid(
-    296, 708, "Build one complete corner before repeating the mirrored steps for FL, RL and RR.", 10
-)
-foot(
-    "All four knees bend toward the tail. Do not mirror the bend direction on the rear legs. Only the carrier hand, shin hand and lead keys change."
-)
-start(
-    23,
-    "Set the neutral leg geometry",
-    "1:1 TEMPLATE   /   A4",
-    "Print at 100%. Check the 50 mm bar first. Use this outline in the plane of the leg. Nose points right.",
-)
-p = np.array([200.0, 165.0])
-q = p + MM * np.array([-30.40, math.sqrt(62**2 - 30.4**2)])
-r = q + MM * np.array([30.40, math.sqrt(65**2 - 30.4**2)])
-for a, b, w in [(p, q, 23), (q, r, 11)]:
-    stroke(*a, *b, prev, w * MM)
-    dot(*a, w * MM / 2, prev)
-    dot(*b, w * MM / 2, prev)
-    stroke(*a, *b, ink, 1.1)
-c.setDash(4, 3)
-stroke(*p, *r, sea, 1)
-c.setDash()
-for pos, n in [(p, "H"), (q, "K"), (r, "Foot")]:
-    dot(*pos, 7, white, sea, 1.3)
-    stroke(*(pos - [10, 0]), *(pos + [10, 0]), sea)
-    stroke(*(pos - [0, 10]), *(pos + [0, 10]), sea)
-    txt(pos[0] + 41, pos[1] + 3, n, 11, "B", ink)
-dot(*r, 8 * MM, white, ink, 1)
-dot(*r, 2.65, sea)
-dim((q[0], 114), (p[0], 114), "30.40")
-dim((52, p[1]), (52, q[1]), "54.04")
-mid(92, 219, "62", 11)
-mid(107, 432, "65", 11)
-sub(111, "Roll seen from the front", "A", 295, 268)
-x = 425
-y = 229
-c.setDash(3, 3)
-stroke(x, 161, x, 344, steel)
-c.setDash()
-stroke(x + 6, 161, x - 10, 344, ink, 4)
-dot(x, y, 11, white, sea, 2)
-dot(x, y, 3, sea)
-arrow((450, 173), (493, 173))
-mid(477, 162, "Out", 9.5)
-arrow((392, 337), (350, 337))
-mid(368, 323, "In", 9.5)
-mid(477, 249, "5.01°", 13, sea)
-mid(431, 371, "Left leg shown   /   front view", 9, dark)
-scale(343, 421)
-mid(421, 480, "Toe centres at neutral", 10)
-mid(421, 502, "166 long   ×   ≈123 wide", 11, sea)
-table(
-    548,
-    [39, 150, 265, 378],
-    [
-        ["AXIS", "HOME", "LIMITS", "POSITIVE JOG"],
-        ["A   roll", "−5.01°", "−13° to +7°", "Toe moves outward"],
-        ["H   hip", "+29.36°", "6° to 46°", "Knee moves back"],
-        ["K   knee", "+57.24°", "20° to 88°", "Toe folds forward"],
-    ],
-    29,
-)
-para(
-    34,
-    696,
-    "Use the joint centres, not the shaded widths. Set the nearest horn tooth with power disconnected. Correct small residual errors using the trim worksheet on p. 27.",
-    526,
-    10.1,
-)
-foot(
-    "Place the robot on a support before applying power. Do not push a geared joint through its travel by hand. Stop if the mechanism binds.",
-    True,
-)
-start(
-    24,
-    "Strap the pack and seat Main",
-    "INSTALLATION   /   KEEL",
-    "Power off. Remove the DevKit and JP1 shunt. Set the loose IMU aside on insulation. Legs omitted for clarity.",
-)
-built = group("Keel", col=prev)
-for l in legs:
-    built.update(motor("A", q=l))
-S = (
-    built
-    | group("Battery", Z * 42, orange)
-    | group("pad", Z * 23, arm)
-    | group("strap1 strap-1", Z * 57, sea)
-)
-panel(
-    96,
-    "A   Use the four narrow slots in the floor",
-    "01    /    TWO 10 mm STRAPS",
-    S,
-    {
-        "Keel": "01 keel",
-        "Battery": "2S pack",
-        "pad": "1 mm pad",
-        "strap-1": "Rear strap",
-        "strap1": "Front strap",
-    },
-    [((i, 0, 28), (i, 0, 0)) for i in (-26, 26)],
-    "Thread each strap through a pair of slots across the keel. Put the soft pad under the pack. Point both leads toward the tail. Secure without squeezing. Cover all sharp edges and the top of the pack with electrical insulation.",
-    (0.31, -1, 0.91),
-    81,
-    205,
-)
-S = (
-    built
-    | group("Battery", col=orange)
-    | group(deck, Z * 42)
-    | group("Main_FR4", Z * 42, sea)
-    | group(screws, Z * 67, hot)
-)
-panel(
-    422,
-    "B   Lower the PCB onto the four posts",
-    "4 × M2 × 8    /    HEAD ≤ Ø3.8",
-    S,
-    {
-        "Main_FR4": "Main",
-        "Main_screw0": "Rear screw",
-        "Main_screw3": "Front screw",
-        "Battery": "Insulated pack",
-        "Keel": "Post base",
-    },
-    [((a, b, 49), (a, b, 16)) for a in [-35, 35] for b in [-12, 12]],
-    "Keep the nose cable through the front opening. Lay leads clear of the posts. Align all four holes, start screws loosely, then tighten diagonally until the board sits flat. Verify the J3 solder joint clears the relieved post.",
-    (0.36, -1, 0.77),
-    79,
-    205,
-)
-foot(
-    "Do not connect the pack. Route its plugs, the external fuse and the balance lead where they can be reached without pulling on the board. Check cable slack before tightening.",
-    True,
-)
-start(
-    25,
-    "Mount the IMU and plug in the legs",
-    "INSTALLATION   /   TOP VIEW",
-    "Nose to the right. The IMU belongs on the rear tab. Keep the radio antenna over the board notch.",
-)
-sub(95, "A   Fit the spacer after the four PCB screws", "GY-521    /    16 × 22 MAX")
-S = group(deck + screws) | group("Main_GY521", Z * 24, blue) | group("Main_IMUspacer", Z * 12, arm)
-render(
-    S,
-    30,
-    132,
-    315,
-    202,
-    (-0.32, -1, 0.8),
-    {"Main_GY521": "IMU", "Main_IMUspacer": "Spacer"},
-    [((-43.4, 0, 30), (-43.4, 0, 18))],
-    57,
-)
-x = 441
-y = 231
-box(x - 43, y - 58, 86, 116, blue, 3)
-dot(x, y, 7, white)
-dot(x, y, 2.5, blue)
-arrow((x + 12, y), (527, y))
-arrow((x, y - 10), (x, y - 88))
-mid(510, 213, "+X nose", 9.3)
-mid(475, 148, "+Y left", 9.3)
-mid(446, 311, "+Z up from page", 9.2)
-steps(
-    347,
-    [
-        "Centre the module 44.35 behind the torso centre. Use a rigid 3 mm insulated spacer. Check the actual sensor axes. The arrow diagram shows the required directions.",
-        "Keep it level, clear of the screw heads and the rear wall. Use removable mounting tape on the spacer. Refit the ESP32 as on p. 14.",
-    ],
-    sz=9.65,
-)
-sub(439, "B   Plug in each labelled lead", "POWER OFF    /    SEE p. 15")
-for i, (lab, ports, axis) in enumerate(
-    [
-        ("Rear left", "16  17  18", "RL"),
-        ("Front left", "10  11  12", "FL"),
-        ("Rear right", "19  20  21", "RR"),
-        ("Front right", "13  14  15", "FR"),
-    ]
-):
-    x = 38 + 272 * (i % 2)
-    y = 487 + 88 * (i // 2)
-    txt(x, y + 11, lab, 10, "B", ink)
-    for j, k in enumerate(ports.split()):
-        tile(
-            x + 77 + j * 56, y - 6, 51, 40, "J" + k, axis + "  " + "AHK"[j], sea if j < 2 else blue
-        )
-steps(
-    661,
-    [
-        "Group leads by corner. Leave a free loop at roll, hip and knee. Tie only the fixed spans.",
-        "Separate I²C and servo wires. Before jogging, use USB only and send ? after each tilt. Left side raised gives positive roll. Nose raised gives negative pitch.",
-    ],
-    first=3,
-    sz=9.7,
-)
-foot(
-    "The IMU has only 0.45 mm nominal clearance to the rear wall. If your module cannot sit flat with these axes, resolve the fit and axis mapping before powering the legs.",
-    True,
-)
-start(
-    26,
-    "Mount the end shells and Nose PCB",
-    "INSTALLATION   /   10, 11, 12",
-    "Dry-fit before bonding. The open side of each 10 shell faces the keel. Keep the rectangular openings clear.",
-)
-S = (
-    group("Keel", col=prev)
-    | group("FrontShell", X * 26)
-    | group("FrontInsert", X * 51, steel)
-    | group(N, X * 78)
-)
-panel(
-    95,
-    "A   Fit the range sensor outside the front",
-    "10   +   11   +   NOSE",
-    S,
-    {
-        "Keel": "01 keel",
-        "FrontShell": "10 nose",
-        "FrontInsert": "11 insert",
-        "Nose_FR4": "Nose PCB",
-    },
-    [((180, 0, 8), (161, 0, 8)), ((151, 0, 8), (134, 0, 8)), ((80, 0, 8), (59, 0, 8))],
-    "Keep the 4-wire tail through the keel, shell and insert. Align the openings. Bond 11 to 10 with a thin film. Use 0.25 tape on the top and bottom rear margins of the PCB. Keep both optical windows open.",
-    (0.68, -1, 0.47),
-    73,
-    194,
-)
-sub(404, "B   Place tape on solid faces only", "FRONT VIEWS")
-for i, t in enumerate(["10 to keel", "PCB back to 11", "Rear 10 and 12"]):
-    x = 38 + 180 * i
-    if i == 0:
-        box(x + 36, 457, 94, 153, gold, 21)
-        box(x + 45, 465, 76, 137, white, 17)
-        for y in [457, 602]:
-            box(x + 60, y, 46, 8, sea)
-        for y in [482, 564]:
-            for u in [36, 122]:
-                box(x + u, y, 8, 20, sea)
-        mid(x + 83, 541, "OPEN", 9.5)
-    if i == 1:
-        box(x + 35, 458, 96, 151, mot, 4)
-        for y in [468, 588]:
-            box(x + 42, y, 82, 10, arm)
-        for j in range(4):
-            dot(x + 62 + j * 14, 565, 3.5, white)
-        mid(x + 83, 525, "BACK", 10, white)
-    if i == 2:
-        render(
-            group("RearShell") | group("RearInsert", -X * 24, steel),
-            x + 1,
-            460,
-            166,
-            145,
-            (-0.81, 1, 0.55),
-            pad=2,
-        )
-    mid(x + 83, 632, t, 10)
-    mid(x + 83, 649, ["2.0 perimeter pads", "0.25 strips", "Thin bond film"][i], 9, sea)
-para(
-    33,
-    682,
-    "Fit the rear insert 12. Route the button leads through the rear opening before attaching the switch, or secure the button externally. Keep the cell alarm and XT30 reachable. Allow adhesive to cure before movement.",
-    526,
-    9.9,
-)
-foot(
-    "The perimeter marks indicate tape zones. Check actual contact against the keel. Leave the wire opening clear. Remove the sensor liner once, before measurement."
-)
-start(
-    27,
-    "Calibrate each joint on a stand",
-    "COMMISSIONING   /   WORKSHEET",
-    "Use the serial bench setup on p. 16. No battery. Keep the body level and support the loose links. Keep both flags false.",
-)
-bread(35, 102, ["x", "Key", "=", "+", "−", "x"], 70)
-mid(
-    297,
-    158,
-    "Select one key at a time. Each + or - changes the commanded angle by 2°. Return to centre with =.",
-    9.4,
-)
-rows = [["PORT", "JOINT", "KEY", "SIGN¹", "FINAL ±", "MID µs", "µs / °", "CHECK"]]
-for i, r0 in enumerate(sv):
-    rows.append(
-        [
-            "J" + str(i + 10),
-            r0["corner"] + "   " + r0["axis"],
-            r0["key"],
-            "+" if r0["assumed_sign"] == "1" else "−",
-            "",
-            "",
-            "",
-            "",
-        ]
-    )
-table(183, [38, 97, 162, 218, 282, 356, 433, 501], rows, 24, 9.5)
-for i in range(12):
-    frame(513, 214 + 24 * i, 10, 10, sea)
-    for a in [282, 356, 433]:
-        stroke(a, 226 + 24 * i, a + 46, 226 + 24 * i, steel, 0.55)
-mid(
-    297,
-    516,
-    "¹ Initial signum values. Start with mid = 1500 µs and scaleUS = 10 µs/°. Use array order J10 to J21.",
-    9.2,
-    dark,
-)
-steps(
-    544,
-    [
-        "Check + direction against p. 23. If reversed, change that signum entry. Inspect hardware with all power off. Index the horn to the nearest tooth first.",
-        "Adjust mid in small steps to match the template. New scaleUS = old scaleUS × commanded travel ÷ measured travel. A 6° jog measured at 5° gives 10 × 6/5 = 12 µs/°.",
-        "For both travel limits check mid + signum × (limit − home) × scaleUS. Stay inside 1000–2000 µs and the actual free travel. Reflash after edits and repeat the checks.",
-    ],
-    sz=9.65,
-    gap=11,
-)
-foot(
-    "Edit firmware/sarama/sarama.ino. Keep the servo supply off while flashing. Never use software trim to force a joint past a hard stop. Support the body before sending x.",
-    True,
-)
-start(
-    28,
-    "Test a supported stand and walk",
-    "COMMISSIONING   /   FIRST MOTION",
-    "After all 12 checks pass, set CALIBRATED=true. Leave TINY_HOP=false. Reflash on USB only with JP1 removed.",
-)
-S = group(
-    [
-        n
-        for n in G
-        if not n.startswith(("00_", "plate")) and n != "Hood" and not n.endswith(("Cowl", "Blade"))
-    ]
-)
-p = render(S, 42, 95, 511, 203, (0.12, -1, 0.16), pad=5)
-# Support schematic beneath the centre of the keel
-a, b = p((0, -38, -14))
-box(a - 39, b + 3, 78, 8, sea)
-box(a - 22, b + 11, 44, 288 - b, prev)
-box(a - 54, 294, 108, 6, sea)
-call(35, 281, a - 8, 281, "Rigid stand")
-call(552, 299, *p((83, -61, -118)), "Feet free", "right")
-sub(320, "A   Use the serial bench setup on p. 16", "ALL LEGS FREE")
-bread(35, 360, ["x", "s", "Wait 1 s", "p", "Stand", "x"], 70)
-steps(
-    419,
-    [
-        "Support the body. Enable the fused bench supply. Send s only when clear. All joints drive straight to home. Check symmetry and rail voltage.",
-        "From stand wait at least one second. Send p to test body motion. Repeat with w. Check current, ripple, cables, IMU, heat and any resets. Stop immediately for binding.",
-    ],
-    sz=9.65,
-)
-sub(525, "B   Move to a level mat with a slack tether", "KEEP 1.5 m CLEAR")
-steps(
-    571,
-    [
-        "Remove USB and bench power. Fit JP1. Check pack polarity, 5 A fuse and cell alarm. Connect the 2S pack only after the bench run passes. Boot level and still.",
-        "Tap and release J4 to stand. Wait one second. Tap again for the best slow preset. Press during motion to stop pulses. Support the body before disconnecting.",
-        "Disconnect before fitting covers. Check motion again after fitting them. Use fast modes only after repeated stable slow trials and load measurements.",
-    ],
-    sz=9.55,
-)
-foot(
-    "Stand times out after 15 s. The body can fall when PWM stops. A press while standing can start motion. Keep the fused disconnect accessible. Never rely on software alone.",
-    True,
-)
-start(
-    29,
-    "Fit covers and check clearance",
-    "ENCLOSURE   /   POWER OFF",
-    "Use removable bonding where shown. Detail views show the tape positions. Keep inspection and charging access.",
-)
-S = (
-    group([k for k in G if not k.startswith(("plate", "00_"))], col=prev)
-    | group("Hood", Z * 67, gold)
-    | group("RearBlade", (0, -45, 0), gold)
-    | group("FrontBlade", (0, 45, 0), gold)
-)
-for f in legs:
-    S.update(group(f + "Cowl", (0, 51 if f[1] == "L" else -51, 0), gold))
-render(
-    S,
-    30,
-    98,
-    535,
-    308,
-    (0.52, -1, 0.5),
-    {
-        "Hood": "08 hood",
-        "RearBlade": "09 blade",
-        "FRCowl": "06 cowl",
-        "RRCowl": "06 cowl",
-        "Nose_FR4": "Nose",
-    },
-    [(Z * 87, Z * 43), ((77, -96, -9), (77, -69, -9)), ((-87, -96, -9), (-87, -69, -9))],
-    70,
-)
-for i, (name, thick) in enumerate(
-    [("06   Cowl", "2.5 foam strips"), ("08   Hood", "0.5 rail tape"), ("09   Blade", "0.30 tape")]
-):
-    x = 31 + 180 * i
-    mid(x + 84, 437, name, 10.2)
-    box(x + 12, 465, 143, 16, gold, 4)
-    box(x + 12, 512, 143, 17, steel)
-    for j in [28, 112]:
-        box(x + j, 481, 25, 31, sea)
-    if not i:
-        box(x + 72, 492, 24, 20, orange, 2)
-    mid(x + 84, 551, thick, 9.5, sea)
-table(
-    574,
-    [39, 150, 235],
-    [
-        ["PART", "QTY", "CONTACT AREA"],
-        ["06 cowl", "4", "Outer thigh. Keep tape clear of horn screws and wire slots."],
-        ["08 hood", "1", "Two upper rail lips. Clear vents, antenna and USB access."],
-        ["09 blade", "2", "Lower side walls. Leave moving wires and openings clear."],
-    ],
-    27,
-    9.2,
-)
-para(
-    34,
-    708,
-    "Allow the specified cure time. Repeat the suspended clearance check, then a slow walk. Recheck all screws after the first run.",
-    526,
-    9.8,
-)
-foot(
-    "No glue on service screws, joints, battery, electronics or optical windows. Remove the hood for service. Inspect the IMU, antenna and plug clearance before each closure."
-)
-start(
-    30,
-    "Run a floor-learning trial",
-    "OPERATION   /   ESP32",
-    "The ESP32 scores six slow walking presets using distance gained, body tilt and yaw. Run one supervised trial at a time.",
-)
-sub(99, "A   Use the same start mark for each trial", "TOP VIEW   /   SCHEMATIC")
-box(45, 140, 502, 147, mist)
-render(
-    group([k for k in G if not k.startswith(("plate", "00_"))]), 50, 154, 148, 114, (0, 0, 1), pad=1
-)
-box(506, 144, 11, 139, steel)
-for j in range(9):
-    stroke(517, 148 + j * 15, 525, 155 + j * 15, steel, 1.5)
-stroke(197, 150, 197, 279, sea, 1.5)
-dim((197, 176), (506, 176), "750–1,150 from the optics", -7)
-arrow((209, 215), (405, 215))
-mid(348, 251, "Start near 950 mm", 11, sea)
-mid(193, 303, "Start mark", 9)
-mid(505, 303, "Matte wall", 9)
-steps(
-    330,
-    [
-        "Set a straight, level lane with a clear retreat. Verify the range against a ruler. Use the same surface, lighting and sensor height.",
-        "Start square to the wall. The learner needs five fresh readings with a spread of at most 38 mm. Keep the tether slack and the disconnect within reach.",
-    ],
-    sz=9.7,
-)
-sub(424, "B   Use J4 on battery power", "ONE TRIAL   /   ABOUT 4 s")
-for i, (a, b) in enumerate(
-    [
-        ("Tap", "Stand"),
-        ("Wait", "1 second"),
-        ("Hold ≥0.9 s", "Release to learn"),
-        ("Walk", "3 seconds"),
-        ("Settle", "≈1 second"),
-    ]
-):
-    xx = 31 + i * 109
-    tile(xx, 469, 96, 47, a, b, sea if i == 2 else ink)
-    if i:
-        arrow((xx - 12, 492), (xx - 2, 492))
-steps(
-    544,
-    [
-        "From stand, a short tap runs the current best preset. During motion, a press stops PWM. Disconnect before repositioning the robot.",
-        "Recheck saved counts with ? in USB-only mode. A stale or invalid range, excessive yaw or an interrupted trial can prevent an update.",
-        "Repeat from the same mark with cooling breaks. Compare the best preset after 18–30 accepted trials. Clear history with ~ only when intentionally resetting scores.",
-    ],
-    sz=9.7,
-)
-foot(
-    "Use a broad matte target. Glass and dark objects can give unreliable readings. Watch the robot throughout. The range sensor cannot guarantee a stop.",
-    True,
-)
-start(
-    31,
-    "Run commands and isolate faults",
-    "SERVICE   /   SERIAL",
-    "115200 baud. Commands are case-sensitive. Start in PWM off. For gait commands send s and wait 1 s.",
-)
-sub(96, "Serial keys", "BENCH POWER AS ON p. 16")
-table(
-    134,
-    [40, 105, 307, 367],
-    [
-        ["KEY", "ACTION", "KEY", "ACTION"],
-        ["x  or  !", "Stop pulses", "?", "Read sensors and scores"],
-        ["s", "Stand at neutral", "p", "Body orbit and squat"],
-        ["w  /  b", "Walk forward / reverse", "l  /  r", "Turn left / right"],
-        ["j  /  k", "Step left / right", "q  /  e", "Lean left / right"],
-        ["f  /  v", "Fast trot / moving slalom", "a  /  u", "Train once / use best"],
-        ["0–9, A, B", "Jog channel from off", "+  /  -  /  =", "Step up / down / centre"],
-        ["~", "Erase learning while off", "h", "Disabled. Leave it off."],
-    ],
-    26,
-)
-para(
-    33,
-    369,
-    "Each gait runs for about 3 s. Wait for stand before sending another. Fast modes return to stand near 12° of sensed tilt. Support the robot before PWM stops. Serial commands require access to the USB monitor.",
-    525,
-    9.6,
-    13,
-)
-sub(416, "If a check fails", "STOP AND REMOVE POWER BEFORE REWIRING")
-table(
-    451,
-    [38, 181, 500],
-    [
-        ["SYMPTOM", "FIRST CHECK", "PAGE"],
-        ["No serial output", "USB data cable, correct port, 115200 baud, EN reset.", "14"],
-        ["IMU 0 or tilt fault", "Level boot, J3, AD0 low, 0x68, axis alignment.", "12, 25"],
-        ["ToF 0 or range −1", "3V3, J2 order, 0x29, liner, five stable samples.", "10, 30"],
-        [
-            "Jitter or sensor errors",
-            "Inspect I²C rise time ≤300 ns at 400 kHz. Move motor leads.",
-            "9, 25",
+            "Servo hardware",
+            "1 set",
+            "Screws in {9.3} {9.4} {9.5}. Include 24 washers, 24 nuts, four PCB screws.",
         ],
-        ["No movement", "Check servo rail, PWM flag, calibration lock and key.", "13–16"],
-        ["Wrong motion", "Check corner, plug orientation and signum.", "15, 27"],
-        ["Buzzing or binding", "Unplug. Inspect horn indexing, screws and cable loops.", "17–23"],
-        ["Brownout or hot part", "Remove load. Check J1, grounds, regulator and fuse.", "13, 28"],
-        ["Scores do not persist", "Check trial validity and serial flash-save warnings.", "30"],
+        ["Main and Nose boards", "1 each", "Order from {4.3}. Add the hand-soldered parts below."],
+        ["Retention", "1 set", "Two 10 mm straps, insulation sheet, 1 mm pack pad, tread."],
+        ["Tape and adhesive", "1 set", "0.25 / 0.30 / 0.50 / 2.0 thick. Test on PETG first."],
     ],
-    26,
-    9.05,
+    h=14.6,
 )
-foot(
-    "Stop for heat, odour, a swollen cell, damage or a voltage alarm. Do not defeat the 5 A fuse. Disconnect and inspect before restarting.",
-    True,
-)
-start(
-    32,
-    "Order components by part number",
-    "BILL OF MATERIALS",
-    "Quantities for one complete robot. Use the assembly CSVs for individual designators. Keep the two boards separate.",
-)
-sub(97, "Main PCB", "77 SMT POSITIONS   /   TOP ONLY")
 
 
-def bom(n, y):
-    rows = [["QTY", "VALUE", "FOOTPRINT", "MANUFACTURER PART NUMBER"]]
+def bom(n):
+    rows = [["QTY", "VALUE", "PACKAGE", "MANUFACTURER PART"]]
+    names = {
+        "AP63205WU-7": "5 V fixed",
+        "VL53L0CXV0DH/1": "VL53L0X",
+        "330": "330 Ω",
+        "10k": "10 kΩ",
+        "2k2": "2.2 kΩ",
+        "4.7uH": "4.7 µH",
+        "4u7 16V": "4.7 µF 16 V",
+        "100n 25V": "100 nF ≥25 V",
+        "100n 16V": "100 nF ≥16 V",
+        "22u 16V": "22 µF 16 V",
+        "10u 25V": "10 µF 25 V",
+    }
     for v in csvs("assembly/" + n + "/SMT-BOM"):
-        val = v["Value"].replace("AP63205WU-7", "5 V fixed").replace("VL53L0CXV0DH/1", "VL53L0X")
-        val = {
-            "330": "330 Ω",
-            "10k": "10 kΩ",
-            "2k2": "2.2 kΩ",
-            "4.7uH": "4.7 µH",
-            "4u7 16V": "4.7 µF 16 V",
-            "100n 25V": "100 nF ≥25 V",
-            "100n 16V": "100 nF ≥16 V",
-            "22u 16V": "22 µF 16 V",
-            "10u 25V": "10 µF 25 V",
-        }.get(val, val)
-        rows.append([v["Quantity"], val, v["Package"], v["MPN"]])
-    table(y, [39, 85, 219, 340], rows, 22.8, 9.4)
+        rows.append(
+            [v["Quantity"], names.get(v["Value"], v["Value"]), v["Package"], v["MPN"]]
+        )
+    return rows
 
 
-bom("Main", 131)
-sub(353, "Nose PCB", "6 SMT POSITIONS   /   TOP ONLY")
-bom("Nose", 386)
-sub(517, "Manual assembly and test references")
-table(
-    550,
-    [39, 160, 309],
+y = T + 278
+P = Panel(L, y, HALF, 164, 2, "Main PCB", "77 SMT, TOP ONLY")
+P.at(y + 24).table([0, 0.11, 0.37, 0.59], bom("Main"), h=14.4, size=7.8)
+P = Panel(RIGHT, y, HALF, 164, 3, "Nose PCB", "6 SMT, TOP ONLY")
+P.at(y + 24).table([0, 0.11, 0.37, 0.59], bom("Nose"), h=14.4, size=7.8)
+P.say(
+    "Check capacitor voltage against the listed parts. Main R1 and R2 depend on the total pull-up, see {5.3}. "
+    "Both 10 kΩ on Nose are always fitted. Designators are in assembly/."
+)
+y += 170
+P = Panel(L, y, FULL, 118, 4, "Solder by hand", "BUY SEPARATELY")
+P.at(y + 24).table(
+    [0, 0.2, 0.36],
     [
-        ["BUY SEPARATELY", "QUANTITY", "SPECIFICATION"],
+        ["ITEM", "QTY", "SPECIFICATION"],
         ["A1 sockets", "2 × 1-by-19", "2.54 pitch, 8.5 housing height"],
         ["Servo blocks", "6 × 2-by-3", "Straight male, 2.54 pitch"],
-        ["JP1 / J4", "1 each", "1-by-2 + ≥1 A shunt / normally open button"],
+        ["JP1 / J4", "1 each", "1-by-2 header with a ≥1 A shunt / normally open button"],
         ["J1 on Main", "1 set", "18 AWG, XT30, 5 A fuse, 220 µF 16 V low ESR"],
         ["J2, J3, J4 leads", "4 + 4 + 2", "Flexible insulated wire, 26–28 AWG"],
     ],
-    22,
-    9.05,
+    h=14.6,
 )
+y += 124
+P = Panel(L, y, FULL, B - y, 5, "Bench checklist")
+for i, t in enumerate(
+    [
+        "0.4 nozzle, PETG, slicer",
+        "Calipers, deburring tool, file",
+        "Pin vice, Ø2.1 bit, scrap backing",
+        "M2 drivers, fine pliers, tweezers",
+        "Solder station, flux, magnifier",
+        "Fume extraction, eye protection",
+        "Cutters, stripper, heat-shrink",
+        "Reflow access or assembled boards",
+        "Multimeter, oscilloscope, test loads",
+        "Isolated current-limited DC supply",
+        "USB data cable, PlatformIO Core",
+        "Support stand and slack tether",
+    ]
+):
+    tick(P.l + 180 * (i % 3), y + 35 + 16 * (i // 3), t, 175)
+P.at(y + 106).warn(
+    "Leave the battery disconnected at the bench. Charge it away from the robot with a 2S balance charger. "
+    "Never charge a damaged or swollen pack. Never leave charging unattended."
+)
+txt(P.l, y + 153, "Data", 8.4, "B")
 urls = [
     (
         "DevKitC V4",
@@ -1811,12 +305,1659 @@ urls = [
     ("I²C timing", "https://www.nxp.com/docs/en/user-guide/UM10204.pdf"),
 ]
 for i, (a, u) in enumerate(urls):
-    x = 30 + i * 108
-    box(x, 702, 103, 29, bg, 2)
-    mid(x + 51, 720, a, 9.4, blue)
-    c.linkURL(u, (x, H - 731, x + 103, H - 702), relative=0)
-foot(
-    "Confirm capacitor voltage ratings against the listed part numbers. R1 and R2 on Main depend on the combined pull-up resistance. The two 10 kΩ resistors on Nose are always fitted."
-)
+    x = P.l + 28 + i * 102
+    frame(x, y + 142, 97, 16, ink, 0.8, 2)
+    mid(x + 48, y + 153, a, 8.4)
+    c.linkURL(u, (x, H - y - 158, x + 97, H - y - 142), relative=0)
+end()
 
+# 3 ------------------------------------------------------------------------------------------
+start(3, "Print the parts", "PETG   /   0.4 NOZZLE   /   100% SCALE")
+for k in ("00_fit_frame", "00_fit_arm"):
+    G[k] = tr.load_mesh("print/" + k + ".stl")
+h = 250
+P = Panel(L, T, HALF, h, 1, "Coupon: servo window", "PLATE A FIRST")
+render(group("00_fit_frame", col=new), P.l, P.top + 24, 118, 92, (0.23, -0.54, 1), pad=2)
+x, y, s = P.l + 192, P.top + 80, 3.25
+box(x - 19 * s, y - 10 * s, 38 * s, 20 * s, prev, 6)
+frame(x - 19 * s, y - 10 * s, 38 * s, 20 * s, ink, 0.8, 6)
+box(x - 11.75 * s, y - 6.45 * s, 23.5 * s, 12.9 * s, white)
+frame(x - 11.75 * s, y - 6.45 * s, 23.5 * s, 12.9 * s, ink, 0.8)
+for f in [-1, 1]:
+    dot(x + f * 13.9 * s, y, 1.175 * s, white, ink)
+dim((x - 13.9 * s, y - 40), (x + 13.9 * s, y - 40), "27.8 centres")
+mid(x, y + 3, "23.5 × 12.9", 8.4)
+mid(x, y + 45, "2 × Ø2.35 through", 7.6)
+P.at(P.top + 146).steps(
+    [
+        "Measure the case below the ears. Target 22.8 × 12.2. Feed the cable through first.",
+        "Seat the ears flat. Two M2 screws must slide through without bending the tabs.",
+    ]
+)
+P.warn(
+    "Stop on a mismatch. Change that one fit parameter in cad/build.py and recheck the assembly. "
+    "Scaling the whole model changes every screw pitch."
+)
+P = Panel(RIGHT, T, HALF, h, 2, "Coupon: horn and spline", "PLATE A FIRST")
+render(group("00_fit_arm", col=new), P.l, P.top + 28, 98, 76, (0.6, -0.33, 0.95), pad=2)
+mid(P.l + 49, P.top + 116, "Ø6.8 hub access", 7.6)
+x, y, s = P.l + 108, P.top + 42, 0.54
+for a, b, w_, h_, col in [
+    (0, 13, 89, 104, mot),
+    (89, 0, 15, 130, prev),
+    (104, 38, 34, 42, steel),
+    (131, 46, 28, 26, dark),
+    (152, 6, 13, 66, dark),
+    (165, -2, 23, 46, prev),
+    (165, 76, 23, 20, prev),
+]:
+    box(x + a * s, y + b * s, w_ * s, h_ * s, col, 1)
+    frame(x + a * s, y + b * s, w_ * s, h_ * s, ink, 0.7, 1)
+dim((x + 89 * s, y + 90), (x + 165 * s, y + 90), "12.5", -4)
+for yy, xx in [(130 * s, 89 * s), (72 * s, 165 * s)]:
+    stroke(x + xx, y + yy, x + xx, y + 93, dark, 0.5, (2, 1.5))
+call(P.r, y - 10, x + 96 * s, y + 5, "Ear plane", "right")
+call(P.r, y + 30, x + 160 * s, y + 30, "Horn face", "right")
+call(P.r, y + 86 * s, x + 176 * s, y + 86 * s, "Coupon", "right")
+P.at(P.top + 146).steps(
+    [
+        "Shaft offset is 5.3 from the case centre. Seat the supplied horn on the spline.",
+        "Measure from the ear bearing plane to the outer horn face. Target 12.5.",
+        "Try the hole transfer {10.1} and screw bite {9.5} on this coupon before you drill a leg.",
+    ]
+)
+P.say("**Layers** 0.16–0.20. Print plate A flat, then test one servo before the other plates.")
+y = T + h + 6
+P = Panel(L, y, FULL, B - y, 3, "Six plates", "KEEP THE SUPPLIED ORIENTATION")
+for i, f in enumerate(sorted(Path("print").glob("*.3mf"))):
+    w_ = (P.w - 14) / 3
+    x, yy = P.l + (i % 3) * w_, y + 24 + i // 3 * 166
+    sc = tr.load_scene(f)
+    S = {}
+    for j, m in enumerate(sc.dump()):
+        k = f"plate{i}_{j}"
+        G[k] = m
+        S.update(group(k, col=[new, new, new, new, new, mot][i]))
+    frame(x + 1, yy, w_ - 4, 162, line, 0.7)
+    txt(x + 7, yy + 11, f.name, 8.2, "B")
+    txt(x + w_ - 9, yy + 11, f"{len(S)} pcs", 7.4, "B", dark, "right")
+    render(S, x + 8, yy + 16, w_ - 18, 112, (0.3, -1, 1) if i == 2 else (0, -0.55, 1.5), pad=2)
+    mid(
+        x + w_ / 2,
+        yy + 141,
+        [
+            "00 frame + arm",
+            "01 keel",
+            "03 ×2    04 ×2",
+            "05 ×4    07L ×2    07R ×2",
+            "06 ×4    08    09 ×2    10 ×2",
+            "11 front    12 rear",
+        ][i],
+        8,
+    )
+    mid(
+        x + w_ / 2,
+        yy + 153,
+        [
+            "Both flat.",
+            "Floor down. Support window roofs.",
+            "Broad roll pad down. Support windows.",
+            "Flat backs down. Foot bosses up.",
+            "Roof and distal end faces down.",
+            "Broad flat backs down.",
+        ][i],
+        7.4,
+        ink,
+        "R",
+    )
+P.at(y + 364).table(
+    [0, 0.2, 0.32, 0.44, 0.56],
+    [
+        ["PART", "WALLS", "SKINS", "INFILL", "THEN"],
+        ["01 keel", "8", "4", "40%", "Walls must fill the servo frames."],
+        ["05 thigh", "6", "5", "40%", "Rails face up. Deburr the slots."],
+        ["03, 04, 07L, 07R", "4", "4", "40%", "Deburr holes and gussets."],
+        ["06, 08–12", "3", "3", "15%", "Dry-fit covers before bonding."],
+    ],
+    P.l,
+    352,
+    14.6,
+    8,
+    (0, 1, 2, 3),
+)
+P.at(y + 375).say(
+    "**24 installed prints + 2 coupons.** Inspect first layers, bridges and supports. Split plates if needed. "
+    "Reject layer separation, warped posts and cracked ears.",
+    P.l + 362,
+)
+P.at(y + 447).say(
+    "**Stronger option:** PETG-CF for 01, 03 and 04, with a hardened nozzle. Break-test one spare carrier first. "
+    "Calculated safety factors are in reports/strength.md.",
+)
+end()
+
+# 4 ------------------------------------------------------------------------------------------
+start(4, "Order and check the boards", "1:1 TEMPLATE   /   A4")
+P = Panel(L, T, FULL, 326, 1, "Compare at actual size", "PRINT AT 100%, NOT “FIT TO PAGE”")
+x, y = P.l + 172, P.top + 140
+placement("Main", x, y, MM, True)
+mid(x, P.top + 32, "MAIN  98 × 74   /   NOSE END →", 8.4)
+dim((x - 35 * MM, y + 122), (x + 35 * MM, y + 122), "70.0 post centres", 11)
+dim((P.l + 13, y - 12 * MM), (P.l + 13, y + 12 * MM), "24.0")
+u = P.l + 392
+placement("Nose", u, y - 20, MM, True)
+mid(u, y - 62, "NOSE  14 × 22", 8.4)
+mid(u, y + 24, "2.00 lead pitch", 7.6)
+dim((P.r - 42, y - 25 * MM), (P.r - 42, y + 25 * MM), "50 mm")
+scale(P.l + 330, y + 108)
+P.at(P.top + 298).warn(
+    "Measure both 50 mm bars before you compare real parts. This is a gauge only. Keep the Ø1.70 pilot bores in "
+    "the keel, the larger Ø2.50 holes belong to the PCB."
+)
+y = T + 332
+P = Panel(L, y, FULL, 104, 2, "Dry-fit the bought modules", power="off")
+for i, t in enumerate(
+    [
+        "All four Ø2.50 holes meet the keel pilots. The board lies flat without force.",
+        "Two 19-pin sockets fit the ESP32. Rows 25.40 apart, pitch 2.54.",
+        "GY-521 fits 16 × 22 with its axes as in {13.3}.",
+        "Two servo plugs fit side by side at 2.54 pitch. Try both ways round, see {8.3}.",
+        "Bare DevKitC: antenna overhangs the notch, USB faces the right side.",
+    ]
+):
+    tick(P.l + (i % 2) * 272, y + 34 + 25 * (i // 2), t, 262)
+y += 110
+P = Panel(L, y, FULL, 158, 3, "Order as two separate designs", "electronics/fab/")
+P.at(y + 24).table(
+    [0, 0.2, 0.6],
+    [
+        ["QUOTE FIELD", "MAIN", "NOSE"],
+        ["Fabrication ZIP", "sarama-r0.1-Main-PCBWay.zip", "sarama-r0.1-Nose-PCBWay.zip"],
+        ["Construction", "FR-4, 2 layers, 1.6 thick", "FR-4, 2 layers, 1.6 thick"],
+        ["Copper, finish", "1 oz*, lead-free HASL", "1 oz, ENIG preferred"],
+        ["Mask, legend", "Green, white, routed profile", "Green, white, routed profile"],
+        ["Drills, e-test", "Plated + four Ø2.5 unplated, e-test", "Plated only, e-test"],
+        ["Standard process", "6/6 mil, 0.35 smallest drill", "6/6 mil, 0.35 smallest drill"],
+    ],
+    h=17,
+    size=8.5,
+)
+y += 164
+P = Panel(L, y, FULL, B - y, 4, "Before you pay")
+w_ = (P.w - 34) / 3
+for i, (t, s) in enumerate(
+    [
+        (
+            "Bare boards",
+            "Check outline and holes in the fabricator preview. Order one first article if offered. "
+            "The two ZIPs alone buy empty boards.",
+        ),
+        (
+            "Assembled boards",
+            "Also send the matching SMT-BOM, SMT-Centroids-mm and front paste file from assembly/Main or "
+            "assembly/Nose. Read assembly/Fabricator-notes.txt. Leave through-holes empty. Approve the pin 1 "
+            "images and any substitution first.",
+        ),
+        (
+            "* Copper weight",
+            "Use 1 oz only for reduced-load validation. For higher loads ask for a 2 oz Main quote and a DFM review.",
+        ),
+    ]
+):
+    x = P.l + i * (w_ + 10)
+    txt(x, y + 34, t, 8.6, "B")
+    P.at(y + 47).say(s, x, w_)
+    if i:
+        stroke(x - 5, y + 26, x - 5, B - 8, line)
+end()
+
+# 5 ------------------------------------------------------------------------------------------
+start(5, "Build the Main PCB", "MAIN   /   SURFACE PARTS")
+P = Panel(L, T, FULL, 390, 1, "Place surface parts before headers", "TOP VIEW, USB END DOWN")
+placement("Main", W / 2, P.top + 196, 4.66)
+dot(P.l + 4, P.top + 380, 2.4, white, ink, 0.7)
+txt(P.l + 11, P.top + 383, "Pin 1", 8, "B")
+for i, (k, t) in enumerate([("U", "Regulator"), ("L", "Inductor"), ("C", "Capacitor"), ("R", "Resistor")]):
+    x = P.l + 306 + 60 * i
+    box(x, P.top + 375, 11, 9, BODY[k][2], 1)
+    frame(x, P.top + 375, 11, 9, ink, 0.6, 1)
+    txt(x + 14, P.top + 382.6, t, 7.6, "B")
+y = T + 396
+P = Panel(L, y, 322, 176, 2, "What goes where", "x = RAIL 1–7")
+P.at(y + 24).table(
+    [0, 0.21, 0.47, 0.75],
+    [
+        ["GROUP", "REFERENCE", "PART", "PACKAGE"],
+        ["Regulators", "U1–U7", "AP63205WU-7", "TSOT26, 5 V fixed"],
+        ["Inductors", "L1–L7", "4.7 µH", "SWPA5040S"],
+        ["Input bypass", "Cx1 / Cx2", "10 µF / 100 nF", "1206 / 0603"],
+        ["Bootstrap", "Cx3", "100 nF", "0603"],
+        ["Output pair", "Cx4 + Cx5", "22 µF each", "1206"],
+        ["Servo signals", "R10–21 / R30–41", "330 Ω / 10 kΩ", "0603"],
+        ["Host logic", "R1, R2 / R3 / C1", "2.2 k / 10 k / 100 nF", "0603"],
+    ],
+    h=15.4,
+)
+P.say("Rail 3 takes C31 to C35. Full part numbers in {2.2}.")
+P = Panel(L + 328, y, FULL - 328, 176, 3, "Inspect", "77 PLACEMENTS")
+P.steps(
+    [
+        "Match U1–U7 to AP63205WU-7. AP63200 is adjustable and has different feedback.",
+        "Check all six leads per regulator. Reject bridges, lifted ends and shifted parts.",
+        "Check both output capacitors on every rail. Leave A1 empty until {8.1}.",
+        "R1, R2 pull up SCL, SDA. Count pull-ups already on the GY-521 before fitting. Target 1.5–2.2 kΩ combined "
+        "per line to 3.3 V. Check timing once connected.",
+    ],
+    size=8.2,
+)
+y += 182
+P = Panel(L, y, FULL, B - y, 4, "Check the four patterns", "PARTS FILTERED FOR CLARITY")
+w_ = (P.w - 14) / 4
+for i, (ctr, a, b, s, refs) in enumerate(
+    [
+        (
+            (24.4, -24.6),
+            "Front bank, U1",
+            "U5 and U2 turn the same way",
+            6.1,
+            "U1 L1 C11 C12 C13 C14 C15 R10 R11 R30 R31",
+        ),
+        (
+            (-24, -19.4),
+            "Rear bank, U3",
+            "U6 and U4 turn the same way",
+            6.1,
+            "U3 L3 C31 C32 C33 C34 C35 R16 R17 R36 R37",
+        ),
+        (
+            (42.4, -1.45),
+            "Logic supply, U7",
+            "Pin 1 points upper right",
+            7.4,
+            "U7 L7 C71 C72 C73 C74 C75",
+        ),
+        ((-0.2, -11.4), "Under the ESP32", "Fit before the sockets", 6.4, "C1 R1 R2 R3"),
+    ]
+):
+    x = P.l + i * w_
+    c.saveState()
+    q = c.beginPath()
+    q.rect(x + 1, H - y - 132, w_ - 5, 108)
+    c.clipPath(q, stroke=0)
+    placement("Main", x + w_ / 2 - ctr[0] * s, y + 78 - ctr[1] * s, s, subset=refs.split())
+    c.restoreState()
+    frame(x + 1, y + 24, w_ - 5, 108, ink, 0.8)
+    mid(x + w_ / 2 - 1, y + 146, a, 8.6)
+    mid(x + w_ / 2 - 1, y + 158, b, 8, ink, "R")
+end()
+
+# 6 ------------------------------------------------------------------------------------------
+start(6, "Build the Nose PCB, fit headers", "NOSE   /   MAIN THROUGH-HOLE")
+P = Panel(L, T, FULL, 270, 1, "Nose PCB", "CONTACTS SIT UNDER U1: REFLOW IT OR BUY IT ASSEMBLED")
+placement("Nose", P.l + 76, P.top + 141, 9.7)
+x, y = P.l + 222, P.top + 86
+mid(x, y - 46, "U1 pads from the top", 8.2)
+for i, (u, v, n, *_) in enumerate(data("Nose")["parts"]["U1"]["pads"]):
+    a, b = x + u * 30, y + v * 30
+    on = i in (0, 7)
+    box(a - 8, b - 8, 16, 16, white if i == 7 else ink if i == 0 else prev, 1)
+    frame(a - 8, b - 8, 16, 16, ink, 0.8, 1)
+    mid(a, b + 3, str(i + 1), 8.4, white if i == 0 else ink)
+mid(x, y + 50, "1 = AVDDVCSEL", 7.8)
+mid(x, y + 61, "8 = leave open", 7.8)
+P.at(P.top + 34).steps(
+    [
+        "Align pin 1 to the upper-left land. Use ST VL53L0CXV0DH/1.",
+        "C1 and C3 are 100 nF, C2 is 4.7 µF, both resistors 10 kΩ.",
+        "Follow the ST dry reflow profile. Keep the optical liner on. No washing.",
+        "Inspect the hidden joints. Keep glue and flux off both windows.",
+    ],
+    P.l + 310,
+)
+S = group("FrontShell", -X * 24, new) | group("FrontInsert", X * 8, mot) | group(N, X * 36)
+render(
+    S,
+    P.l + 162,
+    P.top + 160,
+    176,
+    94,
+    (0.85, -1, 0.41),
+    {"FrontShell": "10", "FrontInsert": "11", "Nose_FR4": "PCB"},
+    [],
+    22,
+)
+stroke(P.l + 162, P.top + 154, P.r, P.top + 154, line)
+txt(P.l + 344, P.top + 168, "Thread the cable before soldering", 8.4, "B")
+P.at(P.top + 182).steps(
+    [
+        "Pull four 26–28 AWG wires, ≤100 long, out through 10, then 11. Keep the parts loose.",
+        "Enter Nose J1 from the rear, solder on the front. Leave the far ends free until {7.2}.",
+    ],
+    P.l + 344,
+)
+P.say(
+    "“SARAMA” stays above the optics. Nose pitch is 2.00, Main is 2.54. Peel the liner before optical tests.",
+    P.l + 344,
+)
+y = T + 276
+P = Panel(L, y, FULL, 316, 2, "Sockets and servo headers on Main", "BODIES ON TOP, SOLDER BELOW")
+F = overview(W / 2, y + 168, 3.7, ["A1", "JP1"] + ["J" + str(i) for i in range(10, 22)])
+for u in (-12.7, 12.7):
+    a, b = F(u, 2.86)
+    frame(a - 5.5, b - 90, 11, 180, ink, 1.3)
+for u, v in [(32.87, -24), (32.87, -2), (32.87, 20), (-32.87, -20), (-32.87, 2), (-32.87, 24)]:
+    a, b = F(u, v)
+    frame(a - 9.5, b - 14, 19, 28, ink, 1.3)
+call(P.l, y + 40, *F(-12.7, -20), "3V3, square pad")
+call(P.l, y + 206, *F(-12.7, 13), "A1 sockets ×2")
+call(P.r, y + 60, *F(36, -24), "2 × 3 servo block ×6", "right")
+call(P.r, y + 206, *F(43.4, 7.4), "JP1", "right")
+mid(W / 2, y + 299, "USB ↓", 8)
+y += 322
+P = Panel(L, y, FULL, B - y, 3, "Tack one pin, check square, finish the row", power="off")
+for i, (t, lab) in enumerate(
+    [
+        ("A1: two 1 × 19 sockets", "25.40 between rows"),
+        ("J10–J21: 6 blocks", "Two plugs per 2 × 3"),
+        ("JP1: 1 × 2 male", "Leave the shunt off"),
+    ]
+):
+    x, yy = P.l + 100 * i, y + 26
+    box(x + 6, yy + 40, 84, 6, dark)
+    for j in range([5, 3, 2][i]):
+        u = x + 48 + (j - [2, 1, 0.5][i]) * 14
+        box(u - 1.5, yy + (28 if i == 0 else 8), 3, 28 if i == 0 else 48, steel)
+        if i == 0:
+            box(u - 6.4, yy + 4, 12.8, 36, ink)
+            box(u - 2.4, yy + 4, 4.8, 5, white)
+        else:
+            box(u - 6.4, yy + 30, 12.8, 10, ink)
+        wire([(u - 4, yy + 46), (u, yy + 53), (u + 4, yy + 46)], steel, 2.4)
+    mid(x + 48, yy + 70, t, 8)
+    mid(x + 48, yy + 81, lab, 7.4, ink, "R")
+P.at(y + 34).steps(
+    [
+        "Straight 2.54 pitch headers. Keep the controller and shunt out. JP1 needs a ≥1 A shunt.",
+        "Trim tails to ≤1.5 below the board. Look closely at J3 pin 4 near the rear post.",
+        "Look for bent pins, bridges and bare wire. Two plugs must fit one block without force.",
+    ],
+    P.l + 312,
+)
+mid(P.l + 150, y + 122, "Solder below the board", 7.6, dark)
+end()
+
+# 7 ------------------------------------------------------------------------------------------
+start(7, "Wire power, test the rails", "MAIN   /   HARNESS AND BENCH")
+P = Panel(L, T, FULL, 166, 1, "Fused battery harness", "18 AWG, J1 ON MAIN", "off")
+x, y = P.l, P.top + 28
+tile(x, y + 10, 58, 48, "2S LiPo", "XT30")
+tile(x + 88, y + 4, 60, 24, "5 A fuse", col=white)
+frame(x + 88, y + 4, 60, 24, ink, 1, 2)
+tile(x + 248, y + 3, 72, 26, "J1.1  VBAT")
+tile(x + 248, y + 61, 72, 26, "J1.2  GND")
+wire([(x + 58, y + 16), (x + 88, y + 16)], ink, 2.2)
+wire([(x + 148, y + 16), (x + 248, y + 16)], ink, 2.2)
+wire([(x + 58, y + 50), (x + 72, y + 50), (x + 72, y + 74), (x + 248, y + 74)], ink, 2.2)
+u = x + 188
+wire([(u, y + 16), (u, y + 40)], ink, 1.4)
+wire([(u, y + 48), (u, y + 74)], ink, 1.4)
+for v in (40, 48):
+    stroke(u - 12, y + v, u + 12, y + v, ink, 2.4)
+dot(u, y + 16, 2.8)
+dot(u, y + 74, 2.8)
+txt(u - 17, y + 36, "+", 11, "B", ink, "right")
+txt(u + 16, y + 43, "220 µF", 8, "B")
+txt(u + 16, y + 53, "16 V", 8)
+mid(x + 118, y + 38, "close to pack", 7.4, ink, "R")
+mid(x + 128, y + 86, "common ground", 7.4, ink, "R")
+P.at(P.top + 36).steps(
+    [
+        "Fuse goes in the positive lead. Verify XT30 polarity with a meter.",
+        "Low-ESR capacitor close to Main J1, stripe to GND. Insulate both leads. Anchor the cable to the chassis.",
+    ],
+    P.l + 336,
+)
+P.at(P.top + 137).warn(
+    "Main has no reverse-polarity protection, no cell cutoff and no charger. The pack needs an external cell alarm "
+    "and fuse. J1 on Main is battery input, J1 on Nose is 3.3 V and I²C. First pack connection is {15.2}."
+)
+y = T + 172
+P = Panel(L, y, 352, 186, 2, "Wire by signal name", "3V3 ONLY, COMMON GROUND", "off")
+for i, t in enumerate(["3V3", "GND", "SCL", "SDA"]):
+    yy = y + 52 + i * 19
+    wire([(P.l + 40, yy), (P.l + 300, yy)], [ink, ink, steel, steel][i], 1.8)
+    for j in range(4):
+        xx = P.l + 40 + j * 86.6
+        box(xx - 19, yy - 7.5, 38, 15, white if i > 1 else ink, 2)
+        frame(xx - 19, yy - 7.5, 38, 15, ink, 1, 2)
+        mid(xx, yy + 3, t, 8, white if i < 2 else ink)
+for j, t in enumerate(["Nose J1", "Main J2", "Main J3", "GY-521"]):
+    mid(P.l + 40 + j * 86.6, y + 38, t, 8.4)
+P.at(y + 130).say(
+    "Order from the square pad: 3V3, GND, SCL, SDA. IMU VCC goes to 3V3. Strap AD0 to GND on the GY-521. Feed the "
+    "free Nose leads through the front window of keel 01 before soldering to Main J2. Rest both boards on insulation "
+    "beside the keel and keep the wires slack."
+)
+P = Panel(L + 358, y, FULL - 358, 186, 3, "Rear button", "J4", "off")
+x = P.l
+tile(x, y + 36, 58, 26, "IO23", "BTN")
+tile(P.r - 48, y + 36, 48, 26, "GND")
+stroke(x + 58, y + 49, x + 78, y + 49, ink, 2)
+stroke(x + 110, y + 49, P.r - 48, y + 49, ink, 2)
+stroke(x + 78, y + 49, x + 107, y + 36, ink, 2)
+dot(x + 78, y + 49, 3)
+dot(x + 110, y + 49, 3)
+P.at(y + 86).say(
+    "Normally open, momentary. It mounts outside at the rear, clear of moving parts. "
+    "Solder the short IMU leads to J3 at the same time."
+)
+y += 192
+P = Panel(L, y, FULL, B - y, 4, "Measure seven +5 V outputs", "NO ESP32, NO SERVOS", "open bench")
+s = 3.45
+cx = P.l + 189
+F = overview(cx, y + 158, s, ["J1", "JP1"] + ["J" + str(j) for j in range(10, 22)])
+for i, (r, n) in enumerate(
+    [("J10", 1), ("J13", 2), ("J16", 3), ("J19", 4), ("J12", 5), ("J18", 6), ("JP1", 7)]
+):
+    u, v = padat(r, 1 if n != 7 else 0)
+    a, b = F(u, v)
+    dot(a, b, 3.4, ink, white)
+    ex = cx - 49 * s - 11 if u < 0 else cx + 49 * s + 11
+    yy = b - 34 if n in (1, 3) else b
+    if n == 7:
+        yy = b - 10
+    if n in (4,):
+        yy = b + 6
+    dot(ex, yy, 8.4, white, ink, 1)
+    mid(ex, yy + 2.9, f"V{n}", 8)
+    e = ex + (8.4 if u < 0 else -8.4)
+    stroke(e, yy, a, b, white, 2.4)
+    stroke(e, yy, a, b, ink, 0.8)
+    dot(a, b, 3.4, ink, white)
+frame(cx - 42, y + 138, 84, 38, ink, 1.4, 3)
+box(cx - 41, y + 139, 82, 36, white, 3)
+mid(cx, y + 155, "4.85–5.15 V", 11)
+mid(cx, y + 168, "DC, to J1 GND", 7.6, ink, "R")
+g, v = F(*padat("J1", 1)), F(*padat("J1"))
+call(P.l + 2, y + 301, *g, "Black probe")
+call(P.l + 176, y + 308, *v, "Fused +7.4 V")
+P.at(y + 34).steps(
+    [
+        "USB, battery and servos out. Check VBAT to ground, each rail to ground and rail to rail for persistent shorts.",
+        "Apply a current-limited, fused 7.4 V bench source. Start low. All seven converters start together.",
+        "Probe the centre pin of each marked servo block. V7 is the square side of JP1.",
+        "Write each voltage below.",
+        "Load one rail at a time with 0.5 A. Check droop and heat. Remove the supply before changing connections.",
+    ],
+    P.l + 392,
+    gap=3.5,
+)
+P.at(y + 268).warn("Stop on a short, excess current, ripple, heat or any unloaded rail out of range.", P.l + 392)
+for i in range(7):
+    x = P.l + i * 78
+    yy = y + 340
+    txt(x, yy, f"V{i + 1}", 9.4, "B")
+    frame(x + 16, yy - 13, 54, 18, ink, 0.8)
+    field(x + 17, yy - 12, 52, 16, f"rail_{i + 1}", f"No-load voltage V{i + 1} in volts")
+P.at(B - 9).warn("Never parallel rails. A 5 A fuse does not qualify the board for several stalled motors.")
+end()
+
+# 8 ------------------------------------------------------------------------------------------
+start(8, "Flash, test sensors, label leads", "BENCH   /   CONTROLLER")
+P = Panel(L, T, FULL, 214, 1, "Seat the ESP32", "ALL SERVO PLUGS OUT, J1 UNPOWERED", "open")
+S = (
+    group(deck, col=GHOST)
+    | group("Main_FR4", col=GHOST)
+    | group(DEV, Z * 27)
+    | group("Main_socket-1 Main_socket1", col=dark)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    350,
+    184,
+    (0.34, -1, 0.94),
+    {
+        "Main_WROOM": "Antenna",
+        "Main_USB": "USB",
+        "Main_socket-1": "A1 socket",
+        "Main_JP1": "JP1 open",
+    },
+    [((a, 6, 46), (a, 6, 22)) for a in [-12.7, 12.7]],
+    40,
+)
+P.at(P.top + 36).steps(
+    [
+        "3V3 meets the square pad. Antenna over the notch, USB to the right side.",
+        "Seat both 19-pin rows evenly. ESP32-WROOM-32D/E only.",
+        "Rest the wired sensors on insulation. Keep the IMU level and still. Uncover the nose optics without "
+        "touching the windows.",
+        "Leave CALIBRATED and TINY_HOP false.",
+    ],
+    P.l + 358,
+)
+y = T + 220
+P = Panel(L, y, FULL, 190, 2, "Flash and read the sensors", "PLATFORMIO CORE, IN firmware/", "usb open")
+for i, (cmd, t) in enumerate(
+    [
+        ("pio run", "Build"),
+        ("pio run -t upload", "Flash over USB"),
+        ("pio device monitor -b 115200", "Serial monitor"),
+    ]
+):
+    yy = y + 28 + i * 19
+    txt(P.l, yy + 10, t, 8.2, "B")
+    frame(P.l + 74, yy, 192, 15, ink, 0.8, 2)
+    txt(P.l + 80, yy + 10.4, cmd, 8, "M")
+box(P.l, y + 88, 266, 28, ink, 2)
+txt(P.l + 7, y + 99.5, "PWM 1 IMU 1 ToF 1 calibrated 0.", 8, "M", white)
+txt(P.l + 7, y + 110.5, "x off. ? status.", 8, "M", white)
+P.at(y + 34).steps(
+    [
+        "Use a USB data cable. Press EN if you missed the boot line. It should match the black box.",
+        "Send **?** to read roll, pitch and range.",
+        "IMU answers at 0x68, Nose at 0x29. Move a matte target in front, the range should change.",
+        "A flag at zero: check 3.3 V and wiring, then {16.4}.",
+    ],
+    P.l + 282,
+)
+P.at(y + 134).warn(
+    "USB powers the ESP32 here. Remove JP1 before USB goes in. Unplug USB before JP1 goes on. Never feed the DevKit "
+    "from USB and external 5 V together."
+)
+stroke(P.l, y + 157, P.r, y + 157, line)
+for i, (a, ks) in enumerate([("Flash, sensor test", "usb open"), ("Servo test", "usb bench open"), ("Untethered", "pack fit")]):
+    x = P.l + [0, 172, 384][i]
+    txt(x, y + 169, a, 7.6, "B")
+    e = x + sum(23 + wide(STATES[k], "B", 6.6) for k in ks.split())
+    chips(e - 7, y + 172, ks)
+y += 196
+P = Panel(L, y, FULL, B - y, 3, "Label every servo lead at both ends", "TOP VIEW")
+s = 2.98
+cx, cy = P.l + 158, y + 158
+F = overview(cx, cy, s, ["J" + str(i) for i in range(10, 22)], True)
+for side in [-1, 1]:
+    for i, lab in enumerate(["S", "+", "G"]):
+        u, v = F(*padat("J11" if side == 1 else "J16", i))
+        tx = cx + side * 146
+        ty = cy + side * (i - 1) * 24 - (62 if side == 1 else 55)
+        stroke(u, v, tx, ty, white, 2.2)
+        stroke(u, v, tx, ty, ink, 0.8)
+        dot(tx, ty, 7, ink if i != 1 else white, ink, 1)
+        mid(tx, ty + 3, lab, 8.4, white if i != 1 else ink)
+for u, v, t in [(-24, -42, "RL"), (24, -42, "FL"), (-24, 42, "RR"), (24, 42, "FR")]:
+    mid(cx + u * s, cy + v * s + 3, t, 10)
+mid(cx, cy - 20, "LEFT SIDE", 7.6)
+mid(cx, cy + 28, "RIGHT SIDE", 7.6)
+mid(cx, cy + 4, "NOSE →", 9)
+P.at(y + 24).table(
+    [0, 0.15, 0.31, 0.44, 0.59, 0.72, 0.85],
+    [["PORT", "JOINT", "KEY", "GPIO", "RAIL", "SIGN*", "S END"]]
+    + [
+        [
+            f"J{10 + i}",
+            r["corner"] + " " + r["axis"],
+            r["key"],
+            r["GPIO"],
+            "V" + r["rail"],
+            "+" if r["assumed_sign"] == "1" else "−",
+            "Top" if i < 6 else "Bottom",
+        ]
+        for i, r in enumerate(sv)
+    ],
+    P.l + 324,
+    None,
+    16.4,
+    8,
+    (0, 1, 2),
+)
+P.say(
+    "Square pad **S** = signal, centre **+** = 5 V, **G** = ground. The signal end swaps between front and rear blocks. "
+    "Match pins, not wire colours.",
+    P.l + 324,
+)
+P.at(y + 298).say(
+    "Write joint and key on each label. Keys A and B are uppercase. Joint A means shoulder roll. "
+    "* Starting firmware sign, verify it per servo in {14.3}."
+)
+end()
+# 9 ------------------------------------------------------------------------------------------
+start(9, "Centre servos, sort screws", "BENCH   /   JOG MODE")
+P = Panel(L, T, FULL, 180, 1, "One motor on the bench", "START WITH FR ROLL: J13, KEY 3", "usb bench open")
+x, y = P.l, P.top + 32
+tile(x, y, 74, 32, "USB", "data + logic")
+tile(x + 112, y, 74, 32, "ESP32", "A1")
+arrow((x + 76, y + 16), (x + 110, y + 16), None, 1.4)
+tile(x + 232, y, 74, 32, "JP1", "open", white)
+frame(x + 232, y, 74, 32, ink, 1, 2)
+stroke(x + 186, y + 16, x + 203, y + 16, ink, 1.4)
+stroke(x + 215, y + 16, x + 232, y + 16, ink, 1.4)
+for d_ in (-1, 1):
+    stroke(x + 204, y + 16 - 5 * d_, x + 214, y + 16 + 5 * d_, ink, 1.8)
+tile(x, y + 62, 74, 32, "Bench 7.4 V", "fused, into J1", size=8)
+tile(x + 112, y + 62, 74, 32, "V1–V6", "5 V rails")
+tile(x + 232, y + 62, 74, 32, "One servo", "S  /  +5 V  /  G")
+arrow((x + 76, y + 78), (x + 110, y + 78), None, 1.4)
+arrow((x + 188, y + 78), (x + 230, y + 78), None, 1.4)
+wire([(x + 149, y + 32), (x + 149, y + 46), (x + 269, y + 46), (x + 269, y + 53)], ink, 1.4)
+head(x + 269, y + 60, 0, 1)
+mid(x + 209, y + 43, "PWM", 7.6)
+P.at(P.top + 38).steps(
+    [
+        "Leave the output shaft bare. Secure the case.",
+        "Use an isolated, current-limited supply, no battery. USB is the only DevKit power. Verify JP1 is open. "
+        "The supplies share ground.",
+        "Boot the ESP32 first, then enable J1. Select the servo from PWM off. Selecting it starts pulses.",
+    ],
+    P.l + 326,
+)
+P.at(P.top + 146).warn(
+    "Jog drives a motor even while CALIBRATED is false. Stopped PWM does not isolate power. Keep hands clear. "
+    "Disconnect all power before changing plugs, JP1 or horns. Power states are in {8.2}."
+)
+y = T + 186
+P = Panel(L, y, FULL, 118, 2, "Send single keys", "115200 BAUD, JOG TIMES OUT AFTER 8 s", "usb bench open")
+keys(
+    P.l + 4,
+    y + 30,
+    [("x", "Off"), ("3", "Select FR A"), ("=", "Centre"), ("+", "+2°"), ("−", "Back 2°"), ("x", "Off")],
+    40,
+    12,
+    22,
+)
+P.at(y + 34).steps(
+    [
+        "The step-back key is the ordinary minus (-). **=** returns to centre.",
+        "Repeat with the matching key for each lead, see {8.3}.",
+    ],
+    P.l + 326,
+)
+P.at(y + 88).steps(
+    [
+        "Send **x**. Turn off J1, unplug USB and check that power is gone before fitting or removing any arm. "
+        "Then keep the centred shaft still.",
+    ],
+    first=3,
+)
+y += 124
+
+
+def screw(x, y, s, l, head=1.8):
+    box(x - head * s, y - 1.9 * s, head * s, 3.8 * s, ink, 1.5)
+    box(x, y - s, s * l, 2 * s, steel)
+    for i in np.arange(0.28, l - 0.24, 0.45):
+        stroke(x + i * s, y - s, x + (i + 0.28) * s, y + s, ink, 0.45)
+
+
+def slab(x, y, w, h, g, col):
+    for n in (-1, 1):
+        box(x, y + n * (g + h) / 2 - h / 2, w, h, col)
+        frame(x, y + n * (g + h) / 2 - h / 2, w, h, ink, 0.6)
+
+
+w_ = (FULL - 12) / 3
+P = Panel(L, y, w_, B - y - 48, 3, "Servo ears", "24 SETS")
+txt(P.l, y + 33, "M2 × 8 + washer + nut", 9, "B")
+x, yy, s = P.l + 32, y + 122, 16
+for a, b, h_, g, col in [
+    (0, 2.3, 28, 2.05, dark),
+    (2.3, 3.2, 42, 2.35, prev),
+    (5.5, 0.3, 30, 2.1, ink),
+    (5.8, 1.6, 21, 2, steel),
+]:
+    slab(x + a * s, yy, b * s, h_, g * s, col)
+screw(x, yy, s, 8)
+for a, t in [(1.15, "Ear"), (3.9, "Print"), (6.7, "Nut")]:
+    mid(x + a * s, yy - 66, t, 9)
+dim((x, yy + 77), (x + 8 * s, yy + 77), "8.0")
+dim((x + 2.3 * s, yy + 95), (x + 5.5 * s, yy + 95), "3.2")
+P.at(y + 236).steps(
+    [
+        "Head against the servo ear, through Ø2.35 in the print.",
+        "Ø4.5 washer inside, then nut. On keel 01 both sit in a cone pocket.",
+        "Hold the nut with fine tweezers or pliers. The case leaves no room for a nut driver. Do not crush the ear.",
+        "Check the 0.6 nominal tip and the wires around it.",
+    ]
+)
+P = Panel(L + w_ + 6, y, w_, B - y - 48, 4, "Main board", "4 SCREWS")
+txt(P.l, y + 33, "M2 × 8, head ≤ Ø3.8", 9, "B")
+x, yy, s = P.l + 25, y + 122, 12
+slab(x, yy, 1.6 * s, 36, 2.5 * s, dark)
+slab(x + 1.6 * s, yy, 9.5 * s, 41, 1.7 * s, prev)
+box(x + 11.1 * s, yy - 51.2, 9, 102.4, prev)
+frame(x + 11.1 * s, yy - 51.2, 9, 102.4, ink, 0.6)
+box(x + 11.1 * s - 0.7, yy - 9.9, 1.6, 19.8, ink)
+screw(x, yy, s, 8)
+mid(x + 0.8 * s, yy - 66, "PCB", 9)
+mid(x + 6.4 * s, yy - 66, "Pilot Ø1.70 × 9.5 deep", 9)
+dim((x + 1.6 * s, yy + 70), (x + 8 * s, yy + 70), "6.4 engagement")
+P.at(y + 236).steps(
+    [
+        "Ø2.50 clearance in the PCB. No nut. Try the pilot on matching scrap PETG.",
+        "Start square. Tighten just enough to seat the board.",
+        "If resistance jumps, back out and inspect the pilot.",
+    ]
+)
+P = Panel(L + 2 * w_ + 12, y, w_, B - y - 48, 5, "Horns", "24 SHORT SCREWS")
+txt(P.l, y + 33, "A, H: 16 × M2 × 5    K: 8 × M2 × 6", 9, "B")
+x, yy, s = P.l + 38, y + 122, 22
+slab(x, yy, 3.2 * s, 32, 2.1 * s, prev)
+box(x + 3.2 * s, yy - 44, 1.8 * s, 88, dark)
+frame(x + 3.2 * s, yy - 44, 1.8 * s, 88, ink, 0.6)
+screw(x, yy, s, 4.8, 1.27)
+mid(x + 1.5 * s, yy - 66, "Print", 9)
+mid(x + 4.3 * s, yy - 66, "Nylon", 9)
+dim((x, yy + 70), (x + 3.2 * s, yy + 70), "3.2, shin 4.0")
+dim((x + 3.2 * s, yy + 90), (x + 4.9 * s, yy + 90), "1.5–1.8 bite")
+P.at(y + 236).steps(
+    [
+        "Thread-forming. Shorten each screw to suit the real stack.",
+        "No tip may emerge on the servo side. The arm must sit flat.",
+        "Keep the 12 supplied centre screws for the splines.",
+    ]
+)
+frame(L, B - 42, FULL, 42, ink, 1)
+warn(
+    L + 7,
+    B - 24,
+    "Measure length from under the head. Test the bought screws in the coupons first. Never swap an ear bolt, a "
+    "centre screw and a horn screw.",
+    FULL - 14,
+    8.5,
+)
+end()
+
+# 10 -----------------------------------------------------------------------------------------
+start(10, "Drill for horns, fit roll servos", "HORNS   /   KEEL 01")
+h = 256
+P = Panel(L, T, 250, h, 1, "Mark the real arm", "PRACTISE ON THE COUPON")
+s = 5.7
+x, y = P.l + 41, P.top + 164
+box(x - 7 * s, y - 14 * s - 7 * s, 14 * s, 28 * s, prev, 7 * s)
+frame(x - 7 * s, y - 14 * s - 7 * s, 14 * s, 28 * s, ink, 1, 7 * s)
+box(x - 2.6 * s, y - 16.6 * s, 5.2 * s, 17.6 * s, dark, 2.6 * s)
+dot(x, y, 3.4 * s, white, ink, 1)
+dot(x, y, 2.2 * s, steel, ink, 0.8)
+for r_ in [7, 14]:
+    yy = y - r_ * s
+    dot(x, yy, 5, white, ink, 1)
+    stroke(x - 8, yy, x + 8, yy, ink, 0.7)
+    stroke(x, yy - 8, x, yy + 8, ink, 0.7)
+    stroke(x + 10, yy, x + [0, 52, 72][r_ // 7], yy, dark, 0.5)
+stroke(x + 3.4 * s, y, x + 72, y, dark, 0.5)
+dim((x + 50, y), (x + 50, y - 7 * s), "≈7", 9)
+dim((x + 70, y), (x + 70, y - 14 * s), "≈14", 9)
+mid(x + 6, y + 56, "Ø6.8 hub opening", 8)
+P.at(P.top + 34).steps(
+    [
+        "Centre the nylon hub in the opening. The socket faces the servo.",
+        "Mark two real holes, one at 5.6–7.3 and one at 13.7–15 from the hub centre.",
+        "Remove the horn. Back the print with scrap. Drill Ø2.1 through the print only.",
+        "Deburr both faces. Drive two short screws from outside into the nylon.",
+    ],
+    P.l + 127,
+)
+P = Panel(L + 256, T, FULL - 256, h, 2, "One horn inside each part", "4 OF EACH")
+w_ = (P.w - 14) / 3
+for j, (t, part, name, eye, axis, k) in enumerate(
+    [
+        ("A", "Carrier", "03 / 04, arm up", (0.7, -1, 0.55), X, 5),
+        ("H", "Thigh", "05, arm to knee", (0.83, -0.6, 0.22), Y, 5),
+        ("K", "Shin", "07, arm to toe", (0.85, -0.6, 0.22), Y, 6),
+    ]
+):
+    x = P.l + w_ * j
+    S = (
+        group("FR" + part, col=new)
+        | group("FR" + t + "Horn", -axis * 24, arm)
+        | heads(t, axis * 18)
+    )
+    p = render(S, x, P.top + 24, w_ - 4, 150, eye, pad=2)
+    q = [A, U, K][j]
+    arrow(p(q - 20 * axis), p(q - 4 * axis))
+    mid(x + w_ / 2 - 2, P.top + 186, name, 8.4)
+    mid(x + w_ / 2 - 2, P.top + 198, f"2 × M2 × {k}", 8)
+P.at(P.top + 215).say("**Heads outside. Horn socket toward the motor. Centre hole open.**")
+P.warn(
+    "7 and 14 are examples, use real nylon holes in the {10.1} ranges. Never drill on an installed servo. Leave the spline centre "
+    "screw out until the angle is set."
+)
+y = T + h + 6
+h = 214
+P = Panel(L, y, FULL, h, 3, "Slide a roll servo in at each end", "4 × MG90S", "off")
+S = group("Keel", col=GHOST)
+for i, l in enumerate(legs):
+    S.update(motor("A", X * (38 if i < 2 else -38), l))
+render(
+    S,
+    P.l,
+    y + 22,
+    372,
+    h - 28,
+    (0.5, -1, 0.75),
+    {l + "AServo": f"{l} A, key {'0369'[i]}" for i, l in enumerate(legs)},
+    [((f * 80, a * 29, 5), (f * 62, a * 29, 5)) for f in (1, -1) for a in (1, -1)],
+    50,
+)
+P.at(y + 38).steps(
+    [
+        "Rest the wired PCB and nose beside the keel. Feed each cable inside first.",
+        "Front splines face forward, rear splines face back. All shafts sit low.",
+        "Seat the tabs against the outer end walls. Keep the rectangular centre windows clear for wiring.",
+    ],
+    P.l + 382,
+)
+y += h + 6
+P = Panel(L, y, FULL, B - y, 4, "Clamp both ears", "FR SHOWN, 8 EAR SETS IN TOTAL", "off")
+S = group("Keel", col=GHOST) | motor("A", O, "FL", GHOST) | motor("A", O, "FR", mot, False)
+for nm, off, col in [("Bolt", 23, bolt), ("W", -20, arm), ("Nut", -30, pack)]:
+    S.update(group(["FRA" + nm + i for i in ["1", "-1"]], X * off, col))
+render(
+    S,
+    P.l,
+    y + 22,
+    372,
+    P.h - 28,
+    (0.95, -0.48, 0.44),
+    {
+        "FRAServo": "FR A",
+        "FRABolt1": "Upper screw",
+        "FRABolt-1": "Lower screw",
+        "Keel": "01 keel",
+    },
+    [((77, -29, z), (63, -29, z)) for z in [-8.6, 19.2]],
+    50,
+)
+P.at(y + 38).steps(
+    [
+        "Stack each ear as {9.3}. Washer and nut go inside the wall, in the cone pocket.",
+        "Hold the nuts and snug the screws evenly. The ears must sit flush.",
+        "Check all eight tips before the pack goes in. All four arm sockets stay accessible.",
+    ],
+    P.l + 382,
+)
+P.warn("Never glue horns, servo tabs or splines.", P.l + 382)
+end()
+
+# 11 -----------------------------------------------------------------------------------------
+start(11, "Build shoulder and thigh", "FRONT-RIGHT LEG   /   A, H, K")
+h = (B - T - 6) / 2
+VIEW = 226
+P = Panel(L, T, HALF, h, 1, "Lock the carrier, arm up", "FR, KEY 3", "off")
+S = (
+    motor("A", col=GHOST)
+    | group("FRAHorn", X * 9, arm)
+    | group("FRCarrier", X * 21, new)
+    | heads("A", X * 21)
+    | group("FRAHub", X * 47, hub)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    P.w - 14,
+    VIEW,
+    (0.55, -1, 0.31),
+    {
+        "FRAServo": "A servo",
+        "FRCarrier": "04",
+        "FRAHub": "Hub screw",
+        "FRAHorn": "Arm up",
+    },
+    [(A + X * 19, A + X * 11), (A + X * 43, A + X * 28)],
+    46,
+)
+P.at(P.top + VIEW + 36).steps(
+    [
+        "Carrier 04 goes on FR and RL, 03 on FL and RR.",
+        "With A centred, take the nearest spline tooth. The top leans about 5° out, the foot moves in. "
+        "The H window faces outward.",
+        "Drive the stock hub screw through the Ø6.8 opening and seat it **now**.",
+    ]
+)
+P.warn("H blocks a straight driver later. For service remove H first.")
+P = Panel(RIGHT, T, HALF, h, 2, "Seat hip servo from outside", "FR, KEY 4", "off")
+S = (
+    group("FRCarrier", col=GHOST)
+    | motor("H", Y * 34, bolts=False)
+    | group("FRHBolt-1 FRHBolt1", Y * 49, bolt)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    P.w - 14,
+    VIEW,
+    (0.99, -0.63, 0.55),
+    {
+        "FRCarrier": "04",
+        "FRHServo": "H servo",
+        "FRHBolt-1": "Lower ear",
+        "FRHBolt1": "Upper ear",
+    },
+    [(U + Y * 14, U - Y * 6)],
+    46,
+)
+P.at(P.top + VIEW + 36).steps(
+    [
+        "Thread the lead toward the torso. The spline sits low and faces outward.",
+        "Clamp both ears as {9.3}, two sets.",
+        "Leave a free cable loop where the carrier rotates. Keep it clear of both horns.",
+    ]
+)
+y = T + h + 6
+P = Panel(L, y, HALF, h, 3, "Bolt K into the loose thigh", "FR, KEY 5", "off")
+S = (
+    group("FRThigh", col=new)
+    | motor("K", Y * 39, bolts=False)
+    | group("FRKBolt1 FRKBolt-1", Y * 55, bolt)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    P.w - 14,
+    VIEW,
+    (0.88, -0.67, 0.31),
+    {
+        "FRThigh": "05",
+        "FRKServo": "K servo",
+        "FRKBolt1": "Upper ear",
+        "FRKBolt-1": "Lower ear",
+    },
+    [(K + Y * 22, K - Y * 4)],
+    46,
+)
+P.at(P.top + VIEW + 36).steps(
+    [
+        "The round hip opening is at the top, rails outside. Keep cowl 06 off.",
+        "Shaft near the foot, facing outward. Bolt both tabs to 05 as {9.3}.",
+        "Run the knee cable up the inner face. Tie it loosely through the paired slots, clear of the moving joint.",
+    ]
+)
+P = Panel(RIGHT, y, HALF, h, 4, "Hang the thigh on H", "29.36° BACK", "off")
+S = (
+    group("FRCarrier", col=GHOST)
+    | motor("H", col=GHOST)
+    | group("FRHHorn", Y * 42, arm)
+    | group("FRThigh", Y * 42, new)
+    | heads("H", Y * 42)
+    | motor("K", Y * 42)
+    | group("FRHHub", Y * 65, hub)
+)
+p = render(
+    S,
+    P.l,
+    P.top + 24,
+    P.w - 14,
+    VIEW,
+    (0.94, -0.6, 0.21),
+    {
+        "FRHServo": "H servo",
+        "FRHHorn": "H arm",
+        "FRThigh": "05",
+        "FRKServo": "K fitted",
+        "FRHHub": "Hub screw",
+    },
+    [(U + Y * 60, U + Y * 48), (U + Y * 35, U + Y * 4)],
+    46,
+)
+P.at(P.top + VIEW + 36).steps(
+    [
+        "With H centred, seat the arm fixed behind 05. The knee points to the tail, 30.4 behind the hip.",
+        "Check {12.3}, then tighten the original centre screw.",
+    ]
+)
+P.warn("Leave a slack loop above H. The cable must not pull tight, fold into 04 or touch a screw tip.")
+end()
+
+# 12 -----------------------------------------------------------------------------------------
+start(12, "Fit the shin, set the leg angle", "1:1 TEMPLATE   /   A4")
+lw = 296
+P = Panel(L, T, lw, 306, 1, "Fold the shin forward", "K 57.24° TO THIGH", "off")
+S = (
+    group("FRThigh", col=GHOST)
+    | motor("K", col=GHOST)
+    | group("FRKHorn", Y * 42, arm)
+    | group("FRShin", Y * 42, new)
+    | heads("K", Y * 42)
+    | group("FRKHub", Y * 68, hub)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    P.w - 14,
+    194,
+    (0.92, -0.73, 0.14),
+    {
+        "FRThigh": "05",
+        "FRKServo": "K servo",
+        "FRKHorn": "K arm",
+        "FRShin": "07R",
+        "FRKHub": "Hub screw",
+    },
+    [(K + Y * 63, K + Y * 49), (K + Y * 36, K + Y * 3)],
+    42,
+)
+P.at(P.top + 232).steps(
+    [
+        "07R on both right legs, 07L on both left legs. The foot boss faces outward.",
+        "Seat the drilled shin and arm on the centred K spline. From the side the foot centre is below H.",
+        "Match {12.3}, then tighten the supplied hub screw.",
+    ]
+)
+y = T + 312
+P = Panel(L, y, lw, 240, 2, "Bond the tread", "4 × 8 WIDE, 1 THICK")
+render(
+    group("FRShin", col=new) | group("FRSole", -Z * 14, rubber),
+    P.l,
+    y + 24,
+    118,
+    120,
+    (0.42, -1, 0.22),
+    pad=2,
+)
+x, yy = P.l + 206, y + 80
+dot(x, yy, 28, new, ink, 1)
+c.setStrokeColor(HexColor(ink))
+c.setLineWidth(5)
+c.arc(x - 31, H - yy - 31, x + 31, H - yy + 31, 208, 124)
+dim((x - 28, yy - 36), (x + 28, yy - 36), "Ø14")
+dim((x - 32, yy + 46), (x + 32, yy + 46), "Ø16 overall", 10)
+P.at(y + 160).steps(
+    [
+        "Test the adhesive on PETG and rubber offcuts.",
+        "Clean the arc. Bond the rubber to the underside only.",
+        "Cure fully. All four feet must sit at equal height.",
+    ]
+)
+P.say("**Prove this corner, then repeat for FL, RL, RR.** All four knees bend toward the tail.")
+P = Panel(L + lw + 6, T, FULL - lw - 6, 552, 3, "Match the leg at 1:1", "PRINT AT 100%")
+p = np.array([P.l + 172.0, P.top + 104.0])
+q = p + MM * np.array([-30.40, math.sqrt(62**2 - 30.4**2)])
+r_ = q + MM * np.array([30.40, math.sqrt(65**2 - 30.4**2)])
+for a, b, w_ in [(p, q, 23), (q, r_, 11)]:
+    stroke(*a, *b, prev, w_ * MM)
+    dot(*a, w_ * MM / 2, prev)
+    dot(*b, w_ * MM / 2, prev)
+for a, b in [(p, q), (q, r_)]:
+    stroke(*a, *b, ink, 1.1)
+stroke(*p, *r_, ink, 0.8, (4, 3))
+dot(*r_, 8 * MM, white, ink, 1)
+for pos in (p, q, r_):
+    dot(*pos, 6, white, ink, 1.2)
+    stroke(*(pos - [9, 0]), *(pos + [9, 0]), ink, 0.7)
+    stroke(*(pos - [0, 9]), *(pos + [0, 9]), ink, 0.7)
+for pos, n, dx in [(p, "H", 38), (q, "K", -40), (r_, "Foot", 42)]:
+    mid(pos[0] + dx, pos[1] + 4, n, 11)
+dim((q[0], P.top + 56), (p[0], P.top + 56), "30.40")
+dim((P.l + 8, p[1]), (P.l + 8, q[1]), "54.04")
+mid((p[0] + q[0]) / 2 + 17, (p[1] + q[1]) / 2 + 12, "62", 10)
+mid((q[0] + r_[0]) / 2 + 16, (q[1] + r_[1]) / 2 - 2, "65", 10)
+txt(P.r, P.top + 34, "NOSE →", 8, "B", ink, "right")
+scale(P.l + 48, P.top + 490)
+P.at(P.top + 528).say("Check the 50 mm bar first. Compare joint centres, not the grey widths.")
+y = T + 558
+P = Panel(L, y, FULL, B - y, 4, "Neutral pose and travel", "HOLD THE ROBOT ON A SUPPORT")
+x, yy = P.l + 46, y + 74
+stroke(x, y + 32, x, B - 34, steel, 0.8, (3, 3))
+stroke(x + 5, y + 34, x - 11, B - 34, ink, 4)
+dot(x, yy, 8, white, ink, 1.6)
+dot(x, yy, 2.2)
+arrow((x + 14, y + 36), (x + 42, y + 36), None, 1.2)
+txt(x + 46, y + 39, "Out", 8, "B")
+arrow((x - 18, B - 42), (x - 42, B - 42), None, 1.2)
+mid(x - 34, B - 49, "In", 8)
+txt(x + 14, yy + 4, "5.01°", 11, "B")
+txt(P.l, B - 21, "Left leg from the front", 7.8)
+txt(P.l, B - 9, "Toes 166 long × ≈123 wide", 7.8, "B")
+P.at(y + 24).table(
+    [0, 0.18, 0.38, 0.64],
+    [
+        ["AXIS", "HOME", "LIMITS", "POSITIVE JOG"],
+        ["A roll", "−5.01°", "−13° to +7°", "Toe moves outward"],
+        ["H hip", "+29.36°", "6° to 46°", "Knee moves back"],
+        ["K knee", "+57.24°", "20° to 88°", "Toe folds forward"],
+    ],
+    P.l + 132,
+    None,
+    18,
+    9,
+)
+P.say(
+    "Set the nearest horn tooth with power disconnected. Trim the small error left over in {14.3}. "
+    "Only the carrier hand, shin hand and lead keys change between corners. Never mirror the bend on the rear legs.",
+    P.l + 132,
+)
+P.warn("Never push a geared joint through its travel by hand. Stop if it binds.", P.l + 132)
+end()
+
+# 13 -----------------------------------------------------------------------------------------
+start(13, "Fit pack, Main, IMU and leads", "INSTALLATION   /   KEEL")
+h = 212
+built = group("Keel", col=GHOST)
+for l in legs:
+    built.update(motor("A", q=l, col=GHOST))
+P = Panel(L, T, FULL, h, 1, "Strap the pack", "TWO 10 mm STRAPS", "off")
+S = (
+    built
+    | group("Battery", Z * 42, pack)
+    | group("pad", Z * 23, arm)
+    | group("strap1 strap-1", Z * 57, rubber)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    318,
+    184,
+    (0.31, -1, 0.91),
+    {
+        "Battery": "2S pack",
+        "pad": "1 mm pad",
+        "strap-1": "Rear strap",
+        "strap1": "Front strap",
+    },
+    [((i, 0, 28), (i, 0, 0)) for i in (-26, 26)],
+    46,
+)
+P.at(P.top + 38).steps(
+    [
+        "Thread each strap through a pair of the four narrow floor slots, across the keel.",
+        "Soft pad under the pack. Both leads point to the tail. Secure without squeezing.",
+        "Cover sharp edges and the top of the pack with electrical insulation.",
+    ],
+    P.l + 328,
+)
+P.warn(
+    "Do not connect the pack. Its plugs, fuse and balance lead must be reachable without pulling on the board.",
+    P.l + 328,
+)
+P = Panel(L, T + h + 6, FULL, h, 2, "Lower Main onto four posts", "4 × M2 × 8", "off")
+S = (
+    built
+    | group("Battery", col=GHOST)
+    | group(deck, Z * 42)
+    | group("Main_FR4", Z * 42, pcb)
+    | group(screws, Z * 67, hub)
+)
+render(
+    S,
+    P.l,
+    P.top + 24,
+    318,
+    184,
+    (0.36, -1, 0.77),
+    {
+        "Main_FR4": "Main",
+        "Main_screw0": "Rear screw",
+        "Main_screw2": "Front screw",
+        "Battery": "Pack",
+    },
+    [((a, b, 49), (a, b, 16)) for a in [-35, 35] for b in [-12, 12]],
+    46,
+)
+P.at(P.top + 38).steps(
+    [
+        "Take off the DevKit and JP1 shunt. Lay the loose IMU aside on insulation. The nose cable stays in the "
+        "front opening.",
+        "Lay leads clear of the posts. Start all four {9.4} loosely, then tighten diagonally until the board sits flat.",
+        "J3 solder must clear the relieved post. Check cable slack before the final turn.",
+    ],
+    P.l + 328,
+)
+y = T + 2 * h + 12
+h = B - y
+P = Panel(L, y, HALF, h, 3, "Mount the IMU, rear tab", "16 × 22 MAX", "off")
+S = (
+    group(deck + screws, col=GHOST)
+    | group("Main_GY521", Z * 24, chip)
+    | group("Main_IMUspacer", Z * 12, arm)
+)
+render(
+    S,
+    P.l,
+    P.top + 22,
+    176,
+    150,
+    (-0.5, -1, 0.75),
+    {"Main_GY521": "IMU", "Main_IMUspacer": "Spacer"},
+    [((-43.4, 0, 30), (-43.4, 0, 18))],
+    34,
+    left=("IMU", "Spacer"),
+)
+x, yy = P.l + 203, y + 114
+box(x - 21, yy - 29, 42, 58, prev, 2)
+frame(x - 21, yy - 29, 42, 58, ink, 1, 2)
+arrow((x, yy), (x + 46, yy), None, 1.6)
+arrow((x, yy), (x, yy - 52), None, 1.6)
+dot(x, yy, 5.5, white, ink, 1.2)
+dot(x, yy, 1.8)
+txt(P.r, yy - 7, "+X nose", 8, "B", ink, "right")
+mid(x + 2, yy - 57, "+Y left", 8)
+mid(x, yy + 42, "+Z out of page", 8)
+P.at(y + 188).steps(
+    [
+        "Fit after the PCB screws. Centre it 44.35 behind the torso centre on a rigid 3 mm insulated spacer.",
+        "Match the real sensor axes to the arrows. Keep it level, clear of the screw heads and rear wall. "
+        "Use removable tape on the spacer.",
+        "Refit the ESP32 as {8.1}. The antenna stays over the notch.",
+    ]
+)
+P.warn("Only 1.65 nominal to the rear wall. If it cannot sit flat, fix the fit and axis mapping before powering legs.")
+P = Panel(RIGHT, y, HALF, h, 4, "Plug in the legs", "NOSE →", "off")
+for i, (lab, ports, axis) in enumerate(
+    [
+        ("Rear left", "16 17 18", "RL"),
+        ("Front left", "10 11 12", "FL"),
+        ("Rear right", "19 20 21", "RR"),
+        ("Front right", "13 14 15", "FR"),
+    ]
+):
+    x = P.l + 132 * (i % 2)
+    yy = y + 38 + 66 * (i // 2)
+    txt(x, yy, lab, 9, "B")
+    for j, k in enumerate(ports.split()):
+        tile(x + j * 42, yy + 8, 38, 34, "J" + k, axis + " " + "AHK"[j], [ink, dark, white][j], 10)
+        frame(x + j * 42, yy + 8, 38, 34, ink, 1, 2)
+P.at(y + 182).steps(
+    [
+        "Match port and signal end to {8.3}.",
+        "Group leads by corner. Leave a free loop at roll, hip and knee. Tie only the fixed spans.",
+        "Keep I²C and servo wires apart.",
+        "Before jogging, on USB only, tilt the body and send **?** each time.",
+    ]
+)
+stroke(P.l, P.y - 4, P.r, P.y - 4, line)
+P.y += 9
+for a, b in [("Left side raised", "roll goes positive"), ("Nose raised", "pitch goes negative")]:
+    txt(P.l, P.y, a, 8.6, "B")
+    arrow((P.l + 78, P.y - 3), (P.l + 98, P.y - 3), None, 1.2)
+    txt(P.l + 104, P.y, b, 8.6)
+    P.y += 14
+end()
+
+# 14 -----------------------------------------------------------------------------------------
+start(14, "Fit the ends, calibrate 12 joints", "ENDS   /   COMMISSIONING")
+P = Panel(L, T, FULL, 200, 1, "Range sensor outside the front", "10 + 11 + NOSE", "off")
+S = (
+    group("Keel", col=GHOST)
+    | group("FrontShell", X * 26, new)
+    | group("FrontInsert", X * 51, mot)
+    | group(N, X * 78)
+)
+render(
+    S,
+    P.l,
+    P.top + 22,
+    316,
+    174,
+    (0.68, -1, 0.47),
+    {
+        "Keel": "01",
+        "FrontShell": "10",
+        "FrontInsert": "11",
+        "Nose_FR4": "Nose",
+    },
+    [((180, 0, 8), (161, 0, 8)), ((151, 0, 8), (134, 0, 8)), ((80, 0, 8), (59, 0, 8))],
+    30,
+)
+P.at(P.top + 36).steps(
+    [
+        "Dry-fit first. The open side of each 10 faces the keel. Keep the rectangular openings clear.",
+        "Run the 4-wire tail through keel, 10 and 11. Align the openings.",
+        "Bond 11 to 10 with a thin film.",
+        "Hold the PCB with 0.25 tape on its top and bottom rear margins. Both optical windows stay open.",
+        "Peel the sensor liner once, before measuring.",
+    ],
+    P.l + 326,
+)
+y = T + 206
+P = Panel(L, y, FULL, 140, 2, "Tape solid faces only", "FRONT VIEWS")
+for i, (t, u) in enumerate([("10 to keel", "2.0 perimeter pads"), ("PCB back to 11", "0.25 strips"), ("Rear 10 and 12", "Thin bond film")]):
+    x = P.l + 104 * i
+    if i == 0:
+        box(x + 18, y + 25, 56, 82, prev, 13)
+        frame(x + 18, y + 25, 56, 82, ink, 1, 13)
+        box(x + 24, y + 31, 44, 70, white, 10)
+        frame(x + 24, y + 31, 44, 70, ink, 0.6, 10)
+        for v in [25.5, 101]:
+            box(x + 33, y + v, 26, 5.4)
+        for v in [40, 80]:
+            for a in [18.5, 68]:
+                box(x + a, y + v, 5.4, 12)
+        mid(x + 46, y + 69, "OPEN", 8)
+    if i == 1:
+        box(x + 18, y + 25, 56, 82, light, 3)
+        frame(x + 18, y + 25, 56, 82, ink, 1, 3)
+        for v in [31, 94]:
+            box(x + 23, y + v, 46, 6.5)
+        for j in range(4):
+            dot(x + 34 + j * 8, y + 84, 2.2, white, ink)
+        mid(x + 46, y + 65, "BACK", 8)
+    if i == 2:
+        render(
+            group("RearShell", col=new) | group("RearInsert", -X * 24, mot),
+            x + 2,
+            y + 24,
+            92,
+            84,
+            (-0.81, 1, 0.55),
+            pad=1,
+        )
+    mid(x + 46, y + 120, t, 8.4)
+    mid(x + 46, y + 131, u, 7.8, ink, "R")
+P.at(y + 34).steps(
+    [
+        "Black marks are tape zones. Check real contact with the keel. Leave the wire opening clear.",
+        "Fit rear insert 12. Run the button leads through the rear opening before attaching the switch, or fix the "
+        "button outside.",
+        "Cell alarm and XT30 stay reachable. Cure before moving.",
+    ],
+    P.l + 326,
+)
+y += 146
+P = Panel(L, y, FULL, B - y, 3, "Calibrate on a stand", "LEVEL BODY, LINKS SUPPORTED, SETUP AS 9.1", "usb bench open")
+rows = [["PORT", "JOINT", "KEY", "SIGN*", "FINAL ±", "MID µs", "µs / °", "OK"]]
+for i, r0 in enumerate(sv):
+    rows.append(
+        [
+            f"J{i + 10}",
+            r0["corner"] + " " + r0["axis"],
+            r0["key"],
+            "+" if r0["assumed_sign"] == "1" else "−",
+            "",
+            "",
+            "",
+            "",
+        ]
+    )
+cols = [0, 0.12, 0.25, 0.35, 0.46, 0.62, 0.78, 0.93]
+tw, th = 312, 27
+P.at(y + 26).table(cols, rows, P.l, tw, th, 9, (0, 1, 2))
+for i in range(12):
+    yy = y + 26 + th * (i + 1)
+    for k, (key, label) in enumerate(
+        [
+            ("sign", "Final sign (+ or -)"),
+            ("mid", "Midpoint in microseconds"),
+            ("scale", "Microseconds per degree"),
+            ("passed", "Calibration checked"),
+        ]
+    ):
+        x = P.l + tw * cols[4 + k]
+        if k < 3:
+            box(x + 2, yy + 3, tw * 0.16 - 6, th - 6, white)
+            frame(x + 2, yy + 3, tw * 0.16 - 6, th - 6, steel, 0.6)
+            field(x + 3, yy + 3.6, tw * 0.16 - 8, th - 7, f"J{i + 10}_{key}", f"J{i + 10} {label}")
+        else:
+            box(x + 4, yy + 8, 11, 11, white)
+            frame(x + 4, yy + 8, 11, 11, ink, 0.9)
+            field(x + 4.5, yy + 8.5, 10, 10, f"J{i + 10}_{key}", f"J{i + 10} {label}", True)
+x = P.l + tw + 10
+keys(x, y + 27, [("x", "Off"), ("Key", "Select"), ("=", "Centre"), ("+", "+2°"), ("−", "−2°"), ("x", "Off")], 27, 11, 20)
+P.at(y + 76).steps(
+    [
+        "One key at a time. Check **+** against {12.4}. If reversed, change that signum entry.",
+        "Power off, index the horn to the nearest tooth, inspect the hardware.",
+        "Adjust mid in small steps until the leg matches {12.3}.",
+        "New scaleUS = old scaleUS × commanded ÷ measured travel. A 6° jog that measures 5° gives "
+        "10 × 6/5 = 12 µs/°.",
+        "Check both limits: mid + signum × (limit − home) × scaleUS. Stay inside 1000–2000 µs and the real free travel.",
+        "Reflash after edits and repeat the checks.",
+    ],
+    x,
+)
+P.say(
+    "* Starting signum. Start with mid = 1500 µs, scaleUS = 10 µs/°. Arrays run J10 to J21. Edit "
+    "firmware/sarama/sarama.ino.",
+    x,
+)
+P.warn(
+    "No battery. Servo supply off while flashing. Keep both flags false. Never trim a joint past a hard stop. "
+    "Support the body before **x**.",
+    x,
+)
+end()
+
+# 15 -----------------------------------------------------------------------------------------
+start(15, "First stand, first walk, covers", "COMMISSIONING   /   ENCLOSURE")
+P = Panel(L, T, FULL, 232, 1, "Stand and walk in the air", "SETUP AS 9.1", "usb bench open")
+S = group(
+    [k for k in robot if k != "Hood" and not k.endswith(("Cowl", "Blade"))]
+)
+p = render(S, P.l + 4, P.top + 26, 250, 132, (0.12, -1, 0.16), pad=2)
+a, b = p((0, -38, -14))
+floor = P.top + 172
+box(a - 30, b + 2, 60, 6)
+box(a - 14, b + 8, 28, floor - b - 12, prev)
+frame(a - 14, b + 8, 28, floor - b - 12, ink, 0.8)
+box(a - 40, floor - 5, 80, 5)
+stroke(P.l, floor, P.l + 258, floor, ink, 1)
+call(P.l, floor - 8, a - 13, floor - 14, "Rigid stand")
+call(P.l + 256, floor - 8, *p((83, -61, -121)), "Feet free", "right")
+keys(
+    P.l + 2,
+    P.top + 184,
+    [("x", "Off"), ("s", "Stand"), ("1 s", "Wait"), ("p", "Body orbit"), ("3 s", "Back to stand"), ("x", "Off")],
+    34,
+    10.5,
+    20,
+)
+P.at(P.top + 36).steps(
+    [
+        "All 12 checks passed? Set CALIBRATED=true. Leave TINY_HOP=false. Reflash on USB only, JP1 off.",
+        "Support the body, all legs free. Enable the fused bench supply.",
+        "Send **s** only when clear. All joints drive straight to home. Check symmetry and rail voltage.",
+        "Wait at least 1 s in stand. Send **p** to test body motion. Repeat with **w**.",
+        "Check current, ripple, cables, IMU, heat and any resets.",
+    ],
+    P.l + 270,
+)
+P.warn("Stop at once if a joint binds. Stand times out after 15 s. The body can fall when PWM stops.", P.l + 270)
+y = T + 238
+P = Panel(L, y, FULL, 118, 2, "Walk on a level mat, slack tether", "KEEP 1.5 m CLEAR", "pack fit")
+P.steps(
+    [
+        "Bench run passed? Remove USB and bench power. Fit JP1. Check pack polarity, 5 A fuse and cell alarm.",
+        "Connect the 2S pack. Boot level and still.",
+        "Tap and release J4 to stand. Wait 1 s. Tap again for the best slow preset. A press during motion stops pulses.",
+    ],
+    P.l,
+    262,
+)
+P.at(y + 31).steps(
+    [
+        "Support the body before disconnecting. Disconnect before fitting covers, then check motion again.",
+        "Use fast modes only after repeated stable slow trials and load measurements.",
+    ],
+    P.l + 276,
+    first=4,
+)
+P.warn(
+    "A press while standing can start motion. Keep the fused disconnect within reach. Never rely on software alone.",
+    P.l + 276,
+)
+y += 124
+P = Panel(L, y, FULL, B - y, 3, "Fit covers, check clearance", "REMOVABLE BONDING", "off")
+S = (
+    group(list(robot), col=GHOST)
+    | group("Hood", Z * 60, new)
+    | group("RearBlade", (0, -45, 0), new)
+    | group("FrontBlade", (0, 45, 0), new)
+)
+for f in legs:
+    S.update(group(f + "Cowl", (0, 48 if f[1] == "L" else -48, 0), new))
+render(
+    S,
+    P.l,
+    y + 22,
+    312,
+    282,
+    (0.52, -1, 0.5),
+    {
+        "Hood": "08",
+        "RearBlade": "09",
+        "FRCowl": "06",
+        "RRCowl": "06",
+    },
+    [(Z * 80, Z * 43), ((77, -94, -9), (77, -69, -9)), ((-87, -94, -9), (-87, -69, -9))],
+    18,
+)
+for i, (name, thick, qty, s_) in enumerate(
+    [
+        ("06 cowl", "0.5 foam on both rails", "×4", "Clear of screws and slots."),
+        ("08 hood", "0.5 tape on the two rail lips", "×1", "Vents, antenna, USB stay open."),
+        ("09 blade", "0.30 tape on the lower side walls", "×2", "Clear of wires and openings."),
+    ]
+):
+    x, yy = P.l + 326, y + 34 + 66 * i
+    box(x, yy, 74, 9, new, 3)
+    frame(x, yy, 74, 9, ink, 0.8, 3)
+    box(x, yy + 24, 74, 10, light)
+    frame(x, yy + 24, 74, 10, ink, 0.8)
+    if i == 0:
+        for j in (12, 50):
+            box(x + j, yy + 15, 12, 9, light)
+            frame(x + j, yy + 15, 12, 9, ink, 0.8)
+            box(x + j, yy + 9, 12, 6)
+    else:
+        for j in (8, 50):
+            box(x + j, yy + 9, 16, 15)
+    callout(x + 84, yy + 4, name, "left")
+    txt(P.r, yy + 7, qty, 9, "B", ink, "right")
+    txt(x + 84, yy + 21, thick, 8, "B")
+    txt(x + 84, yy + 32, s_, 8)
+    if i:
+        stroke(x, yy - 16, P.r, yy - 16, line)
+P.at(y + 244).say(
+    "Let adhesive cure fully. Repeat the suspended clearance check, then a slow walk. Recheck every screw after the "
+    "first run and the first hour. The roll ear and horn screws and the lower hip and knee ear screws sit behind the next link, so take it off to reach them. White lines at the carrier corners or keel servo screws mean a crack: stop.",
+    P.l + 326,
+)
+P.at(y + 326).warn(
+    "No glue on service screws, joints, battery, electronics or optical windows. Take the hood off for service. Before "
+    "each closure inspect IMU, antenna and plug clearance. Keep inspection and charging access."
+)
+end()
+
+# 16 -----------------------------------------------------------------------------------------
+start(16, "Learn, commands, faults", "OPERATION   /   SERVICE")
+P = Panel(L, T, FULL, 200, 1, "Set up a floor-learning lane", "SIX SLOW PRESETS SCORED ON DISTANCE, TILT, YAW")
+x, y = P.l, P.top + 26
+frame(x, y, P.w - 14, 88, ink, 0.8)
+render(robot, x + 14, y + 12, 118, 64, (0, 0, 1), pad=0, pixels=4.2)
+wall = P.r - 22
+box(wall, y + 4, 9, 80)
+stroke(x + 130, y + 6, x + 130, y + 82, ink, 1.2, (4, 2))
+dim((x + 130, y + 20), (wall, y + 20), "750–1,150 from the optics", -4, 8.6)
+arrow((x + 142, y + 46), (x + 270, y + 46), None, 2)
+mid(x + 330, y + 49, "Start near 950 mm", 10)
+mid(x + 130, y + 99, "Start mark", 8)
+mid(wall - 6, y + 99, "Matte wall", 8)
+P.at(P.top + 140).steps(
+    [
+        "Straight, level lane with a clear retreat. Verify the range with a ruler. Same surface, light and sensor "
+        "height every time.",
+        "Start square to the wall. It needs five fresh readings within 38 mm. Tether slack, disconnect within reach.",
+    ],
+    P.l,
+    262,
+)
+P.at(P.top + 140).warn(
+    "Use a broad matte target. Glass and dark objects can read wrong. Watch the robot throughout. The range sensor "
+    "cannot guarantee a stop.",
+    P.l + 278,
+)
+P.say("The ESP32 does the scoring. Run one supervised trial at a time.", P.l + 278)
+y = T + 206
+P = Panel(L, y, FULL, 140, 2, "Run one trial with J4", "ABOUT 4 s", "pack fit")
+for i, (a, b) in enumerate(
+    [
+        ("Tap", "stand"),
+        ("Wait", "1 second"),
+        ("Hold ≥0.9 s", "release to learn"),
+        ("Walk", "3 seconds"),
+        ("Settle", "≈1 second"),
+    ]
+):
+    xx = P.l + i * 110
+    tile(xx, y + 26, 96, 30, a, b, ink if i == 2 else white, 9.4)
+    frame(xx, y + 26, 96, 30, ink, 1, 2)
+    if i:
+        arrow((xx - 13, y + 41), (xx - 1, y + 41), None, 1.3)
+P.at(y + 74).steps(
+    [
+        "In stand a short tap runs the best preset so far. During motion a press stops PWM.",
+        "Disconnect before repositioning the robot. Repeat from the same mark with cooling breaks.",
+        "Compare the best preset after 18–30 accepted trials.",
+    ],
+    P.l,
+    262,
+)
+P.at(y + 74).steps(
+    [
+        "Read saved counts with **?** on USB only.",
+        "A stale or invalid range, too much yaw or an interrupted trial can block an update.",
+        "**~** clears the history. Send it only to reset scores on purpose.",
+    ],
+    P.l + 276,
+    first=4,
+)
+y += 146
+P = Panel(L, y, FULL, 162, 3, "Serial keys", "115200 BAUD, CASE-SENSITIVE, SETUP AS 9.1")
+P.at(y + 24).table(
+    [0, 0.13, 0.5, 0.63],
+    [
+        ["KEY", "ACTION", "KEY", "ACTION"],
+        ["x  or  !", "Stop pulses", "?", "Read sensors and scores"],
+        ["s", "Stand at neutral", "p", "Body orbit and squat"],
+        ["w  /  b", "Walk forward / reverse", "l  /  r", "Turn left / right"],
+        ["j  /  k", "Step left / right", "q  /  e", "Lean left / right"],
+        ["f  /  v", "Fast trot / moving slalom", "a  /  u", "Train once / use best"],
+        ["0–9, A, B", "Jog channel, from off", "+  /  -  /  =", "Step up / down / centre"],
+        ["~", "Erase learning, while off", "h", "Disabled. Leave it off."],
+    ],
+    h=13.2,
+    size=8.3,
+    bold=(0, 2),
+)
+P.y -= 1
+P.say(
+    "Start from PWM off. For a gait send **s**, wait 1 s, then the key. It runs about 3 s, wait for stand before the "
+    "next. Fast modes return to stand near 12° of sensed tilt. Support the robot before PWM stops.",
+    size=8,
+)
+y += 168
+P = Panel(L, y, FULL, B - y, 4, "If a check fails", "REMOVE POWER BEFORE REWIRING")
+P.at(y + 24).table(
+    [0, 0.21, 0.8],
+    [
+        ["SYMPTOM", "CHECK FIRST", "SEE"],
+        ["No serial output", "USB data cable, correct port, 115200 baud, EN reset.", "{8.2}"],
+        ["IMU 0 or tilt fault", "Level boot, J3, AD0 low, 0x68, axis alignment.", "{7.2} {13.3}"],
+        ["ToF 0 or range −1", "3V3, J2 order, 0x29, liner, five stable samples.", "{6.1} {16.1}"],
+        [
+            "Jitter, sensor errors",
+            "I²C rise time ≤300 ns at 400 kHz. Move motor leads away.",
+            "{5.3} {13.4}",
+        ],
+        ["No movement", "Servo rail, PWM flag, calibration lock, key.", "{7.4} {8.3} {9.1}"],
+        ["Wrong motion", "Corner, plug orientation, signum.", "{8.3} {14.3}"],
+        ["Buzzing or binding", "Unplug. Horn index, screws, cable loops.", "{9.3} {10.1} {12.3}"],
+        ["Brownout or hot part", "Remove load. J1, grounds, regulator, fuse.", "{7.4} {15.1}"],
+        ["Scores do not persist", "Trial validity, serial flash-save warnings.", "{16.2}"],
+    ],
+    h=16.4,
+    size=8.5,
+)
+P.y += 1
+P.warn(
+    "Stop for heat, odour, a swollen cell, damage or a voltage alarm. Never defeat the 5 A fuse. Disconnect and inspect "
+    "before restarting."
+)
+end()
 c.save()
+json.dump(fields, open("build/fields.json", "w"))

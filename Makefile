@@ -33,6 +33,7 @@ fit: prepare
 	$(PY) cad/fit.py > reports/fit.txt
 	$(PY) cad/stepcheck.py > reports/step.txt
 	$(PY) cad/clearance.py > reports/clearance.txt
+	$(PY) cad/hardware.py > reports/hardware.txt
 drc: prepare
 	$(PY) tools/boards.py --check
 boards: prepare
@@ -55,6 +56,7 @@ docs: prepare
 	$(PY) tools/manual.py
 	$(PY) tools/forms.py
 	$(PY) tools/sheets.py
+	$(PY) tools/preview.py
 	$(PY) tests/documents.py
 firmware:
 	$(PY) -m platformio run -d firmware -j 2
