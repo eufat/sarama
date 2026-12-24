@@ -11,8 +11,10 @@ test:
 	build/tracking
 control:
 	pio run -d firmware -e control
-vision:
+vision: build/model-tools/yaml/__init__.py
 	pio run -d firmware/vision -e vision
+build/model-tools/yaml/__init__.py:
+	python3 -m pip install --target build/model-tools PyYAML==6.0.3
 firmware: control vision
 cad: $(addprefix print/,deck.stl coupon.stl carrier.stl carrier_mirror.stl thigh.stl shin.stl)
 print/%.stl: cad/frame.scad

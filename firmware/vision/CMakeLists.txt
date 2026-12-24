@@ -1,5 +1,9 @@
 cmake_minimum_required(VERSION 3.16)
 include($ENV{IDF_PATH}/tools/cmake/project.cmake)
+# ESP-DL runs the generator with PlatformIO's isolated IDF interpreter.
+if(EXISTS "${CMAKE_SOURCE_DIR}/../../build/model-tools/yaml")
+  set(ENV{PYTHONPATH} "${CMAKE_SOURCE_DIR}/../../build/model-tools")
+endif()
 project(sarama_vision)
 if(CMAKE_BINARY_DIR MATCHES "/[.]pio/")
   idf_build_get_property(python PYTHON)
