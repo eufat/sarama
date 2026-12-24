@@ -75,6 +75,18 @@ for ks, qs in [
     a = manager([k for k in G2 if any(k.startswith(h) for h in ks)])
     b = manager([k for k in G2 if any(k.startswith(h) for h in qs)])
     print(ks, qs, a.min_distance_other(b, return_names=True))
+# Nearest foreign part to each front lead and to the IMU. Intended contacts are left out.
+for k, own in [
+    ("lead_nose", ["Main_J2", "wire"]),
+    ("lead_camera", ["Main_J5"]),
+    ("lead_5V", ["BoardA_plug0"]),
+    ("lead_GND", ["BoardA_plug1"]),
+    ("lead_RX", ["BoardA_plug2"]),
+    ("lead_TX", ["BoardA_plug3"]),
+    ("Main_GY521", ["Main_IMU"]),
+]:
+    b = manager([n for n in G2 if n != k and not n.startswith(("lead_", *own))])
+    print(k, "nearest", manager([k]).min_distance_other(b, return_names=True))
 fixed = manager([k for k in G2 if groups[k] == "base"])
 pcbs = manager(M)
 # Use original board check set plus intermediate joint positions. Log closest approach and worst pair per combination.

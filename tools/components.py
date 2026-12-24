@@ -35,10 +35,11 @@ for B, dx, dy in [("Main", 38, 30.5), ("Nose", 7, 11)]:
         )
         check("J1", None, "VBAT GND")
         check("JP1", None, "V5 DEV5")
-        for j in ["J2", "J3"]:
-            check(j, None, "3V3 GND SCL SDA")
+        check("J2", None, "3V3 GND SCL SDA")
+        # GY-521 header order. AD0 is tied low on the board, so the address stays 0x68.
+        check("J3", None, "3V3 GND SCL SDA - - GND -")
         check("J4", None, "BTN GND")
-        check("J5", None, "DEV5 GND TXB RXB")
+        check("J5", None, "DEV5 GND TXB RXB GND")
         check("R1", "2k2", "SCL 3V3")
         check("R2", "2k2", "SDA 3V3")
         check("R3", "10k", "3V3 BTN")

@@ -6,9 +6,9 @@ Main,C10 to C40,4,"470 uF 16 V low ESR radial, 8 mm diameter, 3.5 mm pitch, up t
 Main,JP1,1,2.54 mm straight 1x2 male header with removable shunt rated >=1 A,manual
 Main,J1,1,"20 AWG logic pair from the pack side of the servo converter, external inline 2 A fuse, strain relief.",harness
 Main,J6 to J9,4,"18 AWG 6 V pair from the servo converter to each leg cluster, external 7.5 A fuse in each positive lead.",harness
-Main,J3,1,"GY-521 with verified 3.3 V supply and logic. Connect VCC GND SCL SDA, strap AD0 to GND on module. Lies under A1.",manual
-Main,J4,1,Normally open pushbutton with 2 wires to BTN and GND.,manual
-Main + Board A,J5,1,"1x4 male header and 4 wires <=150 mm to camera board A: DEV5 to 5V, GND, TXB to GPIO42, RXB to GPIO1.",harness
-Main + Nose,J2 to J1,1,"4 separate 26-28 AWG flexible wires <=150 mm. Main pitch 2.54 mm, nose pitch 2.00 mm. Bare wire ends.",harness
+Main,J3,1,"GY-521 with verified 3.3 V supply and logic, soldered flat on a 1x8 header, chip side up, VCC on pin 1. Board ties AD0 to GND. Lies under A1.",manual
+Main,J4,1,"2.54 mm 1x2 male header. Normally open pushbutton on a 2-way plug lead, 200 mm.",manual
+Main + Board A,J5,1,"JST B5B-XH-A header and one XH 5-way lead 200 mm long, cut to about 120 mm. Contacts 1 to 4 end in crimped 2.54 mm single sockets on board A: DEV5 to 5V, GND to GND, TXB to GPIO42, RXB to GPIO1. Contact 5 stays empty.",harness
+Main + Nose,J2 to J1,1,"JST B4B-XH-A header and one XH 4-way lead 200 mm long, 26-28 AWG. Modelled route 143 mm. Bare ends soldered to Nose J1, 2.00 mm pitch, in the order 3V3, GND, SCL, SDA.",harness
 Main,H1-H4,4,"M2 x 8 screws for keel posts, head <=3.8 mm, no large washers.",manual
-Main + Nose,Mounts,1,Rigid 3 mm insulating IMU spacer and thin dielectric tape. Nose adhesive strips 0.25 mm. 2.5 mm foam behind board A.,manual
+Main + Nose,Mounts,1,2.5 mm insulating strip under the free IMU edge. Nose adhesive strips 0.25 mm. 2.5 mm foam behind board A, 0.5 mm foam on the four clamp posts of part 11.,manual

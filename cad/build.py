@@ -203,8 +203,9 @@ LENS = 29.6  # camera axis height
 PODZ = 11.5  # centre height
 pod = block(0, PODZ, POD / 2, 33, 62, POD, 4)
 pod = pod.cut(block(0, PODZ, POD / 2, 29.4, 58, POD + 4, 1))
-# Cross bar behind camera board A. A foam pad and one tie hold the board on it.
-# The bar passes behind the header pins, the boss between the two rows.
+# Cross bar behind camera board A. The board rests on its foam pad. Part 11 clamps it from the front.
+# The bar passes behind the header pins, the boss between the two rows. A tie through the
+# slots anchors both leads.
 bar = block(0, 6, 7, 31, 10, 3.6).fuse(block(0, 6, 12, 20, 10, 10))
 for n in [-1, 1]:
     bar = bar.cut(slot(n * 8, 4, n * 8, 8, 1.6, 40, 0))
@@ -213,9 +214,16 @@ pod = pod.fuse(bar)
 pod = pod.cut(block(0, PODZ - 31, 21, 24, 12, 16, 3))
 lid = bevel(block(0, PODZ, 1.25, 32, 61, 2.5, 3.5), 1.3)
 front = lid.cut(block(0, -6, 1, 10.6, 13.6, 8, 2.2))
-# Camera window above the range sensor. Aim and focus before the tie is tightened.
+# Camera window above the range sensor
 front = front.cut(cyl(0, LENS, 1, 10.5, 12))
 front = front.cut(c.Solid.makeCone(5.25, 7.2, 1.95, (0, LENS, 0.56)))
+# Four posts press board A onto its rear pad: the lower pair on the USB shells, the upper pair on
+# the module shield beside the camera ribbon. Each carries 0.5 mm foam.
+POST = 9
+for y, z in [(8, -14.5), (6.7, 19)]:
+    for n in [-1, 1]:
+        front = front.fuse(block(n * y, z, -POST / 2 + 0.5, 4.4, 4.4, POST + 1))
+front = front.clean()
 rear = lid.cut(block(0, PODZ, 1, 16, 28, 8, 4))
 
 
@@ -335,7 +343,7 @@ parts = {
     "08_hood": (rot(hood, 180), 1),
     "09_blade": (rot(blade, 90), 2),
     "10_ends": (rot(pod, 180), 2),
-    "11_sensor_mount": (front, 1),
+    "11_sensor_mount": (rot(front, 180), 1),
     "12_tail": (rear, 1),
 }
 report = {}
@@ -544,8 +552,10 @@ for name in ["Main", "Nose"]:
             block("WROOM", 0, -16, 18, 25.5, 14.24, 17.45, "B3BEC4")
             for i in [-1, 1]:
                 block("USB" + str(i), i * 6.6, 25.8, 9, 7.4, 14.24, 17.45, "B3BEC4")
-            block("IMUspacer", 0, 16.5, 10, 18, 1.6, 4.6)
-            block("GY521", 0, 16.5, 16, 22, 4.6, 8.4, "176FA7")
+            # GY-521 soldered flat on its own 8-pin header. X points away from the pins, Y toward VCC.
+            block("IMUpins", -6.7, 16.5, 2.54, 20.3, 1.6, 4.1)
+            block("IMUspacer", 5.2, 16.5, 3, 16, 1.6, 4.1)
+            block("GY521", 0.25, 16.5, 16.4, 21.2, 4.1, 7.2, "176FA7")
             for i, (u, v, d) in enumerate(data["holes"]):
                 # clearance for M2 heads. M2 x 8, underside of head on FR4
                 add("screw" + str(i), cq.Solid.makeCylinder(1.9, 1.7, (u, -v, 1.6)), "808080")
@@ -554,12 +564,14 @@ for name in ["Main", "Nose"]:
             add(r, cq.Solid.makeCylinder(4, 12, (x, -y, 1.6)), "2A3B52")
             continue
         if r.startswith("J"):
-            if name == "Main" and (r == "JP1" or int(r[1:]) >= 10 or r in ("J2", "J5")):
+            if name == "Main" and (r == "JP1" or int(r[1:]) >= 10 or r in ("J2", "J4", "J5")):
                 if r == "JP1":
-                    block(r, x + 1.27, y, 5.1, 2.54, 1.6, 11.6, "9C4F21")
-                elif len(p["pads"]) == 4:
-                    if r == "J5":
-                        block(r, x + 3.81, y, 10.2, 2.54, 1.6, 16.1)
+                    block(r, x - 1.27, y, 5.1, 2.54, 1.6, 11.6, "9C4F21")
+                elif typ.startswith("JST_XH"):  # with its plug, 9.8 high when mated
+                    n = len(p["pads"])
+                    block(r, x + 0.525, y - 1.25 * (n - 1), 5.75, 2.5 * n + 2.4, 1.6, 11.4)
+                elif r == "J4":
+                    block(r, x, y - 1.27, 2.54, 5.1, 1.6, 16.1)
                 else:
                     block(r, x, y + (p["pads"][2][1] - y) / 2, 2.52, 7.6, 1.6, 16.1)
             continue
@@ -633,6 +645,43 @@ for k, pos, dims in [
 ]:
     addmesh(k, box(pos, dims))
 addmesh("BoardA_Lens", pin(np.array([94.9, 0, LENS]), np.array([1.0, 0, 0]), 0.01, 3.6, 4))
+for i, z in enumerate([-14.5, 19]):
+    for n in [-1, 1]:
+        y = [8, 6.7][i] * n
+        addmesh(f"BoardA_foam{2 * i + (n > 0)}", box([90.76, y, z], [0.46, 4.4, 4.4]))
+# Crimped single sockets on the four used pins, 14 mm long behind the pin spacer
+for i, (y, z) in enumerate([(-12.7, -15.63), (12.7, -15.63), (12.7, 27.55), (12.7, 22.47)]):
+    addmesh(f"BoardA_plug{i}", box([76.2, y, z], [14, 2.5, 2.5]))
+
+
+def lead(k, r, *points):
+    """One lead as capsules along its route. Prints the length to buy."""
+    q = np.array(points, float)
+    n = np.linalg.norm(np.diff(q, axis=0), axis=1)
+    m = [tr.creation.cylinder(segment=q[i : i + 2], radius=r, sections=16) for i in range(len(n))]
+    m += [tr.creation.icosphere(2, r).apply_translation(v) for v in q[1:-1]]
+    addmesh(k, tr.util.concatenate(m))
+    print("lead", k, round(n.sum()), "mm nominal route")
+
+
+# Leads pass from the shell through the front keel window, over the pack and up in front of Main.
+lead(
+    "lead_nose", 1.6,
+    (99.6, 0, -10.45), (95.6, -4, -9), (94.6, -12.3, -4), (94.6, -12.3, 34), (91, -12, 37.2),
+    (74, -12, 37.2), (69, -8.5, 28), (56, -6, 27), (46, -4, 38), (41, -1.5, 47), (28, 0, 48.6), (26.1, 0, 44.6),
+)  # fmt: skip
+lead(
+    "lead_camera", 1.9,
+    (68, 9, 25), (56, 4, 26), (47, 4, 38), (42.5, 2.5, 47), (36.5, 0, 48.8), (34.1, 0, 44.7),
+)  # fmt: skip
+# Single wires from the crimped sockets to the bundle
+for k, *q in [
+    ("5V", (69, -12.7, -15.6), (67.6, -11, -12), (67.6, 6, 20), (68, 9, 25)),
+    ("GND", (69, 12.7, -15.6), (67.6, 11.5, -12), (67.6, 9, 20), (68, 9, 25)),
+    ("RX", (69, 12.7, 27.5), (68, 9, 25)),
+    ("TX", (69, 12.7, 22.5), (68, 9, 25)),
+]:
+    lead("lead_" + k, 0.65, *q)
 # 4 sensor lead barrels from the outer board inward to the pod cavity
 for i in [-3, -1, 1, 3]:
     at = np.array([EAR_A + 2 + POD + 2.75, i, -10.45])
@@ -699,6 +748,13 @@ palette = {
     "Lens": "14181D",
     "pins": "212933",
     "foam": "20242B",
+    "plug": "14181D",
+    "nose": "3D9BE0",
+    "camera": "E06A3D",
+    "5V": "C8352B",
+    "GND": "30353B",
+    "RX": "E0C23D",
+    "TX": "4FA36A",
 }
 for key, m in G2.items():
     if key in M or key not in G or key in ["Keel", "FrontShell", "RearShell", "FrontInsert"]:
