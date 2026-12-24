@@ -26,7 +26,7 @@ print(
 )
 with TemporaryDirectory() as d:
     for i, (k, o) in enumerate(zip(keys, solids)):
-        obj = o.translate((0, -80 * (i + 1), 0))
+        obj = o.translate((0, -200 * (i + 1), 0))
         assert obj.isValid()
         st = "print/" + k + ".stl"
         other = d + "/" + k + ".stl"

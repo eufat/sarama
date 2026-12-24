@@ -1,11 +1,14 @@
 ﻿Board,Ref,Qty,Part,Category
-Main,A1,1,"38-pin ESP32 DevKitC V4 ESP32-WROOM-32D/E. Male 2.54 pitch x 19 each side, 25.40 row separation.",manual
-Main,A1 sockets,2,"1x19 socket strip, 2.54 mm pitch, ~8.5 mm housing, tin, mates 0.64 mm square",manual
-Main,J10 to J21,6,2x3 straight male headers 2.54 mm. Each takes two JR-style plugs. A 2x18 breakaway strip can be split.,manual
+Main,A1,1,"Control board B: ESP32-S3-CAM N16R8, Freenove S3 WROOM pin map, camera unplugged. Male 2.54 pitch x 20 each side, 25.40 row separation.",manual
+Main,A1 sockets,2,"1x20 socket strip, 2.54 mm pitch, ~8.5 mm housing, tin, mates 0.64 mm square",manual
+Main,J10 to J21,4,3x3 straight male headers 2.54 mm. Each takes three JR-style plugs side by side. 1x3 strips also fit.,manual
+Main,C10 to C40,4,"470 uF 16 V low ESR radial, 8 mm diameter, 3.5 mm pitch, up to 12 mm high. One at each leg feed.",manual
 Main,JP1,1,2.54 mm straight 1x2 male header with removable shunt rated >=1 A,manual
-Main,J1,1,"18 AWG polarized XT30 lead, external inline 5 A fuse at pack, strain relief. Add insulated 220 uF 16 V low ESR input capacitor on short pigtail + to fused VBAT.",harness
-Main,J3,1,"GY-521 with verified 3.3 V supply and logic. Connect VCC GND SCL SDA, strap AD0 to GND on module.",manual
+Main,J1,1,"20 AWG logic pair from the pack side of the servo converter, external inline 2 A fuse, strain relief.",harness
+Main,J6 to J9,4,"18 AWG 6 V pair from the servo converter to each leg cluster, external 7.5 A fuse in each positive lead.",harness
+Main,J3,1,"GY-521 with verified 3.3 V supply and logic. Connect VCC GND SCL SDA, strap AD0 to GND on module. Lies under A1.",manual
 Main,J4,1,Normally open pushbutton with 2 wires to BTN and GND.,manual
-Main + Nose,J2 to J1,1,"4 separate 26–28 AWG flexible wires <=100 mm. Main pitch 2.54 mm, nose pitch 2.00 mm. Bare wire ends.",harness
+Main + Board A,J5,1,"1x4 male header and 4 wires <=150 mm to camera board A: DEV5 to 5V, GND, TXB to GPIO42, RXB to GPIO1.",harness
+Main + Nose,J2 to J1,1,"4 separate 26-28 AWG flexible wires <=150 mm. Main pitch 2.54 mm, nose pitch 2.00 mm. Bare wire ends.",harness
 Main,H1-H4,4,"M2 x 8 screws for keel posts, head <=3.8 mm, no large washers.",manual
-Main + Nose,Mounts,1,Rigid 3 mm insulating IMU spacer and thin dielectric tape. Nose adhesive strips 0.25 mm.,manual
+Main + Nose,Mounts,1,Rigid 3 mm insulating IMU spacer and thin dielectric tape. Nose adhesive strips 0.25 mm. 2.5 mm foam behind board A.,manual

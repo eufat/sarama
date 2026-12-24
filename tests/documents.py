@@ -48,7 +48,7 @@ for path in pdfs:
                 if e[0] == "l"
             ]
             assert sizes.count(50) == (2 if n == 4 else 1)
-            assert {24, 70} <= set(sizes) if n == 4 else {62, 65} <= set(sizes)
+            assert {36.6, 54.6} <= set(sizes) if n == 4 else {74.4, 78} <= set(sizes)
     if manual:
         # Every sheet and every panel has a bookmark. Every link lands on the panel it names.
         toc = doc.get_toc(simple=False)

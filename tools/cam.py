@@ -7,6 +7,9 @@ from scipy.sparse.csgraph import connected_components, laplacian
 import shapely as sh
 
 
+STALL, LOGIC = 2.5, 1.0
+
+
 def solve(pads, drills, board, step, net, allrefs):
     areas = [sh.unary_union([g for n, g in layer if n == net]) for layer in board.values()]
     rs = 0.01724 / 35  # ohm per square
@@ -39,34 +42,30 @@ def solve(pads, drills, board, step, net, allrefs):
             d = drills[pt][0]
             edge(np.array([node(pt)]), np.array([node(pt, 1)]), 0.01724 * 1.6 / (np.pi * d * 20))
     I = np.zeros(g.sum())
-    # 0.75 A per pair, 0.4 A logic. 7.4 V 85 percent.
-    for j in range(1, 8):
-        load = 0.75 if j < 7 else 0.4
-        feed = load * 5 / (7.4 * 0.85)
-        pin = f"U{j}."
-        if net == "GND":
-            I[node(refs[pin + "4"])] += feed - load
-            R = [
-                r
-                for r in refs
-                if r.startswith("J")
-                and r.endswith(".3")
-                and int(r[1:-2]) >= 10
-                and ("V" + str(j)) == allrefs[r[:-1] + "2"]
-            ]
-            if j == 7:
-                R = ["A1.14", "A1.20", "A1.26"]
-            assert len(R) == (2 if j < 7 else 3)
-            for r in R:
-                I[node(refs[r])] += load / len(R)
-        else:
-            I[node(refs[pin + "3"])] += feed
-    ground = node(refs["J1.2" if net == "GND" else "J1.1"])
+    # Worst case: three stalled servos per leg at 2.5 A. 1 A logic for both S3 boards. 7.4 V 85 percent.
+    feed = LOGIC * 5 / (7.4 * 0.85)
+    if net == "GND":
+        I[node(refs["U5.4"])] += feed - LOGIC
+        for r in ["A1.40", "J5.2"]:
+            I[node(refs[r])] += LOGIC / 2
+        for j in range(10, 22):
+            I[node(refs[f"J{j}.3"])] += STALL
+    elif net == "VBAT":
+        I[node(refs["U5.3"])] += feed
+    else:
+        R = [r for r in refs if r.endswith(".2") and r[0] == "J" and int(r[1:-2]) >= 10]
+        assert len(R) == 3
+        for r in R:
+            I[node(refs[r])] += STALL
+    # Each fused leg pair and the logic pair leave the board separately and join at the external star.
+    source = {"VBAT": ["J1.1"], "GND": ["J1.2", "J6.2", "J7.2", "J8.2", "J9.2"]}
+    ground = [node(refs[r]) for r in source.get(net) or ["J" + str(5 + int(net[1:])) + ".1"]]
     A, B, V = [np.concatenate(w) for w in zip(*edges)]
     W = sp.coo_matrix((V, (A, B)), shape=(len(I), len(I))).tocsr()
     W = W + W.T
     cc, lab = connected_components(W, directed=False)
-    sel = lab == lab[ground]
+    sel = lab == lab[ground[0]]
+    assert (lab[ground] == lab[ground[0]]).all()
     assert not np.any(I[~sel])
     sel[ground] = False
     L = laplacian(W).tocsr()[sel][:, sel]
@@ -86,12 +85,12 @@ def solve(pads, drills, board, step, net, allrefs):
         "copper loss mW",
         round(1000 * I @ U, 3),
     )
-    print("mV relative to battery connector (VBAT positive = drop)")
+    print("mV relative to the feed pads of this net (supply nets positive = drop)")
     print(
         " ".join(
             f"{r}={1000*U[node(pt)]:.2f}"
             for r, pt in refs.items()
-            if r.startswith(("J", "A", "U")) and not r.endswith(".2") or r in ["J2.2", "J3.2"]
+            if r.startswith(("J", "A", "U"))
         )
     )
 
@@ -374,12 +373,12 @@ def run(name):
                 sum(r[0] == n for r in d["via"]),
             ]
             wr.writerow(row)
-            if n in ["V1", "GND", "V7", "3V3", "VBAT", "SDA", "SCL", "DEV5", "IO27"]:
+            if n in ["GND", "V5", "3V3", "VBAT", "SDA", "SCL", "DEV5", "TXB", "RXB", "P0"]:
                 print(row)
 
     if name == "Main":
         # Measure sensitivity to the finite grid. This is a DC estimate only.
-        for net in ["VBAT", "GND"]:
+        for net in ["VBAT", "GND", "V1", "V2", "V3", "V4"]:
             for step in [0.20, 0.14]:
                 solve(pads, drills, board, step, net, netlist)
 

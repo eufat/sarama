@@ -15,7 +15,7 @@ function shader(type,src){let s=gl.createShader(type);gl.shaderSource(s,src);gl.
 shader(gl.VERTEX_SHADER,`#version 300 es
 in vec3 vert; uniform mat4 m;uniform vec3 eye,rt,up,ofs;uniform vec2 scale;uniform float shadow;
 out vec3 w;
-void main(){w=(m*vec4(vert,1.)).xyz+ofs;if(shadow>0.){w.xy+=vec2(-.11,.09)*w.z; w.z=.02;}vec3 p=w-vec3(0,0,75);gl_Position=vec4(vec2(dot(rt,p),dot(up,p))*scale,-dot(eye,p)/700.,1.);}`)
+void main(){w=(m*vec4(vert,1.)).xyz+ofs;if(shadow>0.){w.xy+=vec2(-.11,.09)*w.z; w.z=.02;}vec3 p=w-vec3(0,0,95);gl_Position=vec4(vec2(dot(rt,p),dot(up,p))*scale,-dot(eye,p)/700.,1.);}`)
 shader(gl.FRAGMENT_SHADER,`#version 300 es
 precision highp float;in vec3 w;uniform vec3 col;uniform float shadow;out vec4 frag;
 void main(){vec3 n=normalize(cross(dFdx(w),dFdy(w)));float l=.72+.35*dot(n,normalize(vec3(1.,-.6,1.6)))+.12*max(0.,n.z);frag=vec4(shadow>0.?col:col*l+.025,1.);}`)
@@ -43,7 +43,7 @@ separation.oninput=()=>render()
 stepList.onchange=stepChange
 let pick='',drawVersion=0
 const add=(a,b)=>a.map((x,i)=>x+b[i]),dot=(a,b)=>a.reduce((v,x,i)=>v+x*b[i],0)
-const corners=['FL','FR','RL','RR'],pins=[13,14,16,17,18,19,25,26,27,32,33,4]
+const corners=['FL','FR','RL','RR'],pins=[0,1,2,3,4,5,6,7,8,9,10,11]
 // Project displaced bounds first so the fitted and exploded views share a camera.
 function spread(w,h,rt,up){
  const group=focusPart.value, W=v.clientWidth,H=v.clientHeight,small=W<610, pad=small?84:142
@@ -53,7 +53,7 @@ function spread(w,h,rt,up){
   let leg=key.slice(0,2),li=corners.indexOf(leg),ft=leg[0]=='F'?1:-1,sd=leg[1]=='L'?1:-1,k=key.slice(2),ax='AHK'.indexOf(k[0]),i=3*li+ax
   let ofs=[0,0,0],label='',info=''
   let id=li>=0&&ax>=0&&k.endsWith('Servo')?leg+' '+k[0]+'  /  '+('0123456789AB'[i]):''
-  if(id)info=id+'   ·   GPIO '+pins[i]+'   ·   '+['Roll / foot out','Pitch / knee back','Knee / toe forward'][ax]+' on +'
+  if(id)info=id+'   ·   PCA9685 channel '+pins[i]+'   ·   '+['Roll / foot out','Pitch / knee back','Knee / toe forward'][ax]+' on +'
   const board=/^Main_/.test(key)
   if(mode===3){
    let st=steps[+stepList.value], entry=st.parts[key]
@@ -63,19 +63,20 @@ function spread(w,h,rt,up){
    label=st.labs[key]||''
   }else if(group=='body'){
    if(li>=0){
-    ofs=[ft*27,sd*56,-45]
+    ofs=[ft*27,sd*66,-52]
     if(k=='Thigh')label=leg+' leg'
-   }else if(board){ofs=[0,0,64];if(key=='Main_FR4')label='Main PCB'}
-   else if(/^Nose_/.test(key)){ofs=[81,0,0];if(key=='Nose_FR4')label='ToF sensor'}
+   }else if(board){ofs=[0,0,92];if(key=='Main_FR4')label='Main PCB'}
+   else if(/^Nose_/.test(key)){ofs=[122,0,0];if(key=='Nose_FR4')label='ToF sensor'}
+   else if(/^BoardA_/.test(key)){ofs=[70,0,0];if(key=='BoardA_PCB')label='Camera board A'}
    else {
-    const el={Hood:[0,0,122,'08 Hood'],Keel:[0,0,0,'01 Keel'],Battery:[0,0,33,'Pack'],FrontShell:[34,0,0,'10 Nose'],RearShell:[-34,0,0,'10 Rear'],FrontInsert:[62,0,0,'11 Mount'],RearInsert:[-62,0,0,'12 Tail'],FrontBlade:[0,35,9,'09 Blade'],RearBlade:[0,-35,9,'09 Blade']}[key]
+    const el={Hood:[0,0,132,'08 Hood'],Keel:[0,0,0,'01 Keel'],Battery:[0,0,44,'3S pack'],UBEC:[0,0,62,'6 V converter'],FrontShell:[34,0,0,'10 Nose'],RearShell:[-34,0,0,'10 Rear'],FrontInsert:[98,0,0,'11 Mount'],RearInsert:[-62,0,0,'12 Tail'],FrontBlade:[0,35,9,'09 Blade'],RearBlade:[0,-35,9,'09 Blade']}[key]
     if(!el)continue;ofs=el.slice(0,3);label=el[3]
    }
   }else if(group=='deck'){
    // Move the removable controller and sensor as rigid groups.
    if(!board)continue
-   ofs=[0,0,/^Main_(DevKitC|USB|WROOM)/.test(key)?52:/^Main_GY/.test(key)?28:key.startsWith('Main_screw')?18:0]
-   label=({Main_FR4:'Main PCB',Main_DevKitC:'ESP32',Main_GY521:'GY-521',Main_JP1:'JP1',Main_U7:'Logic 5V',Main_J10:'J10',Main_J16:'J16'})[key]||''
+   ofs=[0,0,/^Main_(S3CAM|USB|WROOM)/.test(key)?62:/^Main_(GY|IMU)/.test(key)?30:key.startsWith('Main_screw')?18:0]
+   label=({Main_FR4:'Main PCB',Main_S3CAM:'Control board B',Main_GY521:'GY-521',Main_U1:'PCA9685',Main_JP1:'JP1',Main_U5:'Logic 5V',Main_J10:'J10',Main_J16:'J16'})[key]||''
   }else if(group=='servo'){
    if(!id&&key!='Keel')continue
    if(id){ofs=[ft*18,sd*[0,30,50][ax],ax==0?27:0];label=id;col=[[.16,.5,.55],[.8,.52,.07],[.21,.3,.43]][ax]}
@@ -84,7 +85,7 @@ function spread(w,h,rt,up){
    label=id||({Carrier:((li==0||li==3)?'03':'04')+' Carrier',Thigh:'05 Thigh',Cowl:'06 Cowl',Shin:'07'+leg[1]+' Shin',Sole:'Tread',AHorn:'A Arm',HHorn:'H Arm',KHorn:'K Arm'}[k]||'')
    if(k.startsWith('A'))ofs=[ft*(k=='AHorn'?-21:k=='AHub'?6:-46),0,0]
    else if(k!='Carrier'){
-    let step=k=='Cowl'?120:k=='Thigh'?55:k=='Shin'||k=='Sole'?108:ax==1?(k=='HHorn'?39:k=='HHub'?60:19):(k=='KHorn'?92:k=='KHub'?113:72)
+    let step=k=='Cowl'?172:k=='Thigh'?78:k=='Shin'||k=='Sole'?154:ax==1?(k=='HHorn'?56:k=='HHub'?86:28):(k=='KHorn'?131:k=='KHub'?162:103)
     ofs=[0,sd*step,-step*.087+(k=='Sole'?-11:k=='Cowl'?36:0)]
    }
   }
@@ -96,7 +97,7 @@ function spread(w,h,rt,up){
   }
  }
  let [l,t,r,bm]=box,S=zoom*.96*Math.min((W-2*pad)/(r-l),(H-20)/(bm-t)),cx=(r+l)/2,cy=(bm+t)/2
- const offset=add([0,0,75],rt.map((value,i)=>-cx*value+cy*up[i]))
+ const offset=add([0,0,95],rt.map((value,i)=>-cx*value+cy*up[i]))
  gl.uniform2f(U('scale'),2*S/W,2*S/H)
  for(let [key,b,col,ofs] of items)draw(b,I,key==pick?[1,.22,.05]:pick?col.map(c=>.56+.31*c):col,add(ofs,offset),0)
  let html='',yMin=15,yMax=H-15
@@ -124,7 +125,7 @@ function align(){
 focusPart.onchange=align
 
 function render(){
-const w=v.width,h=v.height,s=Math.min(w,h)*zoom/(mode==2?216:158)
+const w=v.width,h=v.height,s=Math.min(w,h)*zoom/(mode==2?290:212)
 gl.viewport(0,0,w,h);gl.clearColor(.934,.957,.957,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT)
 let c=Math.cos(az),d=Math.sin(az),e=Math.cos(el),f=Math.sin(el)
 gl.uniform3f(U('eye'),e*c,e*d,f);gl.uniform3f(U('rt'),-d,c,0);gl.uniform3f(U('up'),-f*c,-f*d,e);gl.uniform2f(U('scale'),s/w,s/h)
@@ -148,6 +149,6 @@ function stop(){running=false;play.textContent='Play'}
 function animate(now,id){if(!running||id!=drawVersion)return;seek.value=Math.min(149,Math.floor((now-start)/msFrame()));render();if(+seek.value>=149)stop();else requestAnimationFrame(t=>animate(t,id))}
 play.onclick=()=>{if(running)return stop();running=true;play.textContent='Pause';start=performance.now()-(+seek.value==149?0:seek.value*msFrame());const id=++drawVersion;requestAnimationFrame(t=>animate(t,id))}
 seek.oninput=()=>{stop();render()}
-;[full,openD,apart,stepsBtn].forEach((b,j)=>b.onclick=()=>{mode=j;buildUI.hidden=j!=3;controls.hidden=j>=2;assembly.hidden=j!=2;leaders.innerHTML='';if(j>=2)stop();az=j==1?-1.57:-1.07;el=[.36,1.46,.4][j];zoom=1;document.querySelector('button.on').classList.remove('on');b.classList.add('on');hint.textContent=['MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, wiring omitted.','Nose at right. ESP32 in the middle, IMU at rear, six motor supplies on the sides, logic at front.','Select a corner for horns and handed parts. Separation is illustrative. See the guide for fitting order.','Slide toward Fitted to check orientation. Travel is illustrative. Follow the PDF for fasteners, power isolation and calibration.'][j];if(j==3)stepChange();else if(j==2){align();resize()}else resize()})
+;[full,openD,apart,stepsBtn].forEach((b,j)=>b.onclick=()=>{mode=j;buildUI.hidden=j!=3;controls.hidden=j>=2;assembly.hidden=j!=2;leaders.innerHTML='';if(j>=2)stop();az=j==1?-1.57:-1.07;el=[.36,1.46,.4][j];zoom=1;document.querySelector('button.on').classList.remove('on');b.classList.add('on');hint.textContent=['MuJoCo simulation · 50 Hz · camera follows the body. Simplified hardware, wiring omitted.','Nose at right. Control board B in the middle over the IMU and PCA9685. One 6 V feed at each corner, logic supply at front.','Select a corner for horns and handed parts. Separation is illustrative. See the guide for fitting order.','Slide toward Fitted to check orientation. Travel is illustrative. Follow the PDF for fasteners, power isolation and calibration.'][j];if(j==3)stepChange();else if(j==2){align();resize()}else resize()})
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)play.click()
 </script></html>

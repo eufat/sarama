@@ -18,10 +18,11 @@ X, Y, Z = np.eye(3)
 # The canvas is 400 × 280 points, so callouts stay readable at README width.
 drawing.W, drawing.H = 400, 280
 c = drawing.c = canvas.Canvas("build/exploded.pdf", pagesize=(400, 280))
-S = group("Keel", col="#8FA6B5") | group("Battery", 36 * Z, pack) | group("Hood", 122 * Z, new)
-S |= group([n for n in G if n.startswith(("Main_", "tail_"))], 74 * Z)
-S |= group("FrontShell", 42 * X, new) | group("FrontInsert", 74 * X, mot)
-S |= group([n for n in G if n.startswith("Nose_")], 100 * X)
+S = group("Keel", col="#8FA6B5") | group("Battery", 44 * Z, pack) | group("Hood", 176 * Z, new)
+S |= group("UBEC", 62 * Z, chip) | group([n for n in G if n.startswith("BoardA_")], 88 * X)
+S |= group([n for n in G if n.startswith(("Main_", "tail_"))], 112 * Z)
+S |= group("FrontShell", 42 * X, new) | group("FrontInsert", 122 * X, mot)
+S |= group([n for n in G if n.startswith("Nose_")], 146 * X)
 S |= group("RearShell", -42 * X, new) | group("RearInsert", -70 * X, mot)
 S |= group("FrontBlade", (0, 40, 6), new) | group("RearBlade", (0, -46, -3), new)
 shades = dict(Carrier=new, Thigh=new, Cowl=new, Shin=new, Sole=rubber, Servo=mot, Horn=arm, Hub=hub)
@@ -54,8 +55,11 @@ for n, g in group_of.items():
 labels = {
     "Hood": "08 Hood",
     "Main_FR4": "Main PCB",
+    "Main_S3CAM": "Control board B",
+    "UBEC": "6 V servo converter",
+    "BoardA_PCB": "Camera board A",
     "RearInsert": "12 Tail",
-    "Battery": "2S battery pack",
+    "Battery": "3S battery pack",
     "Keel": "01 Keel",
     "FrontShell": "10 End shells ×2",
     "RearBlade": "09 Side blades ×2",
@@ -69,7 +73,7 @@ labels = {
     "FRKServo": "K knee servo ×4",
     "FRShin": "07R Shin + tread",
 }
-left = ("12 Tail", "2S battery pack", "01 Keel", "09 Side blades ×2", "K knee servo ×4")
+left = ("12 Tail", "6 V servo converter", "3S battery pack", "01 Keel", "09 Side blades ×2", "K knee servo ×4")
 left += ("07R Shin + tread", "06 Cowl ×4", "05 Thigh ×4")
 render(S, 8, 8, 384, 264, (0.62, -1, 0.5), labels, pad=62, pixels=5, left=left, line=(0.8, 0.45, 0.25))
 c.save()
@@ -93,7 +97,7 @@ begin = min(
 travel = (trace[begin + PERIOD, 1] - trace[begin, 1]) * 1000
 grid = travel / round(travel / 20)
 # One fixed camera for the whole loop, with room for the stride.
-corner = np.array([[a, b, h] for a in (-128, 128) for b in (-80, 80) for h in (0, 158)])
+corner = np.array([[a, b, h] for a in (-140, 140) for b in (-98, 98) for h in (0, 212)])
 corner = corner @ basis(EYE)
 fit = corner.min(0), corner.max(0)
 sun = np.array([0.35, -0.3, 1.0])

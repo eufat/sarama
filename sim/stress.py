@@ -8,11 +8,11 @@ root = Path(__file__).resolve().parent
 W = np.load(root / "policy.npy")
 results = {}
 for mode in ["walk", "hop"]:
-    for mass in [0.50, 0.56, 0.62]:
+    for mass in [1.48, 1.62, 1.77]:
         for delay in (0, 1):
             r = dog.rollout(
                 W,
-                extra=mass - 0.4996,
+                extra=mass - 1.479,
                 lag=delay,
                 weak=0.8,
                 seconds=8.0 if mode == "walk" else 3.0,

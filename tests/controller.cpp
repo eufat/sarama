@@ -7,8 +7,7 @@ void frame(int ms = 20) {
 }
 void silent() {
   assert(mode == 'x');
-  for (int duty : pwm)
-    assert(duty == 0);
+  assert(inhibited);
 }
 int main() {
   static_assert(!CALIBRATED && !TINY_HOP, "Release firmware must boot locked.");
@@ -35,8 +34,9 @@ int main() {
   for (int i = 0; i < 12; i++) {
     key("0123456789AB"[i]);
     frame();
+    assert(!inhibited);
     for (int j = 0; j < 12; j++)
-      assert(pwm[j] == (j == i ? 4915 : 0));
+      assert(outputs[j] == (j == i ? 307 : 0));
     key('+');
     frame();
     assert(jog == 2);
@@ -46,6 +46,12 @@ int main() {
     key('!');
     silent();
   }
+  remote=true;
+  mode='s';
+  watchdog.seen=true;
+  watchdog.last=millis()-300;
+  loop();
+  silent();
   key('3');
   frame(56);
   silent();
@@ -59,6 +65,7 @@ int main() {
   frame();
   silent();
   assert(!validIMU);
+  assert(!pwm::flush(ticks) && inhibited);
   puts("Boot lock, range filter, 12 jog channels, stop, timeout, late frame "
        "and IMU loss passed.");
 }

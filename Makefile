@@ -26,6 +26,11 @@ test: quick host
 host: prepare
 	$(CXX) -std=c++11 -Itests/host tests/controller.cpp -o build/controller-test
 	build/controller-test
+	$(CXX) -std=c++11 tests/link.cpp -o build/link-test
+	build/link-test
+	sed '/constexpr bool CALIBRATED =/ {n;s/false/true/;}' firmware/sarama/sarama.ino > build/calibrated.ino
+	$(CXX) -std=c++11 -Itests/host -Ibuild -Ifirmware/sarama tests/tracking.cpp -o build/tracking-test
+	build/tracking-test
 cad: prepare
 	$(PY) cad/build.py
 	$(PY) cad/plates.py
@@ -58,8 +63,12 @@ docs: prepare
 	$(PY) tools/sheets.py
 	$(PY) tools/preview.py
 	$(PY) tests/documents.py
-firmware:
+firmware: build/model-tools/yaml/__init__.py
 	$(PY) -m platformio run -d firmware -j 2
+	$(PY) -m platformio run -d firmware/vision -j 2
+# The camera model packer runs in the IDF tool environment and needs its own PyYAML.
+build/model-tools/yaml/__init__.py:
+	$(PY) -m pip install --target build/model-tools PyYAML==6.0.3
 browser:
 	$(PY) tests/browser.py
 verify: test drc cam fit sim motion replay firmware

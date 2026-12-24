@@ -80,7 +80,7 @@ P.at(y + 25).table(
 fixed = [
     ("IMU to keel", "Main_GY521 Keel"),
     ("Nose to insert", "Nose_FR4 FrontInsert"),
-    ("Main to pack", "Main_FR4 Battery"),
+    ("Main to 6 V converter", "Main_FR4 UBEC"),
 ]
 P.at(P.y - 6).table(
     [0, 0.25, 0.5, 0.75],
@@ -117,20 +117,19 @@ for name, stress in [("walk", 0), ("fast", 0), ("walk", 1), ("fast", 1)]:
     )
 P.at(y + 25).table([0, 0.2, 0.4, 0.62, 0.8], data, h=15.5, size=8.5)
 P.say(
-    "Stress adds 40 g, actuator delay and a 20% torque reduction. The mass distribution is approximate. "
+    "Stress adds 100 g, actuator delay and a 20% torque reduction. The mass distribution is approximate. "
     "Simulation cannot establish a safe speed."
 )
 
 y += 144
 P = Panel(L, y, FULL, 174, 4, "Printed part strength", "SAFETY FACTOR = STRENGTH ÷ PEAK STRESS")
-# The current value is the right side of each before → after pair in strength.md.
-data = [["PART, MATERIAL", "GAIT, TARGET 4", "OVERLOAD, TARGET 3", "SERVO STALL", "FATIGUE, TARGET 1"]]
+data = [["PART, MATERIAL", "SLOW, TARGET 4", "RAPID GAIT", "OVERLOAD, TARGET 3", "STALL", "FATIGUE, TARGET 1"]]
 for l in Path("reports/strength.md").read_text().splitlines():
     if re.match(r"\| 0\d", l):
         v = [s.strip().split(" → ")[-1] for s in l.strip("|").split("|")]
-        data.append([v[0]] + v[2:6])
+        data.append([v[0]] + v[2:7])
 assert len(data) == 9
-P.at(y + 25).table([0, 0.28, 0.45, 0.65, 0.81], data, h=13, size=8.3)
+P.at(y + 25).table([0, 0.24, 0.4, 0.53, 0.72, 0.81], data, h=13, size=8.3)
 P.say(
     "Linear finite-element estimates with data-sheet strengths. Below 1, expect failure at that load. Fatigue is an "
     "extrapolation to 1e6 cycles. Load cases, material data and limits are in reports/strength.md."
@@ -141,7 +140,7 @@ P = Panel(L, y, FULL, B - y, 5, "Physical checks still required")
 P.at(y + 32).steps(
     [
         "Inspect one print and dry-fit one corner. Check the actual horn holes before drilling. Break-test a spare carrier.",
-        "Measure all seven rails, transients and temperature under load. Confirm the IMU axes.",
+        "Measure the 6 V feeds, the 5 V rail, transients and temperature under load. Confirm the IMU axes.",
         "Use a support and tether. Keep jumping disabled.",
     ]
 )

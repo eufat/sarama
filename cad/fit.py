@@ -35,23 +35,24 @@ def lap(a, b, v, z1, z2):
     print(a, b, "gap", round(abs(z1 - z2), 3), "overlap mm2", round(w.area, 2))
 
 
-lap("Keel", "Hood", Z, 23, 23.45)
+lap("Keel", "Hood", Z, 39, 39.45)
 for n, t in [(1, "Front"), (-1, "Rear")]:
-    lap("Keel", t + "Shell", X, n * 56, n * 58)
-    lap(t + "Shell", t + "Insert", X, n * 102, n * 102)
-    lap("Keel", t + "Blade", Y, n * 40, n * 40.3)
-lap("FrontInsert", "Nose_FR4", X, 104.3, 104.55)
-lap("Keel", "Battery", Z, -12, -11)
+    lap("Keel", t + "Shell", X, n * 64, n * 66)
+    lap(t + "Shell", t + "Insert", X, n * 100, n * 100)
+    lap("Keel", t + "Blade", Y, n * 44, n * 44.3)
+lap("FrontInsert", "Nose_FR4", X, 102.5, 102.75)
+lap("Keel", "Battery", Z, -18.7, -16.1)
+lap("Battery", "UBEC", Z, 7.9, 8.9)
 for l in legs:
     s = 1 if l[1] == "L" else -1
     v = np.array([0, s * np.cos(a0), np.sin(a0)])
-    mid = 29 * np.cos(a0)
-    lap(l + "Thigh", l + "Cowl", v, mid + 25.7, mid + 28.2)
+    mid = 30 * np.cos(a0)
+    lap(l + "Thigh", l + "Cowl", v, mid + 48, mid + 48.5)
 print("All four keel pilots checked at both ends")
 for x, y, d in json.load(open("electronics/Main.json"))["holes"]:
     v = G["Keel"].vertices
     sel = v[np.abs(np.hypot(v[:, 0] - x, v[:, 1] + y) - 0.85) < 0.002]
-    assert len(sel) >= 24 and np.allclose([sel[:, 2].min(), sel[:, 2].max()], [0.5, 10])
+    assert len(sel) >= 24 and np.allclose([sel[:, 2].min(), sel[:, 2].max()], [23.5, 33])
     print(x, -y, d, "pilot 1.70 x 9.50")
 # Conservative separation of arbitrary front/rear and left/right samples using transformed vertices.
 bounds = []

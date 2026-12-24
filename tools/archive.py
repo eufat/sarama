@@ -38,6 +38,9 @@ for name in [
             a.startswith(".") or a == "__pycache__" or a.endswith("-backups") for a in rel.parts
         ):
             continue
+        # Fetched ESP-IDF components and the generated camera config
+        if "managed_components" in rel.parts or p.name == "sdkconfig.vision":
+            continue
         if p.name.endswith(("~", ".bak", ".pyc", ".kicad_prl", ".lck", ".log", ".tmp")):
             continue
         assert not p.is_symlink(), rel

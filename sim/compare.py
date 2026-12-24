@@ -11,7 +11,7 @@ def sample(a):
     mode, seed, stress = a
     rows = []
     r = dog.rollout(
-        W, seed, mode=mode, trace=rows, weak=0.8 if stress else 1, lag=stress, extra=0.04 * stress
+        W, seed, mode=mode, trace=rows, weak=0.8 if stress else 1, lag=stress, extra=0.1 * stress
     )
     data = np.array(rows)
     tilt = np.abs(
