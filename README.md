@@ -24,7 +24,7 @@ make sim
 make firmware
 ```
 
-Use [OpenSCAD](cad/frame.scad) for the assembled design and [print](print/) for individual STLs. The [simulation](sim/dog.py) calls the controller's C++ gait directly. See [verification scope](VERIFICATION.md) before relying on any result.
+Open the [3D assembly](models/sarama.glb) in a glTF viewer. It includes the printed structure and twelve simplified servo cases at home, without the wiring or payload. The nominal envelope is 445 × 278 × 267 mm (length × width × height). Edit the [OpenSCAD source](cad/frame.scad) and see [print](print/) for individual STLs. The CAD check regenerates the GLB and checks its 25 objects and bounding box. The [simulation](sim/dog.py) calls the controller's C++ gait directly. See [verification scope](VERIFICATION.md) before relying on any result.
 
 The [original MG90S release](r0.1/README.md) is preserved for comparison. Its PCB orders, plates, viewer, policy weights, calibration and verification apply only to the older robot. This design uses modules and a wiring harness. Do not use the old fabrication files for this build.
 
