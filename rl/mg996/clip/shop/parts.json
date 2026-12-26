@@ -1,0 +1,520 @@
+{
+ "checked": "25 December 2026",
+ "note": "Prices in rupiah as the shop pages showed them that evening, without postage. sold, rating and stock are what the page said.",
+ "groups": [
+  {
+   "name": "Motors",
+   "items": [
+    {
+     "id": "servo",
+     "name": "Servo MG996R, 180 degrees, metal gears",
+     "qty": 13,
+     "why": "12 in the robot, 1 spare",
+     "price": 58800,
+     "shop": "CNC Store Bandung",
+     "sold": "8,000+",
+     "rating": "4.9 (1,251)",
+     "stock": "416",
+     "url": "https://www.tokopedia.com/cncstorebandung/cnc-towerpro-motor-servo-mg996r-mg996-metal-gear-upgrade-mg995",
+     "check": "Measure one before you print the legs: height from the ears to the top of the shaft, 16.3 mm expected"
+    },
+    {
+     "id": "disc",
+     "name": "Aluminium servo disc, 25 teeth",
+     "qty": 14,
+     "why": "12 in the robot, 2 spare",
+     "price": 6000,
+     "shop": "art techno new",
+     "sold": "250+",
+     "rating": "4.8",
+     "stock": "421",
+     "url": "https://www.tokopedia.com/arttechno/metal-horn-round-25t-matched-for-mg995-mg946r-mg996-mg996r",
+     "check": "Four M3 threads on a circle, disc about 20 mm across. The test plate checks it"
+    }
+   ]
+  },
+  {
+   "name": "Electronics",
+   "items": [
+    {
+     "id": "esp",
+     "name": "ESP32-S3 N16R8 CAM board",
+     "qty": 0,
+     "why": "2 in the robot. You own two already",
+     "price": 215000,
+     "shop": "CNC Store Bandung",
+     "sold": "500+",
+     "rating": "4.9",
+     "stock": "3",
+     "url": "https://www.tokopedia.com/cncstorebandung/esp32-s3-wroom-n16r8-cam-module-kamera-ov2640-ov5640-ov3660-dev-board-iot-vision-1731127919209776702",
+     "check": "Distance between the two pin rows: 25.4 mm. Same pin names as the Freenove ESP32-S3 WROOM"
+    },
+    {
+     "id": "imu",
+     "name": "Motion sensor GY-521 (MPU6050)",
+     "qty": 2,
+     "why": "1 in the robot, 1 spare",
+     "price": 6500,
+     "shop": "Kyware",
+     "sold": "500+",
+     "rating": "4.9",
+     "stock": "53",
+     "url": "https://www.tokopedia.com/kyware/mpu6050-gy521-3-axis-accelerometer-gyroscope-mpu-6050-sensor-accelero-gyro-gy-521"
+    },
+    {
+     "id": "tof",
+     "name": "Distance sensor GY-530 (VL53L0X version 2, with two ears)",
+     "qty": 2,
+     "why": "1 in the robot, 1 spare. Replaces the small custom nose board",
+     "price": 8900,
+     "shop": "Supreme ID",
+     "sold": "750+",
+     "rating": "4.9 (51)",
+     "stock": "128",
+     "url": "https://www.tokopedia.com/supreme/gy-530-vl53l0x-time-of-flight-tof-laser-range-finder-distance-sensor-1731070065798252352",
+     "check": "Choose VL53L0X v.2. The holder fits 25 mm over the ears and up to 11.9 mm wide"
+    },
+    {
+     "id": "servoboard",
+     "name": "Servo board PCA9685, 16 channels",
+     "qty": 1,
+     "why": "Only for the test on the table, before the main board comes",
+     "price": 27500,
+     "shop": "Akhishop Electronics",
+     "sold": "250+",
+     "rating": "5.0",
+     "stock": "",
+     "url": "https://www.tokopedia.com/akhishop/16-channel-12bit-pwm-servo-driver-i2c-interface-pca9685",
+     "optional": true
+    },
+    {
+     "id": "sockets",
+     "name": "Socket strip, 1 x 20 pins",
+     "qty": 2,
+     "why": "Holds the ESP32 on the main board",
+     "price": 2300,
+     "shop": "Arduinonano",
+     "sold": "750+",
+     "rating": "5.0",
+     "stock": "820",
+     "url": "https://www.tokopedia.com/arduinonano/female-pin-header-strip-1x20-pin-p-1x20p-20p-20pin-single-row-2-54mm"
+    },
+    {
+     "id": "headers",
+     "name": "Pin strip, 1 x 40 pins",
+     "qty": 2,
+     "why": "Cut into 12 x 3 for the servos, 1 x 2 for the button and the jumper",
+     "price": 1100,
+     "shop": "CNC Store Bandung",
+     "sold": "50,000+",
+     "rating": "5.0",
+     "stock": "2,542",
+     "url": "https://www.tokopedia.com/cncstorebandung/cnc-pin-header-male-strip-single-row-1x40-254mm-black-hitam"
+    },
+    {
+     "id": "jumper",
+     "name": "Jumper caps, 20 pieces",
+     "qty": 1,
+     "why": "1 on the main board",
+     "price": 1600,
+     "shop": "CNC Store Bandung",
+     "sold": "3,000+",
+     "rating": "5.0",
+     "stock": "",
+     "url": "https://www.tokopedia.com/cncstorebandung/20pcs-jumper-cap-socket-soket-2-54mm-2-54-black-hitam"
+    },
+    {
+     "id": "caps",
+     "name": "Capacitor 470 µF, 16 V, low ESR",
+     "qty": 10,
+     "why": "4 on the main board, the shop sells 10 or more",
+     "price": 1500,
+     "shop": "Power JayaPlaza",
+     "sold": "100+",
+     "rating": "4.9",
+     "stock": "758",
+     "url": "https://www.tokopedia.com/powerjayaplaza/elco-470uf-16v-low-impedance-high-temperature-125-c-long-life-nippon",
+     "check": "Ask the shop for 8 mm across, at most 12 mm high and 3.5 mm between the legs"
+    },
+    {
+     "id": "xh",
+     "name": "JST XH plug and socket sets, 2 to 5 pins",
+     "qty": 1,
+     "why": "J2 and J5 on the main board",
+     "price": 11800,
+     "shop": "SuperWang-W",
+     "sold": "50+",
+     "rating": "4.9",
+     "stock": "2,289",
+     "url": "https://www.tokopedia.com/superwang-w/230pcs-jst-xh-2-54mm-soket-kabel-2-3-4-5-pin-konektor-listrik-pitch-terminal-kit-housing-male-female-1733880922661946631"
+    },
+    {
+     "id": "dupont",
+     "name": "Jumper wires, socket to socket, 40 pieces",
+     "qty": 1,
+     "why": "Camera board, sensor and the test on the table",
+     "price": 9500,
+     "shop": "Kyware",
+     "sold": "2,000+",
+     "rating": "5.0",
+     "stock": "91",
+     "url": "https://www.tokopedia.com/kyware/kyware-kabel-jumper-pelangi-female-to-female-40p-10cm-20cm-30cm-dupont-cable-10-20-30-cm-wire-40-pin-1733883997504046102"
+    },
+    {
+     "id": "servoext",
+     "name": "Servo extension, 15 cm",
+     "qty": 4,
+     "why": "Only if the servo's own lead is shorter than 30 cm",
+     "price": 5600,
+     "shop": "My Aladin",
+     "sold": "750+",
+     "rating": "4.9 (95)",
+     "stock": "2,198",
+     "url": "https://www.tokopedia.com/alladinshop/kabel-servo-extension-wire-servo-15-cm-connector-male-to-female",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Battery and power",
+   "items": [
+    {
+     "id": "battery",
+     "name": "Battery LiFe, 2 cells, 6.6 V, 2100 mAh, 25C",
+     "qty": 1,
+     "why": "Feeds the servos directly",
+     "price": 345000,
+     "shop": "Onbo Power",
+     "sold": "100+",
+     "rating": "4.9 (53)",
+     "stock": "9",
+     "url": "https://www.tokopedia.com/onbo-power/life-2s-6-6v-2100mah-25c-onbo-power-baru-powerbank-control-toy-remote-dengan-konektor-jst-xh-baterai-1729815758947910894",
+     "check": "It must say LiFe and 6.6 V. A LiPo with 7.4 V destroys the servos. 101 x 30 x 20 mm. Ask the shop for an XT60 plug"
+    },
+    {
+     "id": "charger",
+     "name": "Charger iMAX B6AC, 80 W, with a LiFe mode",
+     "qty": 1,
+     "why": "Charges both cells evenly",
+     "price": 324000,
+     "shop": "RCmania Hobby",
+     "sold": "750+",
+     "rating": "4.9",
+     "stock": "90",
+     "url": "https://www.tokopedia.com/rcmaniahobby/imax-b6ac-80w-charger-discharger-1-6-cells-b6ac-v2-1ce9e",
+     "check": "Set it to LiFe, 2 cells, 2 A"
+    },
+    {
+     "id": "alarm",
+     "name": "Battery alarm, 1 to 8 cells",
+     "qty": 1,
+     "why": "Beeps before the battery is too empty",
+     "price": 10000,
+     "shop": "Langit Robotika",
+     "sold": "250+",
+     "rating": "5.0",
+     "stock": "32",
+     "url": "https://www.tokopedia.com/langitrobotika/1-pcs-lipo-li-ion-battery-alarm-buzzer-indikator-baterai-alarm-1-8-s",
+     "check": "Set it to 2.8 V"
+    },
+    {
+     "id": "balance",
+     "name": "Extension for the battery's white plug, 2S, 20 cm",
+     "qty": 1,
+     "why": "From the battery to the alarm",
+     "price": 9775,
+     "shop": "My Aladin",
+     "sold": "500+",
+     "rating": "5.0 (128)",
+     "stock": "1,488",
+     "url": "https://www.tokopedia.com/alladinshop/kabel-lipo-balance-extension-jstxh-3pin-4pin-2s-3s-20cm-male-to-female-2s-3pin"
+    },
+    {
+     "id": "xt60",
+     "name": "XT60 plug and socket",
+     "qty": 1,
+     "why": "Between battery and robot",
+     "price": 20000,
+     "shop": "Langit Robotika",
+     "sold": "2,000+",
+     "rating": "5.0",
+     "stock": "418",
+     "url": "https://www.tokopedia.com/langitrobotika/1-set-konektor-baterai-amass-xt-60-xt-60-xt60-male-female-amass-kuning-642f"
+    },
+    {
+     "id": "fuseholder",
+     "name": "Fuse holder for MINI fuses, with cable",
+     "qty": 6,
+     "why": "1 main, 1 for the boards, 4 for the legs",
+     "price": 10264,
+     "shop": "springautopart (gadingtama.id)",
+     "sold": "10,000+",
+     "rating": "4.9",
+     "stock": "17,500",
+     "url": "https://www.tokopedia.com/springautopart/rumah-sekring-tancap-fuse-holder-waterproof-standar-mini-1729937520379201698",
+     "check": "Choose MINI. At most 34 x 21 x 14 mm with its cap"
+    },
+    {
+     "id": "fuses",
+     "name": "Fuse set MINI, 2 A to 35 A, 100 pieces",
+     "qty": 1,
+     "why": "1 x 20 A, 4 x 7.5 A, 1 x 2 A in the robot",
+     "price": 20125,
+     "shop": "springautopart (gadingtama.id)",
+     "sold": "9,000+",
+     "rating": "4.9",
+     "stock": "72",
+     "url": "https://www.tokopedia.com/springautopart/sekring-tancap-fuse-100-pcs-ukuran-2a-40a-standar-mini-micro-1729691896906746018",
+     "check": "Choose MINI. Ask if 7.5 A is in the set"
+    },
+    {
+     "id": "lever",
+     "name": "Lever connector WAGO 221-415, 5 wires",
+     "qty": 2,
+     "why": "One for plus, one for minus",
+     "price": 14200,
+     "shop": "@Jevies.Inc",
+     "sold": "3,000+",
+     "rating": "5.0",
+     "stock": "21",
+     "url": "https://www.tokopedia.com/jeviesinc/wago-221-415-connector-ori-100-konektor-kabel"
+    },
+    {
+     "id": "switch",
+     "name": "Rocker switch KCD4, 4 pins, 30 A",
+     "qty": 4,
+     "why": "1 in the robot, the shop sells 4 or more",
+     "price": 2599,
+     "shop": "BEST A&Y",
+     "sold": "4,000+",
+     "rating": "5.0 (207)",
+     "stock": "4,164",
+     "url": "https://www.tokopedia.com/best-ay/kcd4-saklar-power-on-off-rocker-switch-besar-4-pin-kaki-30a-250vac-16a-250vac"
+    },
+    {
+     "id": "spades",
+     "name": "Spade terminals 6.3 mm with covers",
+     "qty": 10,
+     "why": "4 on the switch, the shop sells 10 or more",
+     "price": 1950,
+     "shop": "Ulti Teknik",
+     "sold": "100+",
+     "rating": "5.0",
+     "stock": "106",
+     "url": "https://www.tokopedia.com/ulti-teknik/skun-gepeng-6-3mm-1-set-cover-insulator-1735643556766582308"
+    },
+    {
+     "id": "button",
+     "name": "Push button PBS-110, 7 mm",
+     "qty": 2,
+     "why": "1 in the robot: get up, servos off",
+     "price": 2300,
+     "shop": "Jogjarobotika",
+     "sold": "1,000+",
+     "rating": "5.0 (36)",
+     "stock": "499",
+     "url": "https://www.tokopedia.com/jogjarobotika/pbs-110-7mm-no-lock-switch-push-button-merah"
+    },
+    {
+     "id": "wire14",
+     "name": "Silicone wire 14 AWG, 1 m red and 1 m black",
+     "qty": 2,
+     "why": "Battery, main fuse, switch",
+     "price": 2000,
+     "shop": "teknoza",
+     "sold": "100,000+",
+     "rating": "4.9 (2,052)",
+     "stock": "84 red, 118 black",
+     "url": "https://www.tokopedia.com/teknoza/kabel-awg-extra-soft-silicon-high-temperature-14awg-22awg-200-c-600v-awg-14-hitam",
+     "check": "Offer for 6 more days, Rp27.000 before"
+    },
+    {
+     "id": "wire18",
+     "name": "Silicone wire 18 AWG, 1 m red and 1 m black",
+     "qty": 2,
+     "why": "Four pairs for the legs",
+     "price": 25000,
+     "shop": "Electric Hobby",
+     "sold": "10,000+",
+     "rating": "5.0 (71)",
+     "stock": "425 red, 420 black",
+     "url": "https://www.tokopedia.com/electric-hobby/kabel-silikon-silicone-wire-18-awg-18awg-1731246783075550834",
+     "check": "The page says Rp250, which looks like the price of 1 cm. I counted Rp25.000 for a metre"
+    },
+    {
+     "id": "wire20",
+     "name": "Silicone wire 20 AWG, 1 m red",
+     "qty": 1,
+     "why": "From the switch to the board",
+     "price": 9600,
+     "shop": "teknoza",
+     "sold": "100,000+",
+     "rating": "4.9 (2,052)",
+     "stock": "140",
+     "url": "https://www.tokopedia.com/teknoza/kabel-awg-extra-soft-silicon-high-temperature-14awg-22awg-200-c-600v-awg-14-hitam"
+    }
+   ]
+  },
+  {
+   "name": "Screws and small stuff",
+   "items": [
+    {
+     "id": "screws",
+     "name": "Screw M3 x 8, round head, 2 mm hex key",
+     "qty": 75,
+     "why": "60 in the robot, 15 spare",
+     "price": 500,
+     "shop": "3Din Jakarta",
+     "sold": "5,000+",
+     "rating": "5.0 (50)",
+     "stock": "758",
+     "url": "https://www.tokopedia.com/3dinjakarta/baut-l-button-m3-baja-hitam-10-9-iso7380-button-head-screw-hex-socket-6-8-10-12-20-m3x6-m3x8-m3x10-m3x12-m3x20-1734824681864202005-1734825187671312149",
+     "check": "Choose M3x8. The shop takes orders from Rp20.000"
+    },
+    {
+     "id": "washers",
+     "name": "Washer M3 x 7 x 0.5",
+     "qty": 15,
+     "why": "12 under the middle screws",
+     "price": 240,
+     "shop": "3Din Jakarta",
+     "sold": "50,000+",
+     "rating": "5.0",
+     "stock": "11,500",
+     "url": "https://www.tokopedia.com/3dinjakarta/ring-plat-stainless-steel-304-washer-plate-ukuran-lengkap-lebar-tipis-m2-m2-5-m3-m4-m5-m6-1731085849441699605"
+    },
+    {
+     "id": "ties",
+     "name": "Cable ties 2.5 x 100 mm, 100 pieces",
+     "qty": 1,
+     "why": "4 on the thighs, the rest for tidy cables",
+     "price": 4900,
+     "shop": "We Can Print",
+     "sold": "750+",
+     "rating": "(33)",
+     "stock": "9,715",
+     "url": "https://www.tokopedia.com/wecanprint/kabel-ties-2-5x100mm-nylon-cable-tie-hitam-putih-10cm-insulock-ties-tis-10-cm-2-5-x-100-mm-insulok-isi-100-pcs-1731917975918970765"
+    },
+    {
+     "id": "tape",
+     "name": "Double-sided foam tape",
+     "qty": 1,
+     "why": "Holds the alarm under the hood",
+     "price": 9500,
+     "shop": "atkstationary",
+     "sold": "4,000+",
+     "rating": "4.9",
+     "stock": "7,992",
+     "url": "https://www.tokopedia.com/atkstationary/double-tape-busa-3m-24mm-x-4-5-meter-atk-1729570011627620443"
+    }
+   ]
+  },
+  {
+   "name": "Plastic for the printer",
+   "items": [
+    {
+     "id": "petg",
+     "name": "PETG 1.75 mm, 1 kg, SUNLU",
+     "qty": 3,
+     "why": "Black, yellow and orange. In one colour a single roll is enough",
+     "price": 128000,
+     "shop": "3D Zaiku Indonesia",
+     "sold": "10,000+",
+     "rating": "5.0",
+     "stock": "5,404",
+     "url": "https://www.tokopedia.com/3dzaiku/sunlu-3d-filament-petg-neat-winding-anti-sangkut-bahan-import-dari-usa-white"
+    },
+    {
+     "id": "tpu",
+     "name": "TPU 95A 1.75 mm, 1 kg, Elegoo",
+     "qty": 1,
+     "why": "Four soft soles. They need 4 g, so ask a friend or a print shop first",
+     "price": 186000,
+     "shop": "3D Zaiku Indonesia",
+     "sold": "500+",
+     "rating": "5.0",
+     "stock": "285",
+     "url": "https://www.tokopedia.com/3dzaiku/original-elegoo-tpu-95a-1-75-mm-3d-filament-cost-effective-flexible-soft-high-durability-1731547047675790432",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Tools and test on the table",
+   "items": [
+    {
+     "id": "hex",
+     "name": "Hex key 2 mm with T-handle, 100 mm",
+     "qty": 1,
+     "why": "Fits all 60 screws",
+     "price": 5900,
+     "shop": "Indo Teknik 77",
+     "sold": "1,000+",
+     "rating": "4.9",
+     "stock": "98",
+     "url": "https://www.tokopedia.com/gdteknikonline/kunci-l-model-t-2mm-2-5mm-3mm-4mm-5mm-6mm-wipro-t-handle-hex-wrench-2-x-100mm",
+     "optional": true
+    },
+    {
+     "id": "meter",
+     "name": "Multimeter DT-830B",
+     "qty": 1,
+     "why": "Checks plus and minus before the first power",
+     "price": 8590,
+     "shop": "DC Motor Shop",
+     "sold": "4,000+",
+     "rating": "4.8",
+     "stock": "879",
+     "url": "https://www.tokopedia.com/dc-motor-shop/multimeter-dt380b-avo-meter-multitester-avometer-digital-dt-830b-1729484281459214711",
+     "optional": true,
+     "check": "Comes without its 9 V battery"
+    },
+    {
+     "id": "breadboard",
+     "name": "Breadboard, 830 holes",
+     "qty": 2,
+     "why": "Only for the test on the table. Each ESP32 stands across both",
+     "price": 10850,
+     "shop": "DC Motor Shop",
+     "sold": "4,000+",
+     "rating": "4.9",
+     "stock": "",
+     "url": "https://www.tokopedia.com/dc-motor-shop/solderless-breadboard-mb102-pcb-bread-board-project-830-titik-point",
+     "optional": true
+    },
+    {
+     "id": "dupontmm",
+     "name": "Jumper wires, pin to pin, 40 pieces",
+     "qty": 1,
+     "why": "Only for the test on the table",
+     "price": 10000,
+     "shop": "Kyware",
+     "sold": "3,000+",
+     "rating": "4.9",
+     "stock": "",
+     "url": "https://www.tokopedia.com/kyware/kyware-kabel-jumper-pelangi-male-to-male-40p-10cm-20cm-30cm-dupont-cable-10-20-30-cm-wire-40-pin-1733883205102371862",
+     "optional": true
+    }
+   ]
+  },
+  {
+   "name": "Custom board, no shop has it",
+   "items": [
+    {
+     "id": "pcb",
+     "name": "Main board, 76 x 61 mm, with the small parts soldered on",
+     "qty": 1,
+     "why": "5 boards and 2 of them assembled is the usual minimum",
+     "price": 1000000,
+     "estimate": true,
+     "shop": "JLCPCB, or PCBWay as in Eufrat's files",
+     "sold": "",
+     "rating": "",
+     "stock": "AP63205: 25,114. PCA9685PW: 2,643. Coil: 12,153. 22 µF: 46,337",
+     "url": "https://jlcpcb.com/quote",
+     "check": "My estimate with postage, not an offer. Eufrat's files are ready: electronics/fab and assembly/Main. Nobody sells the AP63205 on Tokopedia, so let the board maker solder it"
+    }
+   ]
+  }
+ ]
+}

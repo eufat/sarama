@@ -1,0 +1,14 @@
+# Training outputs and local environment
+.venv/
+.cad/
+cache/
+*.log
+runs/*
+!runs/mg996c-v3/
+runs/mg996c-v3/clips/
+runs/mg996c-v3/snapshots/
+runs/mg996c-v3/latest.pt
+runs/mg996c-v3/replay.bin
+.pio/
+__pycache__/
+xcuserdata/

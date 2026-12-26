@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sarama wiring for the first test</title>
+<meta name="description" content="3D wiring guide for a small four-legged robot with twelve servos and two ESP32-S3 camera boards. The first test on a table: loose boards, one leg and the battery. Turn the scene, choose a group of wires or tap one wire to see both of its ends.">
+<style>
+:root{color-scheme:light}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%;margin:0}
+body{background:#dfe1e3;color:#16181b;font:16px/1.45 -apple-system,"Helvetica Neue",Arial,sans-serif;display:grid;grid-template-columns:minmax(0,1fr) 380px;grid-template-rows:minmax(0,1fr);overflow:hidden}
+#view{position:relative;overflow:hidden}
+canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+aside{background:#f6f7f7;padding:18px 18px 28px;overflow-y:auto}
+h1{font-size:24px;line-height:1.1;margin:0 0 14px;font-weight:600}
+.pick{display:flex}.pick[hidden]{display:none}.pick{background:#e2e4e6;border-radius:22px;padding:3px;margin-bottom:12px}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;text-align:left}
+.pick button{flex:1;text-align:center;min-height:40px;border-radius:20px}
+.pick button[aria-pressed=true]{background:#16181b;color:#fff}
+button:focus-visible{outline:3px solid #ffb912;outline-offset:1px}
+#say{margin:0 0 12px}
+details{border-top:1px solid #d3d6d8}
+summary{list-style:none;cursor:pointer;min-height:48px;display:flex;align-items:center;font-weight:600}
+summary::-webkit-details-marker{display:none}
+summary:focus-visible{outline:3px solid #ffb912}
+details p{margin:0 0 8px}
+.w{display:grid;grid-template-columns:26px 1fr;gap:0 8px;width:100%;padding:8px;border-radius:10px;align-items:center;min-height:44px}
+.w[aria-pressed=true]{background:#16181b;color:#fff}
+.w i{height:6px;border-radius:3px;box-shadow:0 0 0 1px #0003}
+.w[aria-pressed=true] i{box-shadow:0 0 0 1px #fff8}
+.w small{grid-column:2;font-size:14px;opacity:.75}
+#labels{position:absolute;inset:0;pointer-events:none;overflow:hidden}
+#labels span{position:absolute;left:0;top:0;font-size:13px;line-height:1.2;background:#fffe;border-radius:7px;padding:3px 8px;white-space:nowrap;will-change:transform}
+#labels .end{background:#16181b;color:#fff;font-weight:600;font-size:14px}
+#wait{position:absolute;inset:0;display:grid;place-items:center}
+@media(max-width:820px){body{grid-template-columns:minmax(0,1fr);grid-template-rows:52% minmax(0,1fr)}aside{padding:12px 16px 24px}h1{font-size:20px;margin-bottom:10px}}
+</style></head><body>
+<div id="view"><canvas id="c"></canvas><div id="labels"></div><div id="wait">Loading the 3D parts</div>
+</div>
+<aside><h1>First test on the table</h1>
+
+<p id="say"></p><div id="list"></div></aside>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/environments/RoomEnvironment.js"></script>
+<script>
+{
+const D=/*DATA*/null, T=THREE, V=(x,y,z)=>new T.Vector3(x,y,z), $=q=>document.querySelector(q)
+// ---------------------------------------------------------------- stage
+T.ColorManagement.legacyMode=false
+const canvas=$('#c'), view=$('#view'), gl=new T.WebGLRenderer({canvas,antialias:true})
+gl.outputEncoding=T.sRGBEncoding; gl.toneMapping=T.NoToneMapping
+gl.shadowMap.enabled=true; gl.shadowMap.type=T.PCFSoftShadowMap; gl.setPixelRatio(Math.min(devicePixelRatio,2))
+const scene=new T.Scene(); scene.background=new T.Color('#dfe1e3')
+scene.environment=new T.PMREMGenerator(gl).fromScene(new T.RoomEnvironment(),.04).texture
+const cam=new T.PerspectiveCamera(32,1,10,5000); cam.up.set(0,0,1)
+const orbit=new T.OrbitControls(cam,canvas); orbit.enableDamping=true; orbit.dampingFactor=.12; orbit.maxPolarAngle=1.62; orbit.minDistance=60; orbit.maxDistance=1500
+const sun=new T.DirectionalLight('#fff8ee',1.9); sun.castShadow=true; sun.shadow.mapSize.set(2048,2048); sun.shadow.bias=-.0004; sun.shadow.normalBias=.4; scene.add(sun,sun.target)
+const floor=new T.Mesh(new T.PlaneGeometry(4000,4000),new T.ShadowMaterial({opacity:.22})); floor.receiveShadow=true; scene.add(floor)
+
+// ---------------------------------------------------------------- small building blocks
+const mats={}, mat=(c,r=.6,m=0)=>mats[c+r+m]??=new T.MeshStandardMaterial({color:c,roughness:r,metalness:m,envMapIntensity:.55})
+const add=(g,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=o.receiveShadow=true;g.add(o);return o}
+// a box: its middle in x and y, its underside in z
+const box=(g,w,d,h,x,y,z,m)=>add(g,new T.BoxGeometry(w,d,h),m,x,y,z+h/2)
+const rod=(g,r,h,x,y,z,m,s=24)=>{const o=add(g,new T.CylinderGeometry(r,r,h,s),m,x,y,z+h/2);o.rotation.x=Math.PI/2;return o}
+function round(g,w,d,h,r,x,y,z,m){const s=new T.Shape(),a=w/2,b=d/2;s.moveTo(-a+r,-b);s.lineTo(a-r,-b);s.absarc(a-r,-b+r,r,-Math.PI/2,0);s.lineTo(a,b-r);s.absarc(a-r,b-r,r,0,Math.PI/2);s.lineTo(-a+r,b);s.absarc(-a+r,b-r,r,Math.PI/2,Math.PI);s.lineTo(-a,-b+r);s.absarc(-a+r,-b+r,r,Math.PI,Math.PI*1.5)
+ const e=Math.min(r,h/2,.8);return add(g,new T.ExtrudeGeometry(s,{depth:h-2*e,bevelSize:e,bevelThickness:e,bevelOffset:-e,bevelSegments:2,curveSegments:6}),m,x,y,z+e)}
+// a printed face: draw(ctx) works in mm, with x to the right and y up
+function face(g,w,d,x,y,z,draw,k=14){const c=document.createElement('canvas');c.width=w*k;c.height=d*k;const q=c.getContext('2d');q.setTransform(k,0,0,-k,c.width/2,c.height/2);draw(q);const t=new T.CanvasTexture(c);t.encoding=T.sRGBEncoding;t.anisotropy=8
+ const o=add(g,new T.PlaneGeometry(w,d),new T.MeshStandardMaterial({map:t,roughness:.55,envMapIntensity:.55,transparent:true,polygonOffset:true,polygonOffsetFactor:-1}),x,y,z+.02);o.castShadow=false;return o}
+const word=(q,s,x,y,h,color='#fff',align='center',turn=0,weight=600)=>{q.save();q.translate(x,y);q.rotate(turn);q.scale(.1,-.1);q.fillStyle=color;q.font=`${weight} ${h*10}px Helvetica,Arial,sans-serif`;q.textAlign=align;q.textBaseline='middle';q.fillText(s,0,0);q.restore()}
+const BLACKP=mat('#17191c',.55), STEEL=mat('#c9ced2',.3,.9), GOLD=mat('#d9b45a',.35,.9), WHITEP=mat('#eceae4',.6), PLUG=mat('#141619',.6)
+const pin=(g,x,y,z0,z1)=>box(g,.64,.64,z1-z0,x,y,z0,GOLD)
+
+// ---------------------------------------------------------------- the parts; each has .pins {name:{p,d}} in its own frame
+const part=()=>{const g=new T.Group();g.pins={};return g}, UP=V(0,0,1)
+const LEFT=['3V3','EN','IO4','IO5','IO6','IO7','IO15','IO16','IO17','IO18','IO8','IO3','IO46','IO9','IO10','IO11','IO12','IO13','IO14','5V'], RIGHT=['TX','RX','IO1','IO2','IO42','IO41','IO40','IO39','IO38','IO37','IO36','IO35','IO0','IO45','IO48','IO47','IO21','IO20','IO19','GND']
+function esp(camera,name){const g=part()
+ round(g,28,50.9,1.6,.8,0,0,0,mat('#121417',.45))
+ face(g,28,50.9,0,0,1.6,q=>{for(const [side,row] of [[-1,LEFT],[1,RIGHT]])row.forEach((n,i)=>{const y=24.13-2.54*i;q.fillStyle='#d9b45a';q.beginPath();q.arc(side*12.7,y,.95,0,7);q.fill();word(q,n.replace('IO',''),side*10.2,y,1.45,'#fff',side<0?'left':'right')});word(q,name,0,-13.6,2)},22)
+ for(const s of [-1,1]){box(g,2.5,50.8,2.5,s*12.7,0,-2.5,BLACKP);for(let i=0;i<20;i++)pin(g,s*12.7,24.13-2.54*i,-8.5,2.4)}
+ box(g,18,25.5,.8,0,18.85,1.6,mat('#1b1d20',.5));round(g,16.6,17.8,2.4,.6,0,15.6,2.4,STEEL)
+ face(g,16,17,0,15.6,4.8,q=>{word(q,'ESP32-S3',0,2.5,2.1,'#5d6468');word(q,'WROOM-1 N16R8',0,-1,1.5,'#5d6468')})
+ face(g,17,5.6,0,28.6,2.4,q=>{q.strokeStyle='#c9a24a';q.lineWidth=.55;q.beginPath();for(let i=0;i<7;i++){const x=-7+i*2;q.lineTo(x,-1.6);q.lineTo(x,1.6);q.lineTo(x+1,1.6);q.lineTo(x+1,-1.6)}q.stroke()})
+ for(const s of [-1,1]){round(g,9,7.4,3.2,.7,s*6.6,-22.9,1.6,STEEL);box(g,7.4,.3,1.6,s*6.6,-26.65,2.4,BLACKP)}
+ for(const s of [-1,1]){box(g,3.4,3.4,1.6,s*6.4,-15.6,1.6,STEEL);rod(g,.9,.7,s*6.4,-15.6,3.2,BLACKP)}
+ box(g,21,4.4,2,0,-1.6,1.6,WHITEP);box(g,20.4,1.7,2.1,0,.9,1.6,BLACKP)
+ if(camera){const f=new T.Shape();f.moveTo(0,0)
+  const path=new T.CatmullRomCurve3([V(0,0,3.4),V(0,3.4,5.6),V(0,8,6),V(0,14,6),V(0,18,6)]),flex=new T.BufferGeometry(),P=[],I=[];for(let i=0;i<=24;i++){const p=path.getPoint(i/24);P.push(-4,p.y,p.z,4,p.y,p.z);if(i<24){const a=2*i;I.push(a,a+1,a+2,a+1,a+3,a+2)}}
+  flex.setAttribute('position',new T.Float32BufferAttribute(P,3));flex.setIndex(I);flex.computeVertexNormals();const m=mat('#c8741d',.5).clone();m.side=T.DoubleSide;add(g,flex,m)
+  round(g,8.5,8.5,3.4,.5,0,21.1,6.1,BLACKP);rod(g,4,3.6,0,21.1,9.5,BLACKP,32);rod(g,2.6,.2,0,21.1,13.05,mat('#16203a',.08,.4),32)}
+ for(const [side,row] of [[-1,LEFT],[1,RIGHT]])row.forEach((n,i)=>g.pins[n]={p:V(side*12.7,24.13-2.54*i,-8.5),d:V(0,0,-1),row:side,y:24.13-2.54*i})
+ g.pins.USB={p:V(6.6,-26.65,3.2),d:V(0,-1,0)};return g}
+function gy(){const g=part(),n=['VCC','GND','SCL','SDA','XDA','XCL','AD0','INT']
+ round(g,21,16,1.6,.5,0,0,0,mat('#1d4fa8',.5))
+ face(g,21,16,0,0,1.6,q=>{n.forEach((s,i)=>{const x=-8.89+2.54*i;q.fillStyle='#d9b45a';q.beginPath();q.arc(x,-6.6,.9,0,7);q.fill();word(q,s,x,-4.1,1.15,'#fff','center',Math.PI/2)});word(q,'GY-521',5.6,5.6,1.7)},22)
+ box(g,4,4,.9,0,1.2,1.6,BLACKP);box(g,3,1.6,1.1,-6.5,3,1.6,BLACKP);box(g,20.3,2.5,2.5,0,-6.6,-2.5,BLACKP)
+ n.forEach((s,i)=>{const x=-8.89+2.54*i;pin(g,x,-6.6,-8.5,2.3);g.pins[s]={p:V(x,-6.6,-2.5),d:UP}});return g}
+function tof(){const g=part(),n=['VCC','GND','SCL','SDA','GPIO1','XSHUT']
+ round(g,25,11.5,1.6,.5,0,0,0,mat('#5b2a86',.5));for(const s of [-1,1])rod(g,1.7,.1,s*10.05,2.6,1.6,mat('#dfe1e3',.7))
+ face(g,18,12,0,0,1.6,q=>{n.forEach((s,i)=>{const x=-6.35+2.54*i;q.fillStyle='#d9b45a';q.beginPath();q.arc(x,-4.6,.9,0,7);q.fill();word(q,s,x,-1.9,1,'#fff','center',Math.PI/2)});word(q,'GY-530',4,4.2,1.3)},22)
+ box(g,4.4,2.4,1,-3.4,3.2,1.6,BLACKP);rod(g,.45,.05,-4.6,3.2,2.6,mat('#556',.1,.5));rod(g,.35,.05,-2.2,3.2,2.6,mat('#556',.1,.5));box(g,15.2,2.5,2.5,0,-4.6,-2.5,BLACKP)
+ n.forEach((s,i)=>{const x=-6.35+2.54*i;pin(g,x,-4.6,-8.5,2.3);g.pins[s]={p:V(x,-4.6,-2.5),d:UP}});return g}
+function pca(){const g=part(),n=['GND','OE','SCL','SDA','VCC','V+']
+ for(const [x,y] of [[-28.4,9.9],[28.4,9.9],[-28.4,-9.9],[28.4,-9.9]])rod(g,2.2,4,x,y,-4,WHITEP)
+ round(g,62.5,25.4,1.6,1.5,0,0,0,mat('#1b57a6',.5))
+ const X=i=>-24.2+2.54*i+(i>>2)*2.4
+ face(g,62.5,25.4,0,0,1.6,q=>{n.forEach((s,i)=>{const y=6.35-2.54*i;for(const e of [-1,1]){word(q,s,e*26.3,y,1.35,'#fff',e<0?'left':'right')}});for(let i=0;i<16;i++)word(q,String(i),X(i),-1.6,1.4);word(q,'PWM',-29.7,-4.4,1.1,'#fff','left');word(q,'V+',-29.7,-7,1.1,'#fff','left');word(q,'GND',-29.7,-9.5,1.1,'#fff','left');word(q,'V+   GND',0,3.4,1.5);word(q,'16 servos, PCA9685',13,2.4,1.35)},20)
+ for(const e of [-1,1]){box(g,2.5,15.2,2.5,e*29.2,0,1.6,BLACKP);n.forEach((s,i)=>pin(g,e*29.2,6.35-2.54*i,1.6,10))}
+ n.forEach((s,i)=>g.pins[s]={p:V(-29.2,6.35-2.54*i,4.1),d:UP})
+ for(let i=0;i<16;i++)[['#e8c020',-4.4],['#c22a22',-6.94],['#17191c',-9.48]].forEach(([c,y])=>{box(g,2.5,2.5,2.5,X(i),y,1.6,mat(c,.55));pin(g,X(i),y,1.6,10)})
+ for(let i=0;i<12;i++)g.pins['C'+i]={p:V(X(i),-6.94,4.1),d:UP,row:V(0,2.54,0)}
+ round(g,10.2,8,10,.5,0,8.4,1.6,mat('#1c6fc4',.5));for(const x of [-2.54,2.54]){rod(g,1.7,.3,x,8.6,11.6,STEEL);box(g,2.2,.2,.5,x,8.6,11.95,mat('#555',.5))
+  box(g,3,.4,3.2,x,12.4,3,BLACKP)}
+ g.pins['T+']={p:V(-2.54,12,4.6),d:V(0,1,0)};g.pins['T-']={p:V(2.54,12,4.6),d:V(0,1,0)}
+ box(g,6.4,9.7,1.1,13,6.8,1.6,BLACKP);rod(g,4,8,-14,6.5,1.6,mat('#1d2a48',.4));return g}
+function bread(){const g=part(),W=165.1,holes=(q,x,y)=>{q.fillStyle='#8d8f90';q.fillRect(x-.5,y-.5,1,1);q.fillStyle='#2b2d2f';q.fillRect(x-.38,y-.38,.76,.76)}
+ const strip=(y0,y1,rows,lines)=>{const d=y1-y0,m=(y0+y1)/2;round(g,W,d,8.5,.6,0,m,0,WHITEP);face(g,W,d,0,m,8.5,q=>{q.translate(0,-m)
+   for(const y of rows)for(let c=1;c<64;c++)holes(q,(c-32)*2.54,y)
+   for(const [y,c] of lines){q.fillStyle=c;q.fillRect(-79,y-.2,158,.4)}},12)}
+ const F=[-20.32,-17.78,-15.24,-12.7,-10.16], A=[-38.1,-35.56,-33.02,-30.48,-27.94], A2=[7.62,10.16,12.7,15.24,17.78], F2=[25.4,27.94,30.48,33.02,35.56]
+ strip(-41.9,-6.4,[...A,...F],[]);strip(-51.4,-41.9,[-45.4,-47.9],[[-43.6,'#c5281f'],[-49.8,'#2160c0']]);strip(3.8,39.4,[...A2,...F2],[]);strip(39.4,48.9,[42.9,45.4],[[41.1,'#2160c0'],[47.2,'#c5281f']])
+ for(const [k,x0] of [['FRONT',1],['BACK',1]])for(let i=1;i<8;i++){}
+ return g}
+const hole=(col,y)=>({p:V((col-32)*2.54,y,8.5),d:UP})
+function fuse(amp,color){const g=part();round(g,26,9,9,2,0,0,0,BLACKP);box(g,17,3.6,4,0,0,9,mat(color,.35));face(g,15,3.4,0,0,13,q=>word(q,amp+' A',0,0,2.7,color=='#e9ecee'?'#222':'#fff'));g.pins.a={p:V(-13,0,4.5),d:V(-1,0,0)};g.pins.b={p:V(13,0,4.5),d:V(1,0,0)};return g}
+function rocker(){const g=part();box(g,28,21,26,0,0,0,BLACKP);round(g,31,25.5,2.5,1.5,0,0,26,BLACKP);const l=box(g,21,13,5,0,0,27.5,mat('#c5281f',.4));l.rotation.y=.16;face(g,28,5,0,-10.4,28.5,q=>{word(q,'I',-6,0,3);word(q,'O',6,0,3)});for(const [k,s] of [['a',-1],['b',1]]){box(g,8,.8,6.3,s*17,4.75,10,STEEL);g.pins[k]={p:V(s*21,4.75,13),d:V(s,0,0)}}return g}
+function battery(){const g=part();round(g,101,30,20,3,0,0,0,mat('#c8322b',.4));face(g,92,26,0,0,20,q=>{word(q,'LiFe 6.6 V',0,4,9);word(q,'2 cells, 2100 mAh, 25C',0,-6.5,4.6)});g.pins['+']={p:V(50,6,10),d:V(1,0,0)};g.pins['-']={p:V(50,-6,10),d:V(1,0,0)};return g}
+function usb(){const g=part();round(g,16,11,6,1,0,0,0,BLACKP);box(g,.5+12,8,4.5,14,0,.8,STEEL);face(g,14,9,0,0,6,q=>word(q,'USB',0,0,3.4));g.pins.out={p:V(-8,0,3),d:V(-1,0,0)};return g}
+function button(){const g=part();round(g,12,12,4,.6,0,0,0,BLACKP);rod(g,3.6,3,0,0,4,mat('#c5281f',.4));g.pins.a={p:V(-3.81,0,0),d:UP};g.pins.b={p:V(3.81,0,0),d:UP};return g}
+
+// ---------------------------------------------------------------- the robot's own meshes
+const raw=Uint8Array.from(atob(D.body.data),c=>c.charCodeAt(0)).buffer, P16=new Int16Array(raw,0,D.body.points*3), N8=new Int8Array(raw,D.body.normals,D.body.points*4), I32=new Uint32Array(raw,D.body.triangles)
+function piece(o){const g=new T.BufferGeometry(),p=new Float32Array(o.vn*3),n=new Float32Array(o.vn*3);for(let i=0;i<o.vn;i++)for(let k=0;k<3;k++){p[3*i+k]=P16[3*(o.v+i)+k]/100;n[3*i+k]=N8[4*(o.v+i)+k]/127}
+ g.setAttribute('position',new T.BufferAttribute(p,3));g.setAttribute('normal',new T.BufferAttribute(n,3));g.setIndex(new T.BufferAttribute(I32.slice(o.i,o.i+o.n),1));return g}
+const pieces=D.body.pieces.map(o=>({...o,geo:piece(o)}))
+
+// ---------------------------------------------------------------- two worlds
+const worlds={table:{g:new T.Group(),parts:{},names:[]}}
+const put=(w,key,g,x,y,z,rz=0,name,h=0)=>{g.position.set(x,y,z);g.rotation.z=rz;g.updateMatrixWorld(true);worlds[w].g.add(g);worlds[w].parts[key]=g;if(name)worlds[w].names.push([name,V(x,y,z+h),key]);return g}
+for(const w of Object.values(worlds))scene.add(w.g)
+{ // the table
+ put('table','BREAD',bread(),0,0,0)
+ const L=put('table','LEGS',esp(false,'LEGS'),-52.07,0,11,-Math.PI/2,'Legs board, camera unplugged',12), H=put('table','HEAD',esp(true,'HEAD'),49.53,0,11,Math.PI/2,'Head board with the camera',22)
+ // next to each pin of the two boards are free holes of the same row
+ for(const g of [L,H])for(const k in g.pins){const q=g.localToWorld(g.pins[k].p.clone());g.hole??={};g.hole[k]={x:q.x,front:q.y<0}}
+ put('table','GY',gy(),(11.5-32)*2.54,35.56+6.6,11,0,'Motion sensor',10);put('table','TOF',tof(),(27.5-32)*2.54,35.56+4.6,11,0,'Distance sensor',10)
+ put('table','PCA',pca(),14,-104,4,0,'Servo board PCA9685',18)
+ put('table','BAT',battery(),-190,-118,0,0,'Battery LiFe, 6.6 V',26);put('table','F7',fuse(7.5,'#8a5a2b'),-108,-66,0,0,'7.5 A fuse',18);put('table','SW',rocker(),-52,-60,0,0,'Switch',34)
+ put('table','PCL',usb(),-178,30,0,Math.PI,'USB for the legs board',12);put('table','PCH',usb(),176,30,0,0,'USB for the head board',12)
+ const bt=put('table','BTN',button(),(28.5-32)*2.54,-30.48,8.5,0,'Button',10)
+ const sv=['FRA','FRH','FRK'];sv.forEach((s,i)=>{const g=part(),body=pieces.find(o=>o.kind=='FRAServo'),horn=pieces.find(o=>o.kind=='FRAHorn');const m=new T.Group();add(m,body.geo,mat('#1b1d21',.4));if(horn)add(m,horn.geo,mat('#e8e8e4',.5))
+  m.rotation.y=-Math.PI/2;g.add(m);m.updateMatrixWorld(true);const b=new T.Box3().setFromObject(m),c=b.getCenter(V());m.position.set(-c.x,-c.y,-b.min.z)
+  // the lead leaves on the short side next to the shaft
+  const e=D.exits.FRA,p=V(...e.p).applyMatrix4(m.matrix.identity().makeRotationY(-Math.PI/2)).add(m.position);const d=V(...e.d).applyAxisAngle(V(0,1,0),-Math.PI/2)
+  g.pins.lead={p,d,row:V(0,1.3,0)};put('table','SERVO'+i,g,-34+58*i,-205,0,Math.PI/2*0,'Servo: '+['shoulder','hip','knee'][i],62)})
+}
+const at=(w,ref)=>{const i=ref.indexOf('.'),g=worlds[w].parts[ref.slice(0,i)],q=g.pins[ref.slice(i+1)],m=g.matrixWorld;return {p:q.p.clone().applyMatrix4(m),d:q.d.clone().transformDirection(m),row:q.row?.isVector3?q.row.clone().transformDirection(m).multiplyScalar(q.row.length()):null}}
+
+// ---------------------------------------------------------------- where a wire on the table goes in
+const used={}
+function tableEnd(ref){const [a,b]=[ref.slice(0,ref.indexOf('.')),ref.slice(ref.indexOf('.')+1)],w=worlds.table.parts
+ const free=(k,ys)=>{const n=used[k]=(used[k]??-1)+1;return ys[n]}
+ if((a=='LEGS'||a=='HEAD')&&b!='USB'){const h=w[a].hole[b];return {p:V(h.x,free(ref,h.front?[-15.24,-17.78,-20.32]:[15.24,17.78]),8.5),d:UP,plug:1}}
+ if(a=='GY'||a=='TOF'){const q=at('table',ref).p;return {p:V(q.x,free(ref,[33.02,30.48,27.94,25.4]),8.5),d:UP,plug:1}}
+ if(a=='FRONT'||a=='BACK'){const col={FRONT:[0,3,8,56,45],BACK:[0,17,0,21,27,33,38]},n=+b.slice(1);const x={'FRONT.+1':-78,'FRONT.-1':-75.5,'FRONT.+2':-70.5,'FRONT.+3':73.7,'FRONT.-2':-73,'FRONT.-3':-12.7,'FRONT.-4':0,'BACK.+3':-27.9,'BACK.+1':-35.6,'BACK.+4':-22.9,'BACK.+5':5,'BACK.-1':-33,'BACK.-3':0,'BACK.-4':7.6,'BACK.-5':25.4,'BACK.-6':10.2}[ref];return {p:V(Math.round(x/2.54)*2.54,{'FRONT+':-45.4,'FRONT-':-47.9,'BACK+':45.4,'BACK-':42.9}[a+b[0]],8.5),d:UP,plug:1}}
+ if(a=='BTN'){const q=at('table',ref).p;return {p:V(q.x,free(ref,[-33.02,-35.56]),8.5),d:UP,plug:1}}
+ const q=at('table',ref);if(a=='PCA'&&b[0]!='T')q.plug=b[0]=='C'?3:1;return q}
+
+// ---------------------------------------------------------------- drawing the wires
+const wires=[]
+function tube(pts,d,color){const c=new T.CatmullRomCurve3(pts,false,'centripetal'),l=c.getLength();const o=new T.Mesh(new T.TubeGeometry(c,Math.max(24,Math.round(l/2.2)),d/2,10),new T.MeshStandardMaterial({color,roughness:.45,envMapIntensity:.55,transparent:true}));o.castShadow=o.receiveShadow=true;o.long=l;return o}
+let k=0
+for(const w of ['table'])for(const g of D[w])g.wires.forEach((q,i)=>{k++
+ const A=w=='table'?tableEnd(q.a):at(w,q.a),B=w=='table'?tableEnd(q.b):at(w,q.b),G=new T.Group(),servo=q.color=='servo';let way
+ const len=e=>e.plug?(e.plug==3?15:14):servo?8:7
+ const a1=A.p.clone().addScaledVector(A.d,len(A)),b1=B.p.clone().addScaledVector(B.d,len(B))
+ if(servo){way=[V(a1.x,a1.y+(a1.y<-205?-6:6),4),V(B.p.x-14+4*i,-170,6),V(B.p.x-3+i,-140,18)]}
+ else{const flat=a1.distanceTo(b1),top=Math.max(a1.z,b1.z);way=A.d.z>.5||B.d.z>.5?[.2,.5,.8].map((t,n)=>a1.clone().lerp(b1,t).add(V(0,0,(n==1?1:.72)*(8+flat*.13+k%5*2.2)))).map(p=>(p.z=Math.max(p.z,top+3),p)):flat>60?[.33,.66].map(t=>a1.clone().lerp(b1,t).setZ(q.d*.6+1.5)):[]}
+ const pts=[A.p,a1,...way,b1,B.p]
+ const strands=servo?[['#6b3f24',-1],['#d3261f',0],['#f08a1e',1]]:[[q.color,0]]
+ for(const [c,s] of strands){const o=(e,n)=>e.row?e.row.clone().multiplyScalar(s):V(0,0,0)
+  const oa=o(A,0),ob=o(B,1).normalize().multiplyScalar(s?1.3:0),end=o(B,1),n=pts.length
+  G.add(Object.assign(tube(pts.map((p,j)=>p.clone().add(j<2?oa:j==n-1?end:j==n-2?ob:oa.clone().lerp(ob,(j-1)/(n-2)))),q.d,c)))}
+ // black sockets and plugs at the loose ends
+ const cap=(e,l,wx=2.5,wy=2.5)=>{const m=new T.Mesh(new T.BoxGeometry(wx,wy,l),new T.MeshStandardMaterial({color:'#141619',roughness:.6,envMapIntensity:.55,transparent:true}));m.position.copy(e.p).addScaledVector(e.d,l/2);m.quaternion.setFromUnitVectors(UP,e.d.clone().normalize());m.castShadow=true;G.add(m)}
+ if(A.plug)cap(A,14);if(B.plug)cap(B,14,2.5,B.plug==3?7.6:2.5)
+ if(q.awg=='USB')cap(B,20,11,7)
+ G.long=G.children[0].long;G.wire={...q,A:A.p.clone().addScaledVector(A.d,6),B:B.p.clone().addScaledVector(B.d,6)};G.key=g.key;worlds[w].g.add(G);wires.push(Object.assign(G,{world:w}))})
+
+// ---------------------------------------------------------------- choosing
+let mode='table', group=null, one=null, dirty=true
+const nice={LEGS:'legs board',HEAD:'head board',GY:'motion sensor',TOF:'distance sensor',PCA:'servo board',BAT:'battery',F7:'7.5 A fuse',SW:'switch',PCL:'computer or charger',PCH:'computer or charger',FRONT:'front line',BACK:'back line',BTN:'button',Main:'main board',Nose:'nose board'}
+function end(ref,w){const i=ref.indexOf('.'),a=ref.slice(0,i),b=ref.slice(i+1);if(b=='lead')return w=='table'?'servo':'servo lead'
+ if(a=='Main'){const [j,n]=b.split('.');return n?`${j}, pin ${n}`:j}if(a=='Nose')return 'nose, '+['3V3','GND','SCL','SDA'][b.at(-1)-1]
+ const t={'T+':'terminal V+','T-':'terminal GND','i+':'in +','i-':'in −','o+':'out +','o-':'out −','-':'−','+':'+'}[b]
+ if(a=='FRONT'||a=='BACK')return nice[a].replace('line',b[0]=='+'?'red line':'blue line')
+ if(a[0]=='F'||a=='SW'||a=='BTN'||a[0]=='P'&&a!='PCA')return nice[a]
+ return nice[a]+' '+(t??(a=='PCA'&&b[0]=='C'?'channel '+b.slice(1):b))}
+const list=$('#list'), labels=$('#labels')
+const SAY={table:'Try this before you order the main board: your two camera boards, three small boards, one leg and the battery. An ESP32 board is wider than one breadboard, so it stands across two. Go by the names printed on your boards: the order of the pins can differ. Drag to turn, tap a wire to see both ends. <a href="sarama-exploded-mg996c.html">The cables inside the robot</a> are on their own page.'}
+function build(){list.textContent='';$('#say').innerHTML=SAY[mode];
+ for(const g of D[mode]){const d=document.createElement('details');d.name='g';d.dataset.k=g.key;const s=document.createElement('summary');s.textContent=g.title;d.append(s)
+  const p=document.createElement('p');p.textContent=g.note;d.append(p)
+  for(const G of wires.filter(o=>o.world==mode&&o.key==g.key)){const b=document.createElement('button');b.className='w';b.ariaPressed='false';const i=document.createElement('i'),n=document.createElement('span'),m=document.createElement('small');i.style.background=G.wire.color=='servo'?'linear-gradient(#6b3f24 33%,#d3261f 33% 66%,#f08a1e 66%)':G.wire.color;n.textContent=G.wire.name;m.textContent=end(G.wire.a,mode)+' → '+end(G.wire.b,mode)+(G.wire.color=='servo'||G.wire.awg=='USB'?'':`, ${G.wire.awg} AWG`);b.append(i,n,m);b.onclick=()=>choose(g.key,one==G?null:G);G.row=b;d.append(b)}
+  s.onclick=e=>{e.preventDefault();choose(group==g.key?null:g.key,null)};list.append(d)}
+ choose(null,null,true)}
+function choose(k,G,jump){group=k;one=G
+ for(const d of list.children){d.open=d.dataset.k==k}
+ for(const o of wires){if(o.world!=mode)continue;const on=!k||(G?o==G:o.key==k),soft=k&&!on;o.on=on;o.row&&(o.row.ariaPressed=String(o==G))
+  for(const m of o.children){m.material.opacity=soft?(o.key==k?.22:.05):1;m.material.depthWrite=!soft;m.castShadow=!soft;m.renderOrder=soft?3:0;m.material.emissive?.set(o==G?m.material.color:0).multiplyScalar?.(o==G?.22:0)}}
+ 
+ G?.row.scrollIntoView({block:'nearest',behavior:'smooth'})
+ labels.textContent='';shown=[]
+ if(G)for(const [ref,p] of [[G.wire.a,G.wire.A],[G.wire.b,G.wire.B]])tag(end(ref,mode),p,'end')
+ else{const near=new Set(wires.filter(o=>o.world==mode&&o.key==k).flatMap(o=>[o.wire.a,o.wire.b]).map(r=>r.slice(0,r.indexOf('.'))));for(const [n,p,key] of worlds[mode].names)if(!k||near.has(key))tag(n,p)}
+ fly(jump);dirty=true}
+let shown=[];const tag=(s,p,c='')=>{const e=document.createElement('span');e.textContent=s;e.className=c;labels.append(e);shown.push([e,p])}
+// the camera goes to where the chosen wires are, on the side they can be seen from
+const SIDE={table:{power:[-.2,-1,1],usb:[0,-.5,1.3],ground:[.1,-1,1.2],three:[.2,-1,1.2],bus:[.2,-1,1.2],off:[0,-1,1.2],talk:[0,-.7,1.3],button:[0,-1,1.1],servos:[0,-1,1]}}
+let trip=null
+function fly(jump){const b=new T.Box3();for(const o of wires)if(o.world==mode&&(!group||(one?o==one:o.key==group)))b.expandByObject(o)
+ if(!group&&mode=='table')b.set(V(-245,-236,0),V(200,70,30))
+ const c=b.getCenter(V()),dir=jump?(mode=='table'?V(-.12,-1,1.15):V(.95,-1,.62)).normalize():one?cam.position.clone().sub(orbit.target).normalize():group?V(...SIDE[mode][group]).normalize():mode=='table'?V(-.12,-1,1.15).normalize():V(.95,-1,.62).normalize()
+ // back off until all eight corners are inside the picture
+ const right=V().crossVectors(UP,dir).normalize(),up=V().crossVectors(dir,right),ty=Math.tan(cam.fov/2*Math.PI/180)*(group?.78:.93),tx=ty*cam.aspect;let far=130
+ for(let i=0;i<8;i++){const q=V(i&1?b.max.x:b.min.x,i&2?b.max.y:b.min.y,i&4?b.max.z:b.min.z).sub(c),z=q.dot(dir);far=Math.max(far,Math.abs(q.dot(right))/tx+z,Math.abs(q.dot(up))/ty+z)}
+ const to={t:c,p:c.clone().addScaledVector(dir,far)}
+ if(jump||matchMedia('(prefers-reduced-motion:reduce)').matches){orbit.target.copy(to.t);cam.position.copy(to.p);trip=null}else trip={t0:performance.now(),a:[orbit.target.clone(),cam.position.clone()],b:to}
+ sun.position.copy(mode=='table'?V(-160,-260,460):V(170,-240,330));sun.target.position.set(mode=='table'?-80:0,mode=='table'?-60:0,0);const q=sun.shadow.camera,e=mode=='table'?290:190;q.left=q.bottom=-e;q.right=q.top=e;q.near=50;q.far=1000;q.updateProjectionMatrix();floor.position.z=mode=='table'?0:-150}
+function setMode(m){mode=m;for(const k in worlds)worlds[k].g.visible=k==m;build();if(location.hash!='#'+m)history.replaceState(null,'','#'+m)}
+let down;canvas.onpointerdown=e=>down=[e.clientX,e.clientY]
+canvas.onclick=e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const r=canvas.getBoundingClientRect(),ray=new T.Raycaster();let hit=null
+ for(const [dx,dy] of [[0,0],[0,5],[5,0],[0,-5],[-5,0],[8,8],[-8,-8],[8,-8],[-8,8]]){ray.setFromCamera({x:(e.clientX+dx-r.left)/r.width*2-1,y:-(e.clientY+dy-r.top)/r.height*2+1},cam);hit=ray.intersectObjects(wires.filter(o=>o.world==mode&&(!group||o.key==group)),true)[0]??ray.intersectObjects(wires.filter(o=>o.world==mode),true)[0];if(hit)break}
+ if(hit)choose(hit.object.parent.key,hit.object.parent);else if(one)choose(group,null);else choose(null,null)}
+addEventListener('hashchange',()=>worlds[location.hash.slice(1)]&&location.hash.slice(1)!=mode&&setMode(location.hash.slice(1)))
+function size(){const w=view.clientWidth,h=view.clientHeight;gl.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix();if(!group)fly(true);dirty=true}
+const watcher=new ResizeObserver(size);watcher.observe(view);orbit.addEventListener('change',()=>dirty=true);orbit.addEventListener('start',()=>trip=null)
+const spot=V(0,0,0)
+function frame(now){requestAnimationFrame(frame)
+ if(trip){const t=Math.min(1,(now-trip.t0)/650),e=t*t*(3-2*t);orbit.target.lerpVectors(trip.a[0],trip.b.t,e);cam.position.lerpVectors(trip.a[1],trip.b.p,e);if(t==1)trip=null;dirty=true}
+ orbit.update();if(!dirty)return;dirty=false;gl.render(scene,cam)
+ const w=view.clientWidth,h=view.clientHeight,taken=[];for(const [e,p] of shown){spot.copy(p).project(cam);let x=(spot.x+1)/2*w-e.offsetWidth/2,y=(1-spot.y)/2*h-e.offsetHeight-4;const W=e.offsetWidth,H=e.offsetHeight;x=Math.max(4,Math.min(w-W-4,x));const hits=()=>taken.some(q=>x<q[0]+q[2]+4&&x+W+4>q[0]&&y<q[1]+q[3]+3&&y+H+3>q[1]);for(let n=0;n<(w<600&&!one?2:6)&&taken.some(q=>x<q[0]+q[2]+4&&x+W+4>q[0]&&y<q[1]+q[3]+3&&y+H+3>q[1]);n++)y-=H/2+2;const off=w<600&&!one&&hits();if(!off)taken.push([x,y,W,H]);e.style.transform=`translate(${x}px,${y}px)`;e.style.visibility=!off&&spot.z<1&&Math.abs(spot.x)<1.02&&Math.abs(spot.y)<1.02?'visible':'hidden'}}
+$('#wait').remove();setMode(worlds[location.hash.slice(1)]?location.hash.slice(1):'table');requestAnimationFrame(frame)
+window.W={wires,cam,orbit,choose,setMode,worlds,redraw:()=>dirty=true}
+}
+</script></body></html>

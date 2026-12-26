@@ -1,0 +1,756 @@
+<!DOCTYPE html>
+<html lang="en">
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sarama · live training</title>
+<style>
+:root{
+  --ink:#142837; --ink-2:#1d3a4c; --ink-soft:#4b6a78;
+  --floor:#e4efed; --pad:#d4e6e2; --teal:#116b71; --teal-soft:#7fb2ae;
+  --amber:#ffb21a; --coral:#d9573b; --paper:#eaf3f1;
+  --ui:"Avenir Next","Avenir",system-ui,sans-serif;
+  --num:"Avenir Next Condensed","Avenir Next",system-ui,sans-serif;
+  /* Motion vocabulary: opening is slower than closing. */
+  --settle:cubic-bezier(.2,.8,.2,1); --t-open:420ms; --t-close:240ms;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--floor);color:var(--ink);font:15px/1.4 var(--ui);overflow:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none;cursor:grab}
+canvas:active{cursor:grabbing}
+#status{position:fixed;left:28px;top:22px;pointer-events:none}
+#status h1{margin:0;font:600 17px/1 var(--ui);letter-spacing:.01em}
+#status h1 b{color:var(--teal);font-weight:600}
+#iter{display:flex;align-items:baseline;gap:10px;margin-top:10px}
+#iter span{font:500 13px var(--ui);color:var(--ink-soft)}
+#iter strong{font:600 54px/0.9 var(--num);font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+#facts{display:flex;gap:22px;margin-top:10px;font:500 13px var(--ui);color:var(--ink-soft)}
+#facts em{font:600 15px var(--num);font-style:normal;color:var(--ink);font-variant-numeric:tabular-nums;margin-right:4px}
+#live{display:inline-flex;align-items:center;gap:7px;margin-left:12px;font:600 12px var(--ui);color:var(--teal);vertical-align:3px}
+#live i{width:8px;height:8px;border-radius:50%;background:var(--teal)}
+#live.off{color:var(--coral)} #live.off i{background:var(--coral)}
+@media (prefers-reduced-motion:no-preference){#live:not(.off) i{animation:beat 1.6s ease-in-out infinite}}
+@keyframes beat{50%{opacity:.25}}
+#views{position:fixed;right:24px;top:20px;display:flex;gap:6px}
+#views button{font:600 13px var(--ui);color:var(--ink);background:rgba(234,243,241,.86);border:1px solid #b9d3cf;
+  padding:8px 13px;border-radius:999px;cursor:pointer;box-shadow:0 1px 1px rgba(20,40,55,.12),0 6px 16px -8px rgba(20,40,55,.35)}
+#views button:hover{border-color:var(--teal)}
+#views button[aria-pressed=true]{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button:focus-visible{outline:2px solid var(--amber);outline-offset:2px}
+#board{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(var(--cols,6),minmax(150px,1fr));
+  background:var(--ink);color:var(--paper);box-shadow:0 -1px 0 rgba(20,40,55,.4),0 -18px 40px -24px rgba(20,40,55,.55);overflow-x:auto}
+.skill{all:unset;cursor:pointer;padding:14px 18px 14px;border-top:3px solid transparent;border-right:1px solid var(--ink-2);
+  display:grid;grid-template-rows:auto auto auto;gap:2px;min-width:150px;transition:border-color var(--t-close) var(--settle)}
+.skill:last-child{border-right:0}
+.skill:hover{background:var(--ink-2)}
+.skill[aria-pressed=true]{border-top-color:var(--amber);transition-duration:var(--t-open)}
+.skill:focus-visible{outline:2px solid var(--amber);outline-offset:-2px}
+.skill .name{font:600 14px var(--ui);display:flex;justify-content:space-between;gap:8px}
+.skill .name small{font:500 11px var(--ui);color:var(--teal-soft)}
+.skill .big{display:flex;align-items:baseline;gap:6px;margin-top:2px}
+.skill .big strong{font:600 34px/1 var(--num);font-variant-numeric:tabular-nums}
+.skill .big span{font:500 12px var(--ui);color:#a9c4c4}
+.skill .row{display:flex;align-items:center;gap:10px;font:500 12px var(--ui);color:#a9c4c4}
+.skill svg{flex:1;height:26px;min-width:60px}
+.skill .ok{font:600 13px var(--num);color:var(--paper);font-variant-numeric:tabular-nums;min-width:34px;text-align:right}
+#timeline{position:fixed;left:0;right:0;bottom:var(--board-h,110px);display:flex;align-items:center;gap:14px;padding:10px 24px;
+  background:linear-gradient(to top,rgba(228,239,237,.96),rgba(228,239,237,.75));}
+#timeline[hidden]{display:none}
+#timeline button{font:600 13px var(--ui);color:var(--paper);background:var(--ink);border:0;border-radius:999px;padding:8px 16px;cursor:pointer;min-width:86px}
+#timeline input{flex:1;accent-color:var(--teal);min-width:120px}
+#timeline output{font:600 15px var(--num);font-variant-numeric:tabular-nums;min-width:170px;text-align:right}
+#timeline output span{font:500 12px var(--ui);color:var(--ink-soft);margin-left:6px}
+#timeline #tSpeed{min-width:46px;padding:8px 10px;background:none;color:var(--ink);border:1px solid #b9d3cf}
+/* The project history: one chip per version above the slider, and what that version changed. */
+#track{flex:1;min-width:120px;display:flex;flex-direction:column;gap:6px} #track input{width:100%;margin:0;flex:none}
+#vers{display:flex;gap:3px;overflow-x:auto} #vers:empty{display:none}
+#timeline #vers button{flex:1 0 auto;min-width:32px;padding:5px 4px;border-radius:7px;font:600 12px var(--ui);background:rgba(17,107,113,.1);color:var(--ink)}
+#timeline #vers button:hover{background:rgba(17,107,113,.22)}
+#timeline #vers button.past{background:rgba(17,107,113,.26)}
+#timeline #vers button[aria-current=step]{background:var(--ink);color:var(--paper)}
+#story{max-width:380px;margin:12px 0 0;font:500 14px/1.4 var(--ui);color:var(--ink)} #story:empty,#more:empty{display:none}
+#more{margin:6px 0 0;font:600 13px var(--ui);pointer-events:auto} #more a{color:var(--teal)}
+/* Seventeen skills at once: a compact board and a one-line story leave the room to the robots. */
+.hist #story{max-width:min(620px,62vw)} .hist #facts,.hist #hint{display:none}
+.hist #board{grid-template-columns:repeat(9,minmax(104px,1fr))}
+.hist .skill{padding:8px 6px 9px 10px;min-width:0;align-content:start}
+.hist .skill .name{font-size:12px;gap:4px;white-space:nowrap} .hist .skill .name small{flex:none} .hist .skill .big strong{font-size:23px}
+.hist .skill .row{font-size:11.5px;line-height:1.3;min-height:3.9em;align-items:start} .hist .skill svg{display:none}
+.hist .skill .ok{font:inherit;color:inherit;min-width:0;text-align:left}
+.skill.idle>*{opacity:.5}
+#notice a{color:var(--teal);font-weight:600}
+#notice{position:fixed;left:50%;top:44%;transform:translate(-50%,-50%);max-width:440px;padding:22px 26px;background:var(--paper);
+  border-radius:14px;box-shadow:0 1px 2px rgba(20,40,55,.18),0 24px 50px -20px rgba(20,40,55,.45);line-height:1.5}
+#notice h2{margin:0 0 6px;font:600 19px var(--ui)}
+#notice p{margin:0;color:var(--ink-soft)}
+#notice code{display:block;margin-top:12px;padding:10px 12px;background:var(--ink);color:var(--paper);border-radius:8px;font:13px ui-monospace,Menlo,monospace;white-space:pre-wrap}
+#notice[hidden]{display:none}
+#hint{position:fixed;right:24px;top:64px;max-width:250px;font:500 12px var(--ui);color:var(--ink-soft);pointer-events:none;text-align:right;transition:opacity var(--t-close) ease}
+#hint.gone{opacity:0}
+@media (max-width:760px){
+  #status{left:14px;top:12px} #iter strong{font-size:38px} #facts{gap:12px;flex-wrap:wrap;max-width:60vw}
+  #views{right:10px;top:10px;flex-wrap:wrap;justify-content:flex-end;max-width:40vw}
+  #views button{padding:6px 10px;font-size:12px}
+  #board{grid-template-columns:repeat(var(--cols,6),minmax(140px,1fr))} #hint{display:none}
+  /* History in a narrow pane: the timeline gets its own line and the board becomes one scrolling strip. */
+  .hist #iter{margin-top:6px} .hist #story{margin-top:8px;max-width:calc(100vw - 28px)}
+  .hist #timeline{flex-wrap:wrap;gap:8px 12px;padding:8px 14px} .hist #track{order:-1;flex:1 0 100%}
+  .hist #timeline output{margin-left:auto;min-width:0}
+  .hist #timeline #vers{gap:2px} .hist #timeline #vers button{min-width:22px;padding:5px 1px;font-size:11px}
+  .hist #board{grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(108px,1fr)}
+}
+</style>
+<canvas id="gl" aria-label="Live 3D view of every training robot"></canvas>
+<div id="status">
+  <h1><b>sarama</b> learning live <span id="live" class="off"><i></i><span id="liveText">connecting</span></span></h1>
+  <div id="iter"><span id="itLabel">iteration</span><strong id="itNum">–</strong></div>
+  <div id="facts"><span><em id="fRobots">–</em>robots</span><span><em id="fSps">–</em>steps a second</span><span><em id="fMin">–</em>minutes</span><span><em id="fSpeed">–</em>playback vs real time</span></div>
+  <p id="story"></p><p id="more"></p>
+</div>
+<nav id="views" aria-label="Camera"></nav>
+<div id="hint">Drag to orbit, scroll to zoom, shift-drag to pan. Number keys jump to an arena, 0 shows all.</div>
+<div id="timeline" hidden>
+  <button id="tPlay" type="button">Pause</button>
+  <button id="tSpeed" type="button" title="Playback speed">1×</button>
+  <div id="track"><div id="vers" role="group" aria-label="Versions"></div>
+    <input id="tSlider" type="range" min="0" max="0" value="0" aria-label="Training iteration to replay"></div>
+  <output id="tOut"></output>
+</div>
+<section id="board" aria-label="Skills"></section>
+<div id="notice" hidden><h2 id="nTitle"></h2><p id="nBody"></p><code id="nCode" hidden></code></div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const reduceMotion = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const canvas = $("gl");
+const gl = canvas.getContext("webgl2", {antialias: true});
+
+function notice(title, body, code) {
+  $("notice").hidden = !title;
+  $("nTitle").textContent = title || "";
+  $("nBody").textContent = body || "";
+  $("nCode").hidden = !code; $("nCode").textContent = code || "";
+}
+if (!gl) { notice("This view needs WebGL 2", "Open it in a current Chrome, Safari or Firefox with hardware acceleration on."); throw new Error("no webgl2"); }
+
+/* ------------------------------------------------------------ geometry
+   Joint transforms ported from cad/pose.py. The mesh is in the CAD frame
+   (mm, +X forward, +Z up) already posed at HOME, so each moving group is
+   "undo home roll, then rotate by (angle - home angle) about its axis". */
+let A0 = -5.01119756 * Math.PI / 180, H0 = 29.36034393 * Math.PI / 180, K0 = 57.24359077 * Math.PI / 180;
+const ident = () => { const m = new Float32Array(16); m[0] = m[5] = m[10] = m[15] = 1; return m; };
+function mul(o, a, b) {
+  for (let c = 0; c < 4; c++) for (let r = 0; r < 4; r++)
+    o[c * 4 + r] = a[r] * b[c * 4] + a[4 + r] * b[c * 4 + 1] + a[8 + r] * b[c * 4 + 2] + a[12 + r] * b[c * 4 + 3];
+  return o;
+}
+// Rotation by t about the X or Y axis through point p (column-major).
+function rotAbout(o, axis, t, p) {
+  const c = Math.cos(t), s = Math.sin(t);
+  o.fill(0); o[15] = 1;
+  if (axis === 0) { o[0] = 1; o[5] = c; o[6] = s; o[9] = -s; o[10] = c; }
+  else { o[0] = c; o[2] = -s; o[5] = 1; o[8] = s; o[10] = c; }
+  o[12] = p[0] - (o[0] * p[0] + o[4] * p[1] + o[8] * p[2]);
+  o[13] = p[1] - (o[1] * p[0] + o[5] * p[1] + o[9] * p[2]);
+  o[14] = p[2] - (o[2] * p[0] + o[6] * p[1] + o[10] * p[2]);
+  return o;
+}
+const legsOf = (hx, hy, thigh) => [0, 1, 2, 3].map(i => {
+  const s = i % 2 === 0 ? 1 : -1, P = [i < 2 ? hx : -hx, s * hy, 0];
+  const K = [P[0] - thigh * Math.sin(H0), P[1], P[2] - thigh * Math.cos(H0)];
+  return {s, P, K, un: rotAbout(ident(), 0, -s * A0, P)};
+});
+let LEGS = legsOf(83, 29, 62);  // the MG90S robot; a mesh of another one brings its own
+
+/* ------------------------------------------------------------ shaders */
+function program(vs, fs) {
+  const p = gl.createProgram();
+  for (const [type, src] of [[gl.VERTEX_SHADER, vs], [gl.FRAGMENT_SHADER, fs]]) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    gl.attachShader(p, s);
+  }
+  gl.linkProgram(p);
+  if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
+  const u = {}; const n = gl.getProgramParameter(p, gl.ACTIVE_UNIFORMS);
+  for (let i = 0; i < n; i++) { const name = gl.getActiveUniform(p, i).name; u[name] = gl.getUniformLocation(p, name); }
+  return {p, u};
+}
+const robotProg = program(`#version 300 es
+layout(location=0) in vec3 pos;
+layout(location=1) in vec4 m0; layout(location=2) in vec4 m1; layout(location=3) in vec4 m2; layout(location=4) in vec4 m3;
+uniform mat4 vp; out vec3 w;
+void main(){ vec4 p = mat4(m0,m1,m2,m3) * vec4(pos,1.); w = p.xyz; gl_Position = vp * p; }`,
+`#version 300 es
+precision highp float;
+in vec3 w; uniform vec3 col, eye, fogCol; out vec4 o;
+void main(){
+  vec3 n = normalize(cross(dFdx(w), dFdy(w)));
+  vec3 v = normalize(eye - w); if (dot(n, v) < 0.) n = -n;
+  float key = max(dot(n, normalize(vec3(-.45, -.62, .9))), 0.);
+  float sky = .5 + .5 * n.z;
+  // Shade toward the ink colour, never toward black.
+  vec3 ink = vec3(.078, .157, .216);
+  vec3 c = mix(ink, col, .42 + .58 * key) + col * .14 * sky + pow(max(dot(reflect(-v, n), normalize(vec3(-.45,-.62,.9))), 0.), 24.) * .18;
+  float f = clamp((length(eye - w) - 9000.) / 26000., 0., .55);
+  o = vec4(mix(c, fogCol, f), 1.);
+}`);
+const shadowProg = program(`#version 300 es
+layout(location=1) in vec4 s; uniform mat4 vp; out vec2 uv; out float fade;
+void main(){
+  vec2 c = vec2(gl_VertexID & 1, gl_VertexID >> 1) * 2. - 1.; uv = c;
+  float rise = max(s.w - 123., 0.);
+  vec2 e = c * vec2(150., 112.) * (1. + rise / 160.);
+  float cy = cos(s.z), sy = sin(s.z);
+  fade = clamp(1. - rise / 260., .15, 1.);
+  gl_Position = vp * vec4(s.xy + vec2(cy*e.x - sy*e.y, sy*e.x + cy*e.y), .8, 1.);
+}`,
+`#version 300 es
+precision highp float; in vec2 uv; in float fade; out vec4 o;
+void main(){ float a = max(1. - dot(uv, uv), 0.); o = vec4(.078, .157, .216, a * a * .34 * fade); }`);
+const floorProg = program(`#version 300 es
+layout(location=0) in vec2 q; uniform mat4 vp; uniform vec4 rect; out vec2 uv;
+void main(){ uv = q; gl_Position = vp * vec4(mix(rect.xy, rect.zw, q), 0., 1.); }`,
+`#version 300 es
+precision highp float; in vec2 uv; uniform sampler2D tex; out vec4 o;
+void main(){ o = texture(tex, uv); }`);
+
+/* ------------------------------------------------------------ state */
+let layout = null, N = 0, chunks = [], arenas = [], slots = null;
+let inst = null, shadowData = null;
+const meshBuf = gl.createBuffer(), instBuf = gl.createBuffer(), shadowBuf = gl.createBuffer(), quadBuf = gl.createBuffer();
+const robotVAO = gl.createVertexArray(), shadowVAO = gl.createVertexArray(), floorVAO = gl.createVertexArray();
+gl.bindVertexArray(floorVAO);
+gl.bindBuffer(gl.ARRAY_BUFFER, quadBuf);
+gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([0,0, 1,0, 0,1, 1,1]), gl.STATIC_DRAW);
+gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 2, gl.FLOAT, false, 0, 0);
+gl.bindVertexArray(null);
+
+// Arena geometry, in mm. Robots face +X; the camera's home view looks along +Y.
+let DX = 460, DY = 300;
+let GAP = 1300;
+let TITLE = 900;  // painted name strip, scaled with the pad
+
+function buildArenas() {
+  const S = layout.skills.length, per = layout.per_skill;
+  const rows = Math.max(1, Math.round(Math.sqrt(per * DY / DX))), cols = Math.ceil(per / rows);
+  TITLE = Math.max(480, Math.min(900, 0.19 * cols * DY + 200));
+  const w = rows * DX + 500, d = cols * DY + 300 + TITLE;
+  if (rp && rp.hist) GAP = 420;
+  const across = S <= 3 ? S : Math.ceil(S / (rp && rp.hist ? (innerWidth <= 760 ? 4 : 3) : 2)), down = Math.ceil(S / across);
+  for (const a of arenas) gl.deleteTexture(a.tex);
+  arenas = layout.skills.map((s, k) => {
+    const cx = (k % across - (across - 1) / 2) * (w + GAP), cy = -(Math.floor(k / across) - (down - 1) / 2) * (d + GAP);
+    return {skill: s, title: layout.titles[s], simOnly: (layout.sim_only || {})[s] || "", cx, cy, w, d, rows, cols,
+            rect: [cx - w / 2, cy - d / 2, cx + w / 2, cy + d / 2]};
+  });
+  slots = new Float32Array(N * 2);
+  for (let i = 0; i < N; i++) {
+    const a = arenas[layout.robot_skill[i]], j = layout.robot_slot[i];
+    const r = j % a.rows, c = Math.floor(j / a.rows);
+    slots[2 * i] = a.cx + (r - (a.rows - 1) / 2) * DX - 120;
+    slots[2 * i + 1] = a.cy + TITLE / 2 + (c - (a.cols - 1) / 2) * DY;
+  }
+  for (const a of arenas) a.tex = paintArena(a);
+}
+
+// Each arena is a painted test pad: grid, tape border and its skill name on the floor.
+function paintArena(a) {
+  const px = 1024 / a.w, W = 1024, H = Math.round(a.d * px);
+  const c = document.createElement("canvas"); c.width = W; c.height = H;
+  const g = c.getContext("2d");
+  g.fillStyle = "#d4e6e2"; g.fillRect(0, 0, W, H);
+  g.strokeStyle = "rgba(17,107,113,.16)"; g.lineWidth = 1;
+  for (let x = 0; x <= a.w; x += 250) { g.beginPath(); g.moveTo(x * px, 0); g.lineTo(x * px, H); g.stroke(); }
+  for (let y = 0; y <= a.d; y += 250) { g.beginPath(); g.moveTo(0, H - y * px); g.lineTo(W, H - y * px); g.stroke(); }
+  g.strokeStyle = "#116b71"; g.lineWidth = 6; g.strokeRect(3, 3, W - 6, H - 6);
+  g.fillStyle = "#116b71"; g.fillRect(0, H - TITLE * px, W, 3);
+  const base = H - TITLE * px * 0.42;
+  g.fillStyle = "#142837";
+  g.font = `600 ${Math.round(TITLE * px * 0.44)}px "Avenir Next Condensed","Avenir Next",system-ui,sans-serif`;
+  g.textBaseline = "alphabetic";
+  const title = a.title, room = W - 52, tw = g.measureText(title).width;
+  if (tw > room) g.font = g.font.replace(/\d+px/, Math.floor(parseInt(g.font.match(/(\d+)px/)[1]) * room / tw) + "px");
+  g.fillText(title, 26, base);
+  g.font = `500 ${Math.round(TITLE * px * 0.15)}px "Avenir Next",system-ui,sans-serif`;
+  g.fillStyle = a.simOnly ? "#b2442c" : "#116b71";
+  const sub = a.simOnly ? "Simulation only: " + a.simOnly
+                        : "Real joint limits and servo torque from sim/sarama.xml";
+  const sw = g.measureText(sub).width;
+  if (sw > room) g.font = g.font.replace(/\d+px/, Math.floor(parseInt(g.font.match(/(\d+)px/)[1]) * room / sw) + "px");
+  g.fillText(sub, 28, base + TITLE * px * 0.3);
+  const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t);
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
+  gl.generateMipmap(gl.TEXTURE_2D);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+  const ext = gl.getExtension("EXT_texture_filter_anisotropic");
+  if (ext) gl.texParameterf(gl.TEXTURE_2D, ext.TEXTURE_MAX_ANISOTROPY_EXT, 8);
+  return t;
+}
+
+async function loadMesh() {
+  const buf = await (await fetch(/^mg996c?$/.test(layout?.body) ? `sarama-lod-${layout.body}.bin` : "sarama-lod.bin")).arrayBuffer();
+  const hl = new Uint32Array(buf, 0, 1)[0];
+  const head = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+  chunks = head.chunks;
+  if (head.geom) { const e = head.geom; [A0, H0, K0] = e.home; LEGS = legsOf(e.hip_x, e.hip_y, e.thigh); DX = 620; DY = 420; }
+  gl.bindVertexArray(robotVAO);
+  gl.bindBuffer(gl.ARRAY_BUFFER, meshBuf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(buf, 4 + hl), gl.STATIC_DRAW);
+  gl.enableVertexAttribArray(0); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
+  gl.bindBuffer(gl.ARRAY_BUFFER, instBuf);
+  for (let c = 0; c < 4; c++) { gl.enableVertexAttribArray(1 + c); gl.vertexAttribDivisor(1 + c, 1); }
+  gl.bindVertexArray(shadowVAO);
+  gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuf);
+  gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 4, gl.FLOAT, false, 0, 0); gl.vertexAttribDivisor(1, 1);
+  gl.bindVertexArray(null);
+}
+
+/* ------------------------------------------------------------ live frames
+   The trainer usually runs a little slower or faster than real time. Frames
+   queue up and play back at a rate that keeps ~15 frames in hand, so motion
+   stays continuous instead of freezing during each PPO update. */
+let lastId = -1, queue = [], cur = null, prev = null, framePos = 0, playRate = 50, online = false, lastIter = 0;
+async function poll() {
+  try {
+    const r = await fetch("frames?since=" + lastId, {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    const buf = await r.arrayBuffer(); const h = new Int32Array(buf, 0, 2), count = h[0], n = h[1];
+    const meta = new Int32Array(buf, 8, count * 2); let off = 8 + count * 8;
+    for (let i = 0; i < count; i++) {
+      queue.push({id: meta[2 * i], it: meta[2 * i + 1], pose: new Float32Array(buf, off, n * 19)});
+      off += n * 19 * 4; lastId = meta[2 * i];
+    }
+    if (queue.length > 120) queue = queue.slice(-30);
+    setOnline(true);
+  } catch (e) { setOnline(false); }
+  setTimeout(poll, 110);
+}
+function setOnline(v) {
+  online = v; $("live").classList.toggle("off", !v);
+  $("liveText").textContent = v ? "live" : "trainer not responding";
+}
+
+/* ------------------------------------------------------------ skill board */
+const UNITS = {
+  walk: r => [r.metric.toFixed(2), "m/s forward"],
+  trot: r => [r.metric.toFixed(2), "m/s trotting"],
+  back: r => [r.metric.toFixed(2), "m/s backwards"],
+  side: r => [r.metric.toFixed(2), "m/s sideways"],
+  turn: r => [Math.round(r.metric * 180 / Math.PI), "°/s turning"],
+  // Runs v1 and v2 counted milliseconds with the feet up (kneeling, or snapping the legs up), not height.
+  jump: r => r.flight_ms === undefined ? [Math.round(r.metric), "ms with its feet up, not a real jump yet"]
+                                       : [Math.round(r.metric), `mm jump height, ${Math.round(r.flight_ms)} ms airborne`],
+  balance: r => [Math.round(r.success * 100), "% stay up through shoves"],
+  recover: r => [Math.round(r.success * 100), "% back on their feet"],
+  roll: r => [Math.round(r.success * 100), "% full roll and stand"],
+  wave: r => [Math.round(r.success * 100), `% waving, paw ${Math.round(r.swing ?? 0)} mm swing`],
+  shake: r => [Math.round(r.success * 100), `% offering a paw, ${Math.round(r.metric)} mm up`],
+  bow: r => [Math.round(r.success * 100), `% in a play bow, ${Math.round(r.metric)}° nose down`],
+  nod: r => [Math.round(r.success * 100), `% nodding, ${Math.round(r.metric)}° swing`],
+  look: r => [Math.round(r.success * 100), `% looking around, ${Math.round(r.metric)}° swing`],
+  pee: r => [Math.round(r.success * 100), `% on three legs, rear paw ${Math.round(r.metric)} mm up`],
+  sit: r => [Math.round(r.success * 100), `% sitting, ${Math.round(r.metric)}° nose up`],
+  lie: r => [Math.round(r.success * 100), `% lying down, ${Math.round(r.metric)} mm lower`],
+};
+const unitsFor = sk => UNITS[sk] || (r => [Math.round(r.success * 100), "% success"]);
+function buildBoard() {
+  const board = $("board"); board.style.setProperty("--cols", Math.min(layout.skills.length, layout.skills.length > 16 ? 9 : layout.skills.length > 12 ? 8 : 6));  // two rows past six skills
+  board.innerHTML = "";
+  layout.skills.forEach((s, k) => {
+    const b = document.createElement("button");
+    b.className = "skill"; b.id = "sk-" + s; b.setAttribute("aria-pressed", "false");
+    b.innerHTML = `<span class="name">${layout.titles[s]}<small>${(layout.sim_only || {})[s] ? "sim-only, " : ""}${k + 1}</small></span>
+      <span class="big"><strong>–</strong><span>waiting for episodes</span></span>
+      <span class="row"><svg viewBox="0 0 100 26" preserveAspectRatio="none" aria-hidden="true"><polyline fill="none" stroke="#ffb21a" stroke-width="1.6" vector-effect="non-scaling-stroke" points=""/></svg><span class="ok">–</span></span>`;
+    b.title = "Success rate over training iterations. Click to fly to this arena.";
+    b.onclick = () => focusArena(k);
+    board.appendChild(b);
+  });
+  const nav = $("views"); nav.innerHTML = "";
+  const all = document.createElement("button"); all.textContent = "All arenas"; all.onclick = () => focusArena(-1); nav.appendChild(all);
+  requestAnimationFrame(() => document.documentElement.style.setProperty("--board-h", board.offsetHeight + "px"));
+}
+async function pollStats() {
+  try {
+    const r = await fetch("stats", {cache: "no-store"}); const st = await r.json();
+    const s = st.status || {};
+    if (s.iteration) {
+      $("itNum").textContent = s.iteration.toLocaleString(); lastIter = s.iteration;
+      $("fRobots").textContent = s.robots.toLocaleString();
+      $("fSps").textContent = Math.round(s.sps / 1000) + "k";
+      $("fMin").textContent = s.minutes.toFixed(1);
+    }
+    for (const sk of layout.skills) {
+      const rows = st.curves[sk] || []; if (!rows.length) continue;
+      const last = rows[rows.length - 1], el = $("sk-" + sk);
+      const [v, unit] = unitsFor(sk)(last);
+      el.querySelector(".big strong").textContent = v;
+      el.querySelector(".big span").textContent = unit;
+      el.querySelector(".ok").textContent = Math.round(last.success * 100) + "%";
+      const step = Math.max(1, Math.floor(rows.length / 120)), pts = [];
+      for (let i = 0; i < rows.length; i += step) pts.push(rows[i]);
+      pts.push(last);
+      el.querySelector("polyline").setAttribute("points",
+        pts.map((p, i) => `${(i / Math.max(1, pts.length - 1) * 100).toFixed(1)},${(24 - (p.success || 0) * 22).toFixed(1)}`).join(" "));
+    }
+  } catch (e) {}
+  setTimeout(pollStats, 1000);
+}
+
+/* ------------------------------------------------------------ camera */
+var cam = {yaw: -Math.PI / 2, pitch: 0.62, dist: 26000, tx: 0, ty: 0, tz: 0};
+let tween = null, focused = -1;
+// Fit a set of floor rectangles into the part of the screen the HUD leaves free:
+// project their corners, then nudge distance and target until they sit inside.
+function fit(rects, yaw, pitch) {
+  const c = {yaw, pitch, dist: 20000, tx: 0, ty: 0, tz: 0};
+  const xs = rects.flatMap(r => [r[0], r[2]]), ys = rects.flatMap(r => [r[1], r[3]]);
+  c.tx = (Math.min(...xs) + Math.max(...xs)) / 2; c.ty = (Math.min(...ys) + Math.max(...ys)) / 2;
+  const H = Math.max(1, canvas.clientHeight);
+  const below = ($("board").offsetHeight || 110) + ($("timeline").hidden ? 0 : $("timeline").offsetHeight) + 24;
+  const top = 1 - 2 * Math.max(150, $("status").offsetTop + $("status").offsetHeight + 8) / H, bottom = -1 + 2 * below / H, side = 0.96;
+  const pts = rects.flatMap(r => [[r[0], r[1]], [r[2], r[1]], [r[0], r[3]], [r[2], r[3]]]);
+  for (let k = 0; k < 40; k++) {
+    const {vp} = viewProj(c);
+    let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9;
+    for (const [x, y] of pts) {
+      const w = vp[3] * x + vp[7] * y + vp[15];
+      const px = (vp[0] * x + vp[4] * y + vp[12]) / w, py = (vp[1] * x + vp[5] * y + vp[13]) / w;
+      x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+    }
+    const sx = (x1 - x0) / (2 * side), sy = (y1 - y0) / (top - bottom);
+    c.dist *= Math.pow(Math.max(sx, sy), 0.8);
+    // Shift the target along the view's ground-forward axis to centre vertically.
+    const off = ((y0 + y1) / 2 - (top + bottom) / 2) * c.dist * 0.35;
+    c.tx += -Math.cos(yaw) * off; c.ty += -Math.sin(yaw) * off;
+    // And along its right-hand axis to centre sideways.
+    const aside = (x0 + x1) / 2 * c.dist * 0.35;
+    c.tx += -Math.sin(yaw) * aside; c.ty += Math.cos(yaw) * aside;
+  }
+  return c;
+}
+function overview() { return fit(arenas.map(a => a.rect), -Math.PI / 2, 0.86); }
+function focusArena(k) {
+  focused = k;
+  const goal = k < 0 ? overview() : fit([arenas[k].rect], -Math.PI / 2 + 0.3, 0.62);
+  const from = {...cam}, dur = k < 0 ? 650 : 900;  // closing is quicker than opening
+  if (reduceMotion) Object.assign(cam, goal); else tween = {from, goal, t0: performance.now(), dur};
+  document.querySelectorAll(".skill").forEach((b, i) => b.setAttribute("aria-pressed", String(i === k)));
+  if (k >= 0) { const b = $("board"), el = b.children[k]; if (b.scrollWidth > b.clientWidth) b.scrollLeft = el.offsetLeft - (b.clientWidth - el.offsetWidth) / 2; }
+  document.querySelectorAll("#views button").forEach(b => b.setAttribute("aria-pressed", String(k < 0)));
+}
+function stepTween(now) {
+  if (!tween) return;
+  const u = Math.min(1, (now - tween.t0) / tween.dur), e = 1 - Math.pow(1 - u, 3);
+  for (const key of ["yaw", "pitch", "dist", "tx", "ty", "tz"]) cam[key] = tween.from[key] + (tween.goal[key] - tween.from[key]) * e;
+  if (u >= 1) tween = null;
+}
+let drag = null;
+canvas.addEventListener("pointerdown", e => { $("hint").classList.add("gone"); canvas.setPointerCapture(e.pointerId); drag = {x: e.clientX, y: e.clientY, pan: e.shiftKey || e.button === 2}; tween = null; });
+canvas.addEventListener("pointermove", e => {
+  if (!drag) return;
+  const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (drag.pan) {
+    // Move the target opposite to the drag in the screen-aligned ground directions.
+    const k = cam.dist / canvas.clientHeight * 0.75;
+    const rx = -Math.sin(cam.yaw), ry = Math.cos(cam.yaw), fx = -Math.cos(cam.yaw), fy = -Math.sin(cam.yaw);
+    cam.tx += (-rx * dx + fx * dy) * k; cam.ty += (-ry * dx + fy * dy) * k;
+  } else { cam.yaw -= dx * 0.005; cam.pitch = Math.min(1.45, Math.max(0.08, cam.pitch + dy * 0.004)); }
+});
+canvas.addEventListener("pointerup", () => drag = null);
+canvas.addEventListener("contextmenu", e => e.preventDefault());
+canvas.addEventListener("wheel", e => { e.preventDefault(); tween = null; cam.dist = Math.min(60000, Math.max(700, cam.dist * Math.exp(e.deltaY * 0.0012))); }, {passive: false});
+addEventListener("keydown", e => {
+  if (!layout || e.target.closest?.("input:not([type=range]),textarea")) return;
+  if (e.key === "0") focusArena(-1);
+  const k = Number(e.key) - 1; if (k >= 0 && k < arenas.length) focusArena(k);
+});
+
+function viewProj(cam = window.cam) {
+  const W = canvas.width || canvas.clientWidth, H = canvas.height || canvas.clientHeight, f = 1 / Math.tan(20 * Math.PI / 180), near = 60, far = 140000;
+  const cp = Math.cos(cam.pitch), eye = [cam.tx + cam.dist * cp * Math.cos(cam.yaw), cam.ty + cam.dist * cp * Math.sin(cam.yaw), cam.tz + cam.dist * Math.sin(cam.pitch)];
+  const fz = [cam.tx - eye[0], cam.ty - eye[1], cam.tz - eye[2]], fl = Math.hypot(...fz); fz.forEach((v, i) => fz[i] = v / fl);
+  let sx = [fz[1], -fz[0], 0]; const sl = Math.hypot(...sx); sx = sx.map(v => v / sl);
+  const ux = [sx[1] * fz[2] - sx[2] * fz[1], sx[2] * fz[0] - sx[0] * fz[2], sx[0] * fz[1] - sx[1] * fz[0]];
+  const V = new Float32Array([sx[0], ux[0], -fz[0], 0, sx[1], ux[1], -fz[1], 0, sx[2], ux[2], -fz[2], 0,
+    -(sx[0] * eye[0] + sx[1] * eye[1] + sx[2] * eye[2]), -(ux[0] * eye[0] + ux[1] * eye[1] + ux[2] * eye[2]), fz[0] * eye[0] + fz[1] * eye[1] + fz[2] * eye[2], 1]);
+  const P = new Float32Array(16); P[0] = f / (W / H); P[5] = f; P[10] = (far + near) / (near - far); P[11] = -1; P[14] = 2 * far * near / (near - far);
+  return {vp: mul(new Float32Array(16), P, V), eye};
+}
+
+/* ------------------------------------------------------------ pose -> matrices */
+const T = {B: ident(), A: ident(), H: ident(), R: ident(), t1: ident(), t2: ident(), o: ident()};
+const offStage = k => !!(rp && rp.hist) && focused >= 0 && k !== focused;
+function writeRobot(i, p, q, alpha) {
+  const o = i * 19;
+  // In the history, leave out skills this version does not have, and the neighbours of a chosen arena.
+  if (rp && rp.hist && (offStage(layout.robot_skill[i]) || rp.hist.clip[layout.robot_skill[i]][rp.si] < 0)) {
+    for (let g = 0; g < 13; g++) inst.fill(0, (g * N + i) * 16, (g * N + i) * 16 + 16);
+    shadowData[4 * i] = shadowData[4 * i + 1] = 1e7; return;
+  }
+  // Interpolate between training frames unless the robot was just reset (teleport).
+  const jump = Math.abs(p[o] - q[o]) + Math.abs(p[o + 1] - q[o + 1]) > 0.08;
+  const a = jump ? 1 : alpha, L = (k) => p[o + k] + (q[o + k] - p[o + k]) * a;
+  let w = q[o + 3], x = q[o + 4], y = q[o + 5], z = q[o + 6];
+  if (!jump) {
+    const d = p[o + 3] * w + p[o + 4] * x + p[o + 5] * y + p[o + 6] * z, sgn = d < 0 ? -1 : 1;
+    w = p[o + 3] + (sgn * w - p[o + 3]) * a; x = p[o + 4] + (sgn * x - p[o + 4]) * a;
+    y = p[o + 5] + (sgn * y - p[o + 5]) * a; z = p[o + 6] + (sgn * z - p[o + 6]) * a;
+  }
+  const n = Math.hypot(w, x, y, z) || 1; w /= n; x /= n; y /= n; z /= n;
+  const B = T.B;
+  B[0] = 1 - 2 * (y * y + z * z); B[1] = 2 * (x * y + w * z); B[2] = 2 * (x * z - w * y); B[3] = 0;
+  B[4] = 2 * (x * y - w * z); B[5] = 1 - 2 * (x * x + z * z); B[6] = 2 * (y * z + w * x); B[7] = 0;
+  B[8] = 2 * (x * z + w * y); B[9] = 2 * (y * z - w * x); B[10] = 1 - 2 * (x * x + y * y); B[11] = 0;
+  const wx = slots[2 * i] + L(0) * 1000, wy = slots[2 * i + 1] + L(1) * 1000, wz = L(2) * 1000;
+  B[12] = wx; B[13] = wy; B[14] = wz; B[15] = 1;
+  const stride = N * 16;
+  inst.set(B, i * 16);
+  for (let l = 0; l < 4; l++) {
+    const g = LEGS[l], ja = L(7 + 3 * l), jh = L(8 + 3 * l), jk = L(9 + 3 * l);
+    rotAbout(T.A, 0, g.s * ja, g.P);
+    mul(T.H, T.A, rotAbout(T.R, 1, jh - H0, g.P));
+    const base = (1 + 3 * l) * stride + i * 16;
+    inst.set(mul(T.o, B, mul(T.t1, T.A, g.un)), base);
+    inst.set(mul(T.o, B, mul(T.t1, T.H, g.un)), base + stride);
+    mul(T.t2, T.H, rotAbout(T.R, 1, K0 - jk, g.K));
+    inst.set(mul(T.o, B, mul(T.t1, T.t2, g.un)), base + 2 * stride);
+  }
+  const yaw = Math.atan2(B[1], B[0]);
+  shadowData[4 * i] = wx; shadowData[4 * i + 1] = wy; shadowData[4 * i + 2] = yaw; shadowData[4 * i + 3] = wz;
+}
+
+/* ------------------------------------------------------------ render loop */
+let lastT = performance.now();
+function frame(now) {
+  const dt = Math.min(0.1, (now - lastT) / 1000); lastT = now;
+  stepTween(now);
+  const W = Math.round(canvas.clientWidth * Math.min(2, devicePixelRatio)), H = Math.round(canvas.clientHeight * Math.min(2, devicePixelRatio));
+  if (canvas.width !== W || canvas.height !== H) { canvas.width = W; canvas.height = H; }
+  if (rp) replayClock(dt);
+  else {
+    if (!cur && queue.length) { cur = queue.shift(); prev = cur; }
+    // Adaptive playback: hold ~15 frames in hand, speed up or slow down to stay there.
+    playRate = 50 * Math.min(3, Math.max(0.3, queue.length / 15));
+    framePos += dt * playRate;
+    while (framePos >= 1 && queue.length) { prev = cur; cur = queue.shift(); framePos -= 1; }
+    if (!queue.length) framePos = Math.min(framePos, 1);
+    if (cur) { $("fSpeed").textContent = (playRate / 50).toFixed(1) + "×"; }
+  }
+
+  gl.viewport(0, 0, W, H);
+  gl.clearColor(0.894, 0.937, 0.929, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+  if (!layout || !chunks.length) { requestAnimationFrame(frame); return; }
+  const {vp, eye} = viewProj();
+  gl.enable(gl.DEPTH_TEST);
+  // Floor pads.
+  gl.useProgram(floorProg.p); gl.bindVertexArray(floorVAO);
+  gl.uniformMatrix4fv(floorProg.u.vp, false, vp);
+  for (const [k, a] of arenas.entries()) { if (offStage(k)) continue; gl.bindTexture(gl.TEXTURE_2D, a.tex); gl.uniform4fv(floorProg.u.rect, a.rect); gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4); }
+  if (cur) {
+    for (let i = 0; i < N; i++) writeRobot(i, prev.pose, cur.pose, Math.min(1, framePos));
+    // Contact shadows, ink-coloured and softer as a robot leaves the floor.
+    gl.enable(gl.BLEND); gl.blendFunc(gl.SRC_ALPHA, gl.ONE_MINUS_SRC_ALPHA); gl.depthMask(false);
+    gl.useProgram(shadowProg.p); gl.bindVertexArray(shadowVAO);
+    gl.bindBuffer(gl.ARRAY_BUFFER, shadowBuf); gl.bufferData(gl.ARRAY_BUFFER, shadowData, gl.DYNAMIC_DRAW);
+    gl.uniformMatrix4fv(shadowProg.u.vp, false, vp);
+    gl.drawArraysInstanced(gl.TRIANGLE_STRIP, 0, 4, N);
+    gl.depthMask(true); gl.disable(gl.BLEND);
+    // Robots: one instanced draw per (moving group, colour) chunk.
+    gl.useProgram(robotProg.p); gl.bindVertexArray(robotVAO);
+    gl.bindBuffer(gl.ARRAY_BUFFER, instBuf); gl.bufferData(gl.ARRAY_BUFFER, inst, gl.DYNAMIC_DRAW);
+    gl.uniformMatrix4fv(robotProg.u.vp, false, vp); gl.uniform3fv(robotProg.u.eye, eye);
+    gl.uniform3f(robotProg.u.fogCol, 0.894, 0.937, 0.929);
+    for (const ch of chunks) {
+      const off = ch.group * N * 64;
+      for (let c = 0; c < 4; c++) gl.vertexAttribPointer(1 + c, 4, gl.FLOAT, false, 64, off + 16 * c);
+      gl.uniform3fv(robotProg.u.col, ch.color);
+      gl.drawArraysInstanced(gl.TRIANGLES, ch.offset, ch.count, N);
+    }
+  }
+  gl.bindVertexArray(null);
+  requestAnimationFrame(frame);
+}
+
+/* ------------------------------------------------------------ boot */
+/* ------------------------------------------------------------ replay
+   A recorded run (rl/record.py): for every saved iteration, the same robots
+   from the same start, so clips differ only by how much training had happened.
+   A project history (rl/history.py) is the same thing across versions: each step is one
+   saved iteration of one version, and a skill that version did not train keeps its last
+   clip (h.clip holds the clip number per skill and step, -1 where the skill is missing). */
+let rp = null;
+async function bootReplay(run) {
+  const r = await fetch("replay.bin?run=" + encodeURIComponent(run), {cache: "no-store"});
+  if (!r.ok) { notice("No replay for run " + run, "Record one after (or during) training, then reload this page.", "rl/.venv/bin/python rl/record.py " + run); return; }
+  const buf = await r.arrayBuffer(), hl = new Uint32Array(buf, 0, 1)[0];
+  const h = JSON.parse(new TextDecoder().decode(new Uint8Array(buf, 4, hl)));
+  const R = h.robots, S = h.iterations.length, K = h.skills.length;
+  h.sim_only = h.sim_only || {};
+  rp = {h, data: new Int16Array(buf, 4 + hl), R, S, K, F: h.frames, si: 0, t: 0, hold: 0, playing: !reduceMotion,
+        speed: 1, hist: h.kind === "history" ? {clip: h.skills.map(s => h.clip[s])} : null,
+        a: new Float32Array(K * R * 19), b: new Float32Array(K * R * 19)};
+  layout = {n: K * R, skills: h.skills, titles: h.titles, sim_only: h.sim_only, per_skill: R, run: h.run, body: h.body,
+            robot_skill: Array.from({length: K * R}, (_, i) => Math.floor(i / R)),
+            robot_slot: Array.from({length: K * R}, (_, i) => i % R)};
+  N = layout.n; inst = new Float32Array(N * 13 * 16); shadowData = new Float32Array(N * 4);
+  await loadMesh(); buildArenas(); buildBoard();
+  document.title = "sarama · replay " + h.run;
+  $("status").querySelector("h1").innerHTML = '<b>sarama</b> learning, replay of run ' + h.run.replace(/[<>&]/g, "");
+  $("facts").innerHTML = `<span><em>${R}</em>robots per skill</span><span><em>${S}</em>saved iterations</span><span><em>${h.frames / h.fps}</em>seconds each</span>`;
+  if (rp.hist) bootHistory(h);
+  $("tSpeed").onclick = () => { rp.speed = rp.speed >= 4 ? 1 : rp.speed * 2; $("tSpeed").textContent = rp.speed + "×"; };
+  $("timeline").hidden = false; $("tSlider").max = S - 1;
+  $("tSlider").oninput = () => { rp.si = +$("tSlider").value; rp.t = 0; rp.hold = 0; showSnap(); };
+  $("tPlay").onclick = () => { rp.playing = !rp.playing; $("tPlay").textContent = rp.playing ? "Pause" : "Play"; };
+  $("tPlay").textContent = rp.playing ? "Pause" : "Play";
+  requestAnimationFrame(() => document.documentElement.style.setProperty("--board-h", $("board").offsetHeight + "px"));
+  showSnap();
+  // The board's height follows its text, and the timeline and the camera follow the board.
+  new ResizeObserver(() => document.documentElement.style.setProperty("--board-h", $("board").offsetHeight + "px")).observe($("board"));
+  Object.assign(cam, overview()); focusArena(-1);
+  if (rp.hist) {  // the pane beside a chat gets resized a lot: lay the arenas out again for the new shape
+    let wait = 0;
+    addEventListener("resize", () => { clearTimeout(wait); wait = setTimeout(() => { buildArenas(); focusArena(focused); }, 150); });
+  }
+}
+const versionName = run => run === "current" ? "now" : run;
+function bootHistory(h) {
+  document.title = "sarama · v1 to now"; document.body.classList.add("hist");
+  for (const [sk, name] of [["balance", "Balance"], ["back", "Backwards"]]) $("sk-" + sk).querySelector(".name").firstChild.textContent = name;
+  $("status").querySelector("h1").innerHTML = "<b>sarama</b> learning, from v1 to now";
+  $("itLabel").textContent = "version";
+  const runs = [...new Set(h.steps.map(s => s.run))];
+  for (const run of runs) {
+    const b = document.createElement("button"), at = h.steps.findIndex(s => s.run === run);
+    b.type = "button"; b.textContent = versionName(run); b.dataset.at = at; b.title = h.steps[at].note;
+    b.onclick = () => { rp.si = at; rp.t = 0; rp.hold = 0; showSnap(); };
+    $("vers").appendChild(b);
+  }
+}
+// The next step to play. Flown in to one arena, skip the versions that did not train that skill.
+function nextStep(si) {
+  const clip = rp.hist && focused >= 0 ? rp.hist.clip[focused] : null;
+  do si++; while (clip && si < rp.S && (clip[si] < 0 || clip[si] === clip[si - 1]));
+  return si;
+}
+function decode(si, f, out) {
+  const {R, S, F, data} = rp;
+  for (let k = 0; k < rp.K; k++) {
+    const clip = rp.hist ? rp.hist.clip[k][si] : k * S + si;
+    if (clip < 0) continue;
+    const src = ((clip * F + f) * R) * 19, dst = k * R * 19;
+    for (let j = 0; j < R * 19; j++) {
+      const c = j % 19, v = data[src + j];
+      out[dst + j] = c < 3 ? v / 1000 : c < 7 ? v / 32767 : v / 10000;
+    }
+  }
+  return out;
+}
+function replayClock(dt) {
+  const len = rp.F / rp.h.fps;
+  if (rp.playing) rp.t += dt * rp.speed;
+  if (rp.t >= len) {
+    const next = nextStep(rp.si);
+    if (next < rp.S) { rp.si = next; rp.t = 0; showSnap(); }
+    else { rp.t = len; if (rp.playing && (rp.hold += dt) > 2.5) { rp.si = nextStep(-1); rp.t = 0; rp.hold = 0; showSnap(); } }
+  }
+  const fp = Math.min(rp.F - 1, rp.t * rp.h.fps), f0 = Math.floor(fp), f1 = Math.min(rp.F - 1, f0 + 1);
+  prev = {pose: decode(rp.si, f0, rp.a)}; cur = {pose: decode(rp.si, f1, rp.b)}; framePos = fp - f0;
+  const st = rp.hist && rp.h.steps[rp.si];
+  if (st) $("tOut").innerHTML = `${st.run === "current" ? "best of all versions" : `${st.run}, iteration ${st.it.toLocaleString()}`}<span>${rp.t.toFixed(1)} of ${len.toFixed(0)} s</span>`;
+  else $("tOut").innerHTML = `iteration ${rp.h.iterations[rp.si].toLocaleString()}<span>${rp.t.toFixed(1)} of ${len.toFixed(0)} s</span>`;
+}
+function showSnap() {
+  $("tSlider").value = rp.si;
+  if (rp.hist) return showStep();
+  $("itNum").textContent = rp.h.iterations[rp.si].toLocaleString();
+  for (const sk of layout.skills) {
+    const el = $("sk-" + sk), row = rp.h.stats[sk][rp.si], rows = rp.h.stats[sk].slice(0, rp.si + 1).filter(Boolean);
+    if (!row) { el.querySelector(".big strong").textContent = "–"; el.querySelector(".big span").textContent = "no finished episodes yet"; el.querySelector(".ok").textContent = "–"; el.querySelector("polyline").setAttribute("points", ""); continue; }
+    const [v, unit] = unitsFor(sk)(row);
+    el.querySelector(".big strong").textContent = v; el.querySelector(".big span").textContent = unit;
+    el.querySelector(".ok").textContent = Math.round(row.success * 100) + "%";
+    el.querySelector("polyline").setAttribute("points", rows.map((p, i) => `${(i / Math.max(1, rp.S - 1) * 100).toFixed(1)},${(24 - (p.success || 0) * 22).toFixed(1)}`).join(" "));
+  }
+}
+
+// Short readouts for the history board: a headline, then how many robots managed it, how much
+// the joint targets shake (evaluate.py target_jitter_deg) and how far a gait veers in 8 s.
+const pct = r => Math.round(r.success * 100) + "%";
+const speed = r => [Math.max(0, r.metric).toFixed(2), "m/s"];
+const BRIEF = {
+  walk: speed, trot: speed, back: speed, side: speed, turn: r => [Math.round(r.metric * 180 / Math.PI), "°/s"], jump: r => [Math.round(r.metric), "mm hop"],
+  balance: r => [pct(r), "stay up"], recover: r => [pct(r), "get up"], roll: r => [pct(r), "roll over"],
+};
+function showStep() {
+  const h = rp.h, st = h.steps[rp.si];
+  $("itNum").textContent = versionName(st.run); $("story").textContent = st.note;
+  $("more").innerHTML = st.run === "current" ? "" : `<a href="?replay=${encodeURIComponent(st.run)}" target="_blank" rel="noopener">Every saved iteration of ${st.run}</a>`;
+  document.querySelectorAll("#vers button").forEach(b => {
+    const on = h.steps[+b.dataset.at].run === st.run;
+    b.classList.toggle("past", !on && +b.dataset.at < rp.si);
+    if (on) { b.setAttribute("aria-current", "step"); if (b.parentNode.scrollWidth > b.parentNode.clientWidth) b.parentNode.scrollLeft = b.offsetLeft - b.parentNode.clientWidth / 2; }
+    else b.removeAttribute("aria-current");
+  });
+  layout.skills.forEach((sk, k) => {
+    const el = $("sk-" + sk), src = h.src[sk][rp.si], row = h.stats[sk][rp.si], q = s => el.querySelector(s);
+    // Only the skills this version trained are bright; the rest are waiting on an older policy.
+    el.classList.toggle("idle", !(src.here || st.run === "current"));
+    q(".name small").textContent = src.gone || src.here ? "" : src.run;
+    el.title = src.gone ? "" : `Policy from ${src.run}, iteration ${src.it.toLocaleString()}. Click to fly to this arena.`;
+    if (!row) { q(".big strong").textContent = "–"; q(".big span").textContent = src.gone; q(".ok").textContent = ""; return; }
+    const [v, unit] = (BRIEF[sk] || (r => [pct(r), "do it"]))(row);
+    q(".big strong").textContent = v; q(".big span").textContent = unit;
+    q(".ok").textContent = (BRIEF[sk] && !unit.includes(" ") || sk === "jump" ? pct(row) + " do it, " : "")
+      + `shakes ${row.target_jitter_deg.toFixed(1)}°` + (row.drift_deg === undefined ? "" : `, veers ${row.drift_deg.toFixed(0)}°`);
+  });
+}
+
+async function boot() {
+  const want = new URLSearchParams(location.search).get("replay");
+  if (want) { $("live").hidden = true; return bootReplay(want); }
+  try {
+    const r = await fetch("layout", {cache: "no-store"});
+    if (!r.ok) throw new Error(r.status);
+    layout = await r.json();
+  } catch (e) {
+    let reps = [];
+    try { reps = (await (await fetch("runs")).json()).replays; } catch (_) {}
+    notice("Waiting for the trainer", "Start training in a terminal from the repo folder. This page connects as soon as it is running."
+           + (reps.length ? " Or rewatch a finished run from iteration 1:" : ""), "rl/.venv/bin/python rl/train.py");
+    if (reps.length) {
+      const a = $("replays") || document.createElement("p"); a.id = "replays"; a.innerHTML = reps.slice(0, 4).map(r => `<a href="?replay=${encodeURIComponent(r.run)}">Replay ${r.run.replace(/[<>&]/g, "")}</a>`).join(" &nbsp; ");
+      $("notice").appendChild(a);
+    }
+    setTimeout(boot, 3000); return;
+  }
+  notice(null);
+  N = layout.n;
+  inst = new Float32Array(N * 13 * 16); shadowData = new Float32Array(N * 4);
+  await loadMesh();
+  buildArenas(); buildBoard();
+  Object.assign(cam, overview());
+  focusArena(-1);
+  poll(); pollStats();
+  // Offer the from-iteration-1 replay once rl/record.py has written one for this run.
+  const offer = async () => {
+    try {
+      const reps = (await (await fetch("runs")).json()).replays;
+      if (reps.some(r => r.run === layout.run) && !$("rewatch")) {
+        const b = document.createElement("button"); b.id = "rewatch"; b.textContent = "Watch from iteration 1";
+        b.onclick = () => window.open("?replay=" + encodeURIComponent(layout.run), "_blank");
+        $("views").prepend(b);
+      }
+    } catch (_) {}
+    setTimeout(offer, 15000);
+  };
+  offer();
+}
+requestAnimationFrame(frame);
+boot();
+</script>
+</html>

@@ -1,0 +1,266 @@
+{
+ "00_test_frame": {
+  "count": 1,
+  "size": [
+   34.0,
+   64.0,
+   14.0
+  ],
+  "cm3": 7.56,
+  "solids": 1,
+  "ok": true
+ },
+ "00_test_seat": {
+  "count": 1,
+  "size": [
+   27.0,
+   27.0,
+   9.0
+  ],
+  "cm3": 4.32,
+  "solids": 1,
+  "ok": true
+ },
+ "01_keel": {
+  "count": 1,
+  "size": [
+   146.0,
+   94.6,
+   60.9
+  ],
+  "cm3": 88.53,
+  "solids": 1,
+  "ok": true
+ },
+ "02_bar": {
+  "count": 2,
+  "size": [
+   23.4,
+   48.4,
+   9.0
+  ],
+  "cm3": 1.55,
+  "solids": 1,
+  "ok": true
+ },
+ "02_cradle": {
+  "count": 2,
+  "size": [
+   29.0,
+   42.1,
+   10.5
+  ],
+  "cm3": 2.3,
+  "solids": 1,
+  "ok": true
+ },
+ "02_door": {
+  "count": 1,
+  "size": [
+   111.7,
+   35.8,
+   4.3
+  ],
+  "cm3": 7.72,
+  "solids": 1,
+  "ok": true
+ },
+ "03_carrier_FL_RR": {
+  "count": 2,
+  "size": [
+   63.0,
+   43.5,
+   39.2
+  ],
+  "cm3": 30.42,
+  "solids": 1,
+  "ok": true
+ },
+ "04_carrier_FR_RL": {
+  "count": 2,
+  "size": [
+   63.0,
+   43.5,
+   39.2
+  ],
+  "cm3": 30.42,
+  "solids": 1,
+  "ok": true
+ },
+ "05_thigh_left": {
+  "count": 2,
+  "size": [
+   36.2,
+   108.8,
+   18.0
+  ],
+  "cm3": 27.86,
+  "solids": 1,
+  "ok": true
+ },
+ "05_thigh_right": {
+  "count": 2,
+  "size": [
+   36.2,
+   108.8,
+   18.0
+  ],
+  "cm3": 27.54,
+  "solids": 1,
+  "ok": true
+ },
+ "06_cowl": {
+  "count": 4,
+  "size": [
+   39.0,
+   55.0,
+   9.0
+  ],
+  "cm3": 6.1,
+  "solids": 1,
+  "ok": true
+ },
+ "07_shin": {
+  "count": 4,
+  "size": [
+   36.2,
+   100.0,
+   10.0
+  ],
+  "cm3": 18.26,
+  "solids": 1,
+  "ok": true
+ },
+ "07_sole": {
+  "count": 4,
+  "size": [
+   20.0,
+   12.5,
+   10.0
+  ],
+  "cm3": 0.71,
+  "solids": 1,
+  "ok": true
+ },
+ "08_hood": {
+  "count": 1,
+  "size": [
+   131.0,
+   90.0,
+   28.5
+  ],
+  "cm3": 29.6,
+  "solids": 1,
+  "ok": true
+ },
+ "09_blade": {
+  "count": 2,
+  "size": [
+   33.5,
+   118.4,
+   4.6
+  ],
+  "cm3": 12.59,
+  "solids": 1,
+  "ok": true
+ },
+ "10_front_shell": {
+  "count": 1,
+  "size": [
+   33.0,
+   62.0,
+   43.2
+  ],
+  "cm3": 14.21,
+  "solids": 1,
+  "ok": true
+ },
+ "10_rear_shell": {
+  "count": 1,
+  "size": [
+   33.0,
+   62.0,
+   43.2
+  ],
+  "cm3": 12.38,
+  "solids": 1,
+  "ok": true
+ },
+ "11_front_lid": {
+  "count": 1,
+  "size": [
+   32.0,
+   61.0,
+   11.9
+  ],
+  "cm3": 5.1,
+  "solids": 1,
+  "ok": true
+ },
+ "12_rear_lid": {
+  "count": 1,
+  "size": [
+   32.0,
+   61.0,
+   11.9
+  ],
+  "cm3": 3.49,
+  "solids": 1,
+  "ok": true
+ },
+ "13_nose_clip": {
+  "count": 1,
+  "size": [
+   19.5,
+   28.4,
+   6.9
+  ],
+  "cm3": 1.09,
+  "solids": 1,
+  "ok": true
+ },
+ "14_fork": {
+  "count": 12,
+  "size": [
+   34.0,
+   57.4,
+   4.2
+  ],
+  "cm3": 1.87,
+  "solids": 1,
+  "ok": true
+ },
+ "15_cable_tags": {
+  "count": 1,
+  "size": [
+   93.0,
+   42.0,
+   3.2
+  ],
+  "cm3": 6.94,
+  "solids": 12,
+  "ok": true
+ },
+ "16_gauge_FL_RR": {
+  "count": 1,
+  "size": [
+   134.5,
+   128.9,
+   62.6
+  ],
+  "cm3": 29.73,
+  "solids": 1,
+  "ok": true
+ },
+ "16_gauge_FR_RL": {
+  "count": 1,
+  "size": [
+   134.5,
+   128.9,
+   62.6
+  ],
+  "cm3": 29.73,
+  "solids": 1,
+  "ok": true
+ }
+}

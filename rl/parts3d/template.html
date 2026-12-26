@@ -1,0 +1,274 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sarama, every part</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#16232f;--soft:#586977;--line:#cfdae0;--bg:#eef3f5;--gold:#ffc21a}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 "Avenir Next",-apple-system,"Segoe UI",Roboto,sans-serif;display:grid;grid-template:auto 1fr auto/1fr 330px;grid-template-areas:"top top" "stage side" "dock side";height:100dvh}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid #2f7fd6;outline-offset:1px}
+header{grid-area:top;background:var(--ink);color:#fff;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center}
+h1{font-size:19px;margin:0 6px 0 0;font-weight:700}
+#views{display:flex;flex-wrap:wrap;gap:6px}
+#views button{border:0;border-radius:17px;padding:6px 13px;background:#32465a;color:#fff;font-weight:600;font-size:14px}
+#views button[aria-pressed=true]{background:var(--gold);color:var(--ink)}
+#stage{grid-area:stage;position:relative;min-height:0;overflow:hidden}
+canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab;display:block}
+canvas:active{cursor:grabbing}
+#leads{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+#tags button{position:absolute;top:0;left:0;border:1px solid var(--line);background:#fffffff0;border-radius:6px;padding:2px 8px;font-size:13px;font-weight:600;white-space:nowrap;line-height:19px}
+#tags button.on{background:#e4501a;border-color:#e4501a;color:#fff}
+#tip{position:absolute;pointer-events:none;background:var(--ink);color:#fff;border-radius:6px;padding:4px 9px;font-size:13px;font-weight:600;white-space:nowrap;display:none}
+#dock{grid-area:dock;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;padding:10px 16px;background:#fff;border-top:1px solid var(--line)}
+#dock label{display:flex;align-items:center;gap:10px;flex:1 1 300px;font-weight:600}
+#pull{flex:1;min-width:90px;accent-color:#c98a00;height:26px}
+#dock button{border:1px solid var(--line);background:#fff;border-radius:17px;padding:6px 13px;font-weight:600;font-size:14px}
+#dock button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:#fff}
+aside{grid-area:side;border-left:1px solid var(--line);background:#fff;overflow:auto;display:flex;flex-direction:column}
+#card{flex:none;padding:14px 16px;border-bottom:1px solid var(--line);position:sticky;top:0;background:#fff;min-height:132px;z-index:1}
+#card h2{font-size:18px;margin:0 0 2px}
+#card p{margin:3px 0;color:var(--soft)}
+#card b{color:var(--ink)}
+#list{padding:4px 8px 20px}
+#list h3{font-size:13px;color:var(--soft);margin:14px 8px 4px;font-weight:600;display:flex;justify-content:space-between}
+#list button{display:flex;align-items:center;gap:9px;width:100%;border:0;background:none;text-align:left;padding:5px 8px;border-radius:7px;font-size:14px}
+#list button:hover{background:#eef3f5}
+#list button[aria-pressed=true]{background:#ffeec0;font-weight:600}
+#list i{width:13px;height:13px;border-radius:4px;border:1px solid #0003;flex:none}
+#list span{flex:1}
+#list em{font-style:normal;font-variant-numeric:tabular-nums;color:var(--soft)}
+@media(max-width:820px){
+ body{display:block;height:auto}#stage{height:62dvh}aside{border:0;overflow:visible}
+ #card{min-height:0}header{padding:9px 12px}#views{flex-wrap:nowrap;overflow-x:auto;width:100%}#views button{white-space:nowrap}
+ #tags button{font-size:11px;padding:1px 5px}
+}
+</style></head><body>
+<header><h1>sarama, every part</h1><div id="views" role="group" aria-label="What to show"></div></header>
+<div id="stage"><canvas id="c" tabindex="0" aria-label="3D view of the robot parts. Drag to turn, scroll to zoom."></canvas><svg id="leads" aria-hidden="true"></svg><div id="tags"></div><div id="tip"></div></div>
+<div id="dock"><label>Together<input id="pull" type="range" min="0" max="1000" value="1000" aria-label="Pull the parts apart">Apart</label>
+<button id="cables" aria-pressed="true">Cables</button><button id="names" aria-pressed="true">Names</button><button id="spin" aria-pressed="false">Turn slowly</button><button id="reset">Reset view</button></div>
+<aside><div id="card" aria-live="polite"></div><div id="list"></div></aside>
+<script>
+"use strict";
+const D=/*DATA*/null,BLOB="/*BLOB*/";
+const $=s=>document.getElementById(s),canvas=$("c"),stage=$("stage");
+const gl=canvas.getContext("webgl2",{antialias:true});
+const hex=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16)/255);
+const KIND=D.kinds.map(([id,group,name,note,col])=>({id,group,name,note,col,rgb:hex(col)}));
+const P=D.parts.map(([k,n,i,t,q,s,o,lo,hi,t0,tn,l0,ln,mid],id)=>({id,k:KIND[k],name:n,info:i,tags:t.split(" "),qty:q,standIn:s,o,lo,hi,mid:mid||lo.map((v,a)=>(v+hi[a])/2),t0,runs:tn.map(([n,c])=>[n,c&&hex(c)]),tn:tn.reduce((a,b)=>a+b[0],0),l0,ln}));
+const CABLE=D.cables.map(c=>({...c,tags:c.t.split(" "),rgb:c.c.map(hex)}));
+const BG=[.933,.953,.961];
+
+/* ---------- views */
+const LEG={FL:"Front left leg",FR:"Front right leg",RL:"Rear left leg",RR:"Rear right leg"};
+const VIEWS={all:{name:"Whole robot",az:-52,el:24,has:()=>true},
+ ...Object.fromEntries(Object.entries(LEG).map(([l,name])=>[l,{name,az:{FL:38,FR:-38,RL:142,RR:-142}[l],el:16,has:t=>t.includes(l)}])),
+ main:{name:"Main board",az:-62,el:36,has:t=>t.includes("main")},
+ nose:{name:"Nose sensor",az:-40,el:20,has:t=>t.includes("nose")},
+ power:{name:"Battery and power",az:-120,el:24,has:t=>t.includes("power")}};
+const LABELS={all:["hood","esp","imu","boardscrew","header","pcb","strap","battery","keel","blade","shell","mount","npcb","tail","button","xt30","fuse","carrier","thigh","cowl","shin","sole","servo:A","servo:H","servo:K","horn:A"],
+ leg:["servo:A","nut:A","washer:A","earscrew:A","horn:A","hornscrew:A","hub:A","carrier","servo:H","horn:H","thigh","cowl","servo:K","horn:K","hub:K","shin","sole"],
+ main:["pcb","esp","socket","imu","spacer","boardscrew","header","jumper","conv","coil","c10","c22","c01","r330","r10k","r2k2","solder"],
+ nose:["shell","mount","npcb","tof","ncap","nres","nwire"],
+ power:["battery","pad","strap","xt30","fuse","alarm","bigcap","button"]};
+const AX={A:"Shoulder",H:"Hip",K:"Knee"};
+
+/* ---------- state */
+const still=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let view="all",pull=still?1:0,goal=1,az=rad(-52),el=rad(24),zoom=1,pan=[0,0],chosen=null,hover=null,showCables=true,showNames=true,spin=false,dirty=true;
+function rad(d){return d*Math.PI/180}
+const shown=p=>VIEWS[view].has(p.tags);
+const lit=p=>!chosen||(chosen.part!==undefined?p.id===chosen.part:p.k===chosen.kind);
+
+/* ---------- GPU */
+const VS=`#version 300 es
+in vec3 p;in vec3 n;uniform mat4 m;uniform vec3 ofs;uniform float s;out vec3 vn;out vec3 w;
+void main(){w=p*s+ofs;vn=n;gl_Position=m*vec4(w,1.);}`;
+const FS=`#version 300 es
+precision highp float;in vec3 vn;in vec3 w;uniform vec3 col,eye,bg;uniform float flatc,dim;out vec4 o;
+void main(){if(flatc>.5){o=vec4(mix(col,bg,dim),1.);return;}
+vec3 n=normalize(vn),v=normalize(eye-w);if(dot(n,v)<0.)n=-n;
+vec3 k=normalize(v+vec3(.25,-.2,.9)),f=normalize(v*.6+vec3(-.7,.5,.1));
+float d=.60+.36*max(dot(n,k),0.)+.12*max(dot(n,f),0.)+.06*n.z;
+float sp=pow(max(dot(n,normalize(k+v)),0.),46.)*.16;
+o=vec4(mix(col*d+sp,bg,dim),1.);}`;
+let prog,U={},vao,cvao,cbuf,cib,cableRuns=[],pickFb,pickTex,pickDepth,ready=false;
+function program(v,f){const p=gl.createProgram();for(const [t,s] of [[gl.VERTEX_SHADER,v],[gl.FRAGMENT_SHADER,f]]){const h=gl.createShader(t);gl.shaderSource(h,s);gl.compileShader(h);if(!gl.getShaderParameter(h,gl.COMPILE_STATUS))throw new Error(gl.getShaderInfoLog(h));gl.attachShader(p,h)}
+ gl.bindAttribLocation(p,0,"p");gl.bindAttribLocation(p,1,"n");gl.linkProgram(p);return p}
+async function load(){
+ const raw=Uint8Array.from(atob(BLOB),c=>c.charCodeAt(0));
+ const buf=await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("gzip"))).arrayBuffer();
+ prog=program(VS,FS);for(const u of ["m","ofs","s","col","eye","bg","flatc","dim"])U[u]=gl.getUniformLocation(prog,u);
+ const vb=D.vertices*12;
+ vao=gl.createVertexArray();gl.bindVertexArray(vao);
+ gl.bindBuffer(gl.ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ARRAY_BUFFER,new Uint8Array(buf,0,vb),gl.STATIC_DRAW);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.SHORT,false,12,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.BYTE,true,12,8);
+ gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,gl.createBuffer());gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint8Array(buf,vb,(D.triangles+D.lines)*4),gl.STATIC_DRAW);
+ cvao=gl.createVertexArray();gl.bindVertexArray(cvao);cbuf=gl.createBuffer();gl.bindBuffer(gl.ARRAY_BUFFER,cbuf);
+ gl.enableVertexAttribArray(0);gl.vertexAttribPointer(0,3,gl.FLOAT,false,24,0);gl.enableVertexAttribArray(1);gl.vertexAttribPointer(1,3,gl.FLOAT,false,24,12);
+ cib=gl.createBuffer();gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER,cib);gl.bindVertexArray(null);
+ pickFb=gl.createFramebuffer();pickTex=gl.createTexture();pickDepth=gl.createRenderbuffer();
+ ready=true;resize();
+}
+
+/* ---------- cables: tubes along a curve between two parts, rebuilt whenever the parts move */
+const add=(a,b,s=1)=>[a[0]+b[0]*s,a[1]+b[1]*s,a[2]+b[2]*s],sub=(a,b)=>add(a,b,-1),dot=(a,b)=>a[0]*b[0]+a[1]*b[1]+a[2]*b[2];
+const cross=(a,b)=>[a[1]*b[2]-a[2]*b[1],a[2]*b[0]-a[0]*b[2],a[0]*b[1]-a[1]*b[0]],len=a=>Math.hypot(...a),unit=a=>{const l=len(a)||1;return[a[0]/l,a[1]/l,a[2]/l]};
+let cableKey="";
+function buildCables(){
+ const key=pull.toFixed(4);if(key===cableKey)return;cableKey=key;
+ const V=[],I=[],N=26,S=6;cableRuns=[];
+ CABLE.forEach((c,ci)=>{
+  const a=add(c.pa,P[c.a].o,pull),b=add(c.pb,P[c.b].o,pull),gap=len(sub(a,b)),reach=Math.min(70,gap*.42);
+  const a1=add(a,unit(c.da),reach),b1=add(b,unit(c.db),reach*.8),n=c.rgb.length,r=n>1?.62:.8;
+  const pts=[];for(let i=0;i<=N;i++){const t=i/N,u=1-t;pts.push([0,1,2].map(k=>u*u*u*a[k]+3*u*u*t*a1[k]+3*u*t*t*b1[k]+t*t*t*b[k]))}
+  let side=unit(cross(unit(sub(pts[1],pts[0])),[.13,.2,.97]));
+  const frames=pts.map((p,i)=>{const d=unit(sub(pts[Math.min(N,i+1)],pts[Math.max(0,i-1)]));side=unit(sub(side,d.map(x=>x*dot(side,d))));return[p,side,cross(d,side)]});
+  c.rgb.forEach((rgb,w)=>{
+   const off=(w-(n-1)/2)*r*2,start=V.length/6,i0=I.length;
+   for(const [p,s,q] of frames)for(let j=0;j<S;j++){const t=j/S*Math.PI*2,nx=add(s.map(x=>x*Math.cos(t)),q,Math.sin(t));V.push(...add(add(p,s,off),nx,r),...nx)}
+   for(let i=0;i<N;i++)for(let j=0;j<S;j++){const x=start+i*S+j,y=start+i*S+(j+1)%S;I.push(x,y,x+S,y,y+S,x+S)}
+   cableRuns.push({c,ci,rgb,i0,n:I.length-i0});
+  });
+ });
+ gl.bindVertexArray(cvao);gl.bindBuffer(gl.ARRAY_BUFFER,cbuf);gl.bufferData(gl.ARRAY_BUFFER,new Float32Array(V),gl.DYNAMIC_DRAW);gl.bufferData(gl.ELEMENT_ARRAY_BUFFER,new Uint32Array(I),gl.DYNAMIC_DRAW);
+}
+
+/* ---------- camera */
+const FOV=rad(24);let W=1,H=1,cam={};
+function bounds(){const lo=[1e9,1e9,1e9],hi=[-1e9,-1e9,-1e9];for(const p of P)if(shown(p))for(let a=0;a<3;a++){lo[a]=Math.min(lo[a],p.lo[a]+p.o[a]*pull);hi[a]=Math.max(hi[a],p.hi[a]+p.o[a]*pull)}return[lo,hi]}
+function camera(){
+ const [lo,hi]=bounds(),mid=lo.map((v,a)=>(v+hi[a])/2),ca=Math.cos(az),sa=Math.sin(az),ce=Math.cos(el),se=Math.sin(el);
+ const back=[ca*ce,sa*ce,se],rt=[-sa,ca,0],up=cross(back,rt),tan=Math.tan(FOV/2);
+ // distance: steady while turning. centre: from what is really on screen
+ const rxy=Math.hypot(hi[0]-lo[0],hi[1]-lo[1])/2*(view==="all"?.86:.8),rz=(hi[2]-lo[2])/2,labels=showNames&&W>620&&pull>.35?Math.min(250,W*.26):24;
+ const fit=Math.max((rz*Math.abs(ce)+rxy*Math.abs(se)*.8+4)/tan/((H-28)/H),(rxy+4)/(tan*(W-labels)/H))+rxy*.3;
+ let l=1e9,r=-1e9,b=1e9,t=-1e9;
+ for(const p of P)if(shown(p))for(let n=0;n<8;n++){const q=[0,1,2].map(a=>(n>>a&1?p.hi[a]:p.lo[a])+p.o[a]*pull-mid[a]),z=fit-dot(q,back),x=dot(q,rt)/z,y=dot(q,up)/z;l=Math.min(l,x);r=Math.max(r,x);b=Math.min(b,y);t=Math.max(t,y)}
+ const dist=fit/zoom,px=2*dist*tan/H,at=add(add(mid,rt,(l+r)/2*fit-pan[0]*px),up,(b+t)/2*fit+pan[1]*px),eye=add(at,back,dist);
+ const n=Math.max(6,dist-900),f=dist+900,g=1/tan,sx=g*H/W,m=new Float32Array(16),A=[rt,up,back].map(v=>-dot(v,eye));
+ for(let i=0;i<3;i++){m[i*4]=sx*rt[i];m[i*4+1]=g*up[i];m[i*4+2]=-(f+n)/(f-n)*back[i];m[i*4+3]=-back[i]}
+ m[12]=sx*A[0];m[13]=g*A[1];m[14]=-(f+n)/(f-n)*A[2]-2*f*n/(f-n);m[15]=-A[2];
+ cam={m,eye,back};
+}
+function project(p){const m=cam.m,w=m[3]*p[0]+m[7]*p[1]+m[11]*p[2]+m[15];return[(m[0]*p[0]+m[4]*p[1]+m[8]*p[2]+m[12])/w*W/2+W/2,H/2-(m[1]*p[0]+m[5]*p[1]+m[9]*p[2]+m[13])/w*H/2,w]}
+
+/* ---------- drawing */
+const at=(p)=>p.o.map(v=>v*pull);
+function paint(){
+ camera();buildCables();
+ const dpr=Math.min(2,devicePixelRatio||1);
+ gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.viewport(0,0,W*dpr,H*dpr);gl.clearColor(...BG,1);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);
+ gl.enable(gl.DEPTH_TEST);gl.useProgram(prog);gl.uniformMatrix4fv(U.m,false,cam.m);gl.uniform3fv(U.eye,cam.eye);gl.uniform3fv(U.bg,BG);
+ gl.bindVertexArray(vao);gl.uniform1f(U.s,.01);gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);
+ for(const p of P){if(!shown(p))continue;const on=lit(p),hot=hover===p.id;
+  gl.uniform1f(U.flatc,0);gl.uniform1f(U.dim,on?0:.8);gl.uniform3fv(U.ofs,at(p));let t0=p.t0;
+  for(const [n,own] of p.runs){let c=own||p.k.rgb;if(chosen&&on)c=c.map((v,i)=>v*.15+[1,.38,.1][i]*.85);else if(hot)c=c.map(v=>v*.8+.2);
+   gl.uniform3fv(U.col,c);gl.drawElements(gl.TRIANGLES,n,gl.UNSIGNED_INT,t0*4);t0+=n}}
+ gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform1f(U.flatc,1);
+ for(const p of P){if(!shown(p)||!p.ln)continue;const on=lit(p),c=p.k.rgb,l=c[0]*.3+c[1]*.6+c[2]*.1;
+  gl.uniform1f(U.dim,on?0:.8);gl.uniform3fv(U.col,chosen&&on?[.75,.2,.02]:l>.32?c.map(v=>v*.52):c.map(v=>v*.6+.3));gl.uniform3fv(U.ofs,at(p));gl.drawElements(gl.LINES,p.ln,gl.UNSIGNED_INT,(D.triangles+p.l0)*4)}
+ if(showCables){gl.bindVertexArray(cvao);gl.uniform1f(U.s,1);gl.uniform1f(U.flatc,0);gl.uniform3f(U.ofs,0,0,0);
+  for(const r of cableRuns){if(!VIEWS[view].has(r.c.tags)||!(view in LEG)&&!(shown(P[r.c.a])&&shown(P[r.c.b])))continue;const on=!chosen||(chosen.part!==undefined&&(r.c.a===chosen.part||r.c.b===chosen.part)&&P[chosen.part].k.id!=="pcb");
+   gl.uniform1f(U.dim,on?0:.85);gl.uniform3fv(U.col,r.rgb);gl.drawElements(gl.TRIANGLES,r.n,gl.UNSIGNED_INT,r.i0*4)}}
+ gl.bindVertexArray(null);tags();
+}
+function pick(x,y){
+ if(!ready)return null;camera();
+ gl.bindTexture(gl.TEXTURE_2D,pickTex);if(pickTex.w!==W||pickTex.h!==H){gl.texImage2D(gl.TEXTURE_2D,0,gl.RGBA8,W,H,0,gl.RGBA,gl.UNSIGNED_BYTE,null);gl.bindRenderbuffer(gl.RENDERBUFFER,pickDepth);gl.renderbufferStorage(gl.RENDERBUFFER,gl.DEPTH_COMPONENT16,W,H);pickTex.w=W;pickTex.h=H;
+  gl.bindFramebuffer(gl.FRAMEBUFFER,pickFb);gl.framebufferTexture2D(gl.FRAMEBUFFER,gl.COLOR_ATTACHMENT0,gl.TEXTURE_2D,pickTex,0);gl.framebufferRenderbuffer(gl.FRAMEBUFFER,gl.DEPTH_ATTACHMENT,gl.RENDERBUFFER,pickDepth)}
+ gl.bindFramebuffer(gl.FRAMEBUFFER,pickFb);gl.viewport(0,0,W,H);gl.enable(gl.SCISSOR_TEST);const R=4,px=Math.round(x),py=Math.round(H-y);gl.scissor(px-R,py-R,2*R+1,2*R+1);
+ gl.clearColor(0,0,0,0);gl.clear(gl.COLOR_BUFFER_BIT|gl.DEPTH_BUFFER_BIT);gl.enable(gl.DEPTH_TEST);gl.useProgram(prog);gl.uniformMatrix4fv(U.m,false,cam.m);gl.uniform1f(U.flatc,1);gl.uniform1f(U.dim,0);gl.uniform1f(U.s,.01);gl.bindVertexArray(vao);
+ for(const p of P){if(!shown(p))continue;const i=p.id+1;gl.uniform3f(U.col,(i&255)/255,(i>>8)/255,0);gl.uniform3fv(U.ofs,at(p));gl.drawElements(gl.TRIANGLES,p.tn,gl.UNSIGNED_INT,p.t0*4)}
+ const n=2*R+1,d=new Uint8Array(n*n*4);gl.readPixels(px-R,py-R,n,n,gl.RGBA,gl.UNSIGNED_BYTE,d);gl.disable(gl.SCISSOR_TEST);gl.bindFramebuffer(gl.FRAMEBUFFER,null);gl.bindVertexArray(null);
+ let best=null,bd=99;for(let j=0;j<n;j++)for(let i=0;i<n;i++){const k=(j*n+i)*4,id=d[k]+d[k+1]*256,e=Math.hypot(i-R,j-R);if(id&&e<bd){bd=e;best=id-1}}
+ return best;
+}
+
+/* ---------- names beside the robot, joined to their part by a line */
+const tagEls=new Map();
+function tags(){
+ const box=$("tags"),leads=$("leads");
+ if(!showNames||pull<.35){box.hidden=true;leads.innerHTML="";return}box.hidden=false;
+ const small=W<620,isLeg=view in LEG,list=LABELS[isLeg?"leg":view];
+ // on the whole robot, name the parts of the leg that is closest
+ const near=isLeg?view:Object.keys(LEG).map(l=>[l,project([l[0]==="F"?180:-180,l[1]==="L"?160:-160,0])[2]]).sort((a,b)=>a[1]-b[1])[0][0];
+ let items=[];
+ for(const key of list){const [k,a]=key.split(":");
+  let c=P.filter(p=>p.k.id===k&&shown(p)&&(!a||p.tags.includes(near+a))&&(!p.tags.some(t=>t in LEG)||p.tags.includes(near)));if(!c.length)continue;
+  const seen=c.map(p=>{const q=project(add(p.mid,at(p)));return{p,x:q[0],y:q[1],w:q[2]}}).sort((a,b)=>a.w-b.w)[0];
+  const plain=seen.p.k.name.replace(/ \(\d.*\)$/,"").replace(/,.*/,"");
+  items.push({...seen,key,text:a?AX[a]+" "+({servo:"servo",horn:"servo arm",nut:"nuts",washer:"washers",earscrew:"screws",hornscrew:"arm screws",hub:"centre screw"})[k]:k==="esp"?"ESP32":k==="imu"?"Motion sensor":k[0]==="c"&&/\d/.test(k)||k[0]==="r"&&/\d/.test(k)?seen.p.k.name.replace("Capacitor, ","").replace("Resistor, ",""):plain})}
+ if(small)items=items.filter((_,i)=>i%(items.length>14?2:1)===0);
+ const cx=items.reduce((s,i)=>s+i.x,0)/items.length||W/2,sorted=[...items].sort((a,b)=>a.x-b.x),half=Math.ceil(items.length/2);
+ let svg="";const used=new Set();
+ for(const [right,col] of [[0,sorted.slice(0,half)],[1,sorted.slice(half)]]){
+  col.sort((a,b)=>a.y-b.y);const gap=Math.min(small?24:33,(H-24)/col.length);let last=-1e9;
+  const top=col.map((t,i)=>last=Math.max(last+gap,Math.min(t.y,H-16-(col.length-1-i)*gap),16+i*gap));
+  col.forEach((t,i)=>{let e=tagEls.get(t.key);if(!e){e=document.createElement("button");tagEls.set(t.key,e);$("tags").append(e)}
+   used.add(t.key);e.textContent=t.text;e.hidden=false;e.onclick=()=>choose({part:t.p.id});e.className=chosen&&lit(t.p)?"on":"";
+   const w=e.offsetWidth,x=right?W-w-8:8,y=top[i];e.style.transform=`translate(${x}px,${y-12}px)`;
+   const sx=right?x-2:x+w+2,on=chosen&&lit(t.p),col=on?"#e4501a":"#6b7c89";
+   svg+=`<path d="M${sx} ${y}L${t.x.toFixed(1)} ${t.y.toFixed(1)}" stroke="${col}" stroke-width="${on?2:1}" opacity="${chosen&&!on?.25:.8}"/><circle cx="${t.x.toFixed(1)}" cy="${t.y.toFixed(1)}" r="3" fill="${col}" opacity="${chosen&&!on?.25:1}"/>`})
+ }
+ for(const [k,e] of tagEls)if(!used.has(k))e.hidden=true;
+ leads.innerHTML=svg;
+}
+
+/* ---------- side panel */
+const total=P.reduce((s,p)=>s+p.qty,0);
+function card(){
+ const c=$("card");c.textContent="";const put=(t,s,b)=>{const e=document.createElement(t);if(b){const x=document.createElement("b");x.textContent=b;e.append(x)}e.append(s);c.append(e)};
+ if(!chosen){put("h2","Tap any part");put("p",`${total} pieces of ${KIND.length} kinds. Drag to turn, scroll or pinch to zoom, and use the slider to pull the robot apart.`);return}
+ const p=chosen.part!==undefined?P[chosen.part]:null,k=p?p.k:chosen.kind,all=P.filter(q=>q.k===k),n=all.reduce((s,q)=>s+q.qty,0);
+ put("h2",p?p.name:k.name);put("p",k.note);if(p&&p.info)put("p",p.info+".");
+ put("p",n===1?" in the robot":" in the robot",String(n));
+ if(all[0].standIn)put("p","Simple shape: this one is not in the original 3D model.");
+}
+function choose(c){chosen=c;if(c&&view!=="all"&&(c.kind?!P.some(p=>p.k===c.kind&&shown(p)):!shown(P[c.part])))setView("all",true);
+ card();document.querySelectorAll("#list button").forEach(b=>b.setAttribute("aria-pressed",String(!!c&&b.dataset.k===(c.kind||P[c.part].k).id)));dirty=true}
+{let g="";for(const k of KIND){if(k.group!==g){g=k.group;const h=document.createElement("h3");h.append(g);const s=document.createElement("span");s.style.flex="none";s.textContent=P.filter(p=>p.k.group===g).reduce((a,p)=>a+p.qty,0);h.append(s);$("list").append(h)}
+ const b=document.createElement("button"),i=document.createElement("i"),s=document.createElement("span"),e=document.createElement("em");i.style.background=k.col;s.textContent=k.name;e.textContent="× "+P.filter(p=>p.k===k).reduce((a,p)=>a+p.qty,0);
+ b.dataset.k=k.id;b.append(i,s,e);b.onclick=()=>choose(chosen&&chosen.kind===k?null:{kind:k});$("list").append(b)}}
+for(const [v,o] of Object.entries(VIEWS)){const b=document.createElement("button");b.textContent=o.name;b.dataset.v=v;b.onclick=()=>{choose(null);setView(v)};$("views").append(b)}
+let glide=null;
+function setView(v,keep){view=v;zoom=1;pan=[0,0];const o=VIEWS[v];document.querySelectorAll("#views button").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.v===v)));
+ if(!keep){let d=(rad(o.az)-az)%(2*Math.PI);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;if(still){az+=d;el=rad(o.el)}else glide={a0:az,d,e0:el,e1:rad(o.el),t:performance.now()}}dirty=true}
+
+/* ---------- controls */
+$("pull").oninput=e=>{goal=pull=e.target.value/1000;dirty=true};
+const toggle=(id,f)=>$(id).onclick=()=>{const on=$(id).getAttribute("aria-pressed")!=="true";$(id).setAttribute("aria-pressed",String(on));f(on);dirty=true};
+toggle("cables",on=>showCables=on);toggle("names",on=>showNames=on);toggle("spin",on=>spin=on);
+$("reset").onclick=()=>{choose(null);setView(view)};
+const down=new Map();let moved=0,mode="";
+canvas.onpointerdown=e=>{canvas.setPointerCapture(e.pointerId);down.set(e.pointerId,[e.clientX,e.clientY]);if(down.size===1){moved=0;mode=e.button===2||e.shiftKey?"pan":"turn"}glide=null;$("tip").style.display="none"};
+canvas.onpointermove=e=>{
+ const r=canvas.getBoundingClientRect();
+ if(!down.has(e.pointerId)){if(e.pointerType==="mouse"&&!e.buttons){const h=pick(e.clientX-r.left,e.clientY-r.top);if(h!==hover){hover=h;dirty=true}const t=$("tip");t.style.display=h===null?"none":"block";if(h!==null){t.textContent=P[h].name;t.style.transform=`translate(${Math.min(e.clientX-r.left+14,W-t.offsetWidth-6)}px,${Math.max(4,e.clientY-r.top-32)}px)`}}return}
+ const was=down.get(e.pointerId),dx=e.clientX-was[0],dy=e.clientY-was[1];
+ if(down.size===2){const other=[...down].find(([i])=>i!==e.pointerId)[1],d0=Math.hypot(was[0]-other[0],was[1]-other[1]),d1=Math.hypot(e.clientX-other[0],e.clientY-other[1]);zoom=Math.min(14,Math.max(.4,zoom*d1/Math.max(1,d0)));pan[0]+=dx/2;pan[1]+=dy/2;moved=99}
+ else if(mode==="pan"){pan[0]+=dx;pan[1]+=dy}else{az-=dx*.008;el=Math.max(-1.45,Math.min(1.5,el+dy*.008))}
+ moved+=Math.abs(dx)+Math.abs(dy);down.set(e.pointerId,[e.clientX,e.clientY]);dirty=true};
+canvas.onpointerup=canvas.onpointercancel=e=>{down.delete(e.pointerId);if(e.type==="pointerup"&&moved<6&&!down.size){const r=canvas.getBoundingClientRect(),h=pick(e.clientX-r.left,e.clientY-r.top);choose(h===null||(chosen&&chosen.part===h)?null:{part:h})}};
+canvas.onpointerleave=()=>{$("tip").style.display="none";if(hover!==null){hover=null;dirty=true}};
+canvas.oncontextmenu=e=>e.preventDefault();
+canvas.addEventListener("wheel",e=>{e.preventDefault();const r=canvas.getBoundingClientRect(),k=Math.exp(-e.deltaY*(e.ctrlKey?.01:.0016)),z=Math.min(14,Math.max(.4,zoom*k)),f=z/zoom,x=e.clientX-r.left-W/2,y=e.clientY-r.top-H/2;pan=[x-(x-pan[0])*f,y-(y-pan[1])*f];zoom=z;dirty=true},{passive:false});
+canvas.onkeydown=e=>{const s={ArrowLeft:()=>az-=.12,ArrowRight:()=>az+=.12,ArrowUp:()=>el=Math.min(1.5,el+.1),ArrowDown:()=>el=Math.max(-1.45,el-.1),"+":()=>zoom=Math.min(14,zoom*1.15),"=":()=>zoom=Math.min(14,zoom*1.15),"-":()=>zoom=Math.max(.4,zoom/1.15),Escape:()=>choose(null)}[e.key];if(s){s();dirty=true;e.preventDefault()}};
+function resize(){W=Math.max(1,stage.clientWidth);H=Math.max(1,stage.clientHeight);const d=Math.min(2,devicePixelRatio||1);canvas.width=W*d;canvas.height=H*d;$("leads").setAttribute("viewBox",`0 0 ${W} ${H}`);dirty=true}
+new ResizeObserver(resize).observe(stage);
+let last=0;
+function tick(now){
+ const dt=Math.min(.2,(now-last)/1000);last=now;
+ if(Math.abs(goal-pull)>1e-4){pull+=(goal-pull)*Math.min(1,dt*2.6);if(Math.abs(goal-pull)<.002)pull=goal;$("pull").value=pull*1000;dirty=true}
+ if(glide){const t=Math.min(1,(now-glide.t)/700),s=t*t*(3-2*t);az=glide.a0+glide.d*s;el=glide.e0+(glide.e1-glide.e0)*s;if(t===1)glide=null;dirty=true}
+ if(spin&&!down.size){az+=dt*.25;dirty=true}
+ if(dirty&&ready){dirty=false;paint()}
+ requestAnimationFrame(tick);
+}
+if(innerWidth<620){showNames=false;$("names").setAttribute("aria-pressed","false")}
+card();setView("all",true);
+if(!gl)$("card").textContent="This viewer needs WebGL 2. Please open it in a current Safari, Chrome, Edge or Firefox.";
+else load().then(()=>requestAnimationFrame(tick)).catch(e=>{$("card").textContent="The 3D view could not start: "+e.message});
+</script></body></html>

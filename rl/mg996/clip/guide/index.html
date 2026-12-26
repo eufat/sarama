@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Build the new Sarama</title>
+<meta name="description" content="Interactive 3D assembly guide for Sarama, a 3D-printed robot dog with twelve servos that school classes can build. A slider builds the robot in fourteen steps, from the body frame to the first start, with every cable. A second 3D view takes one joint apart. Below: test print, how to wire it, how to open everything again, print plates, strength figures, stress tests and a section for teachers with teams, safety and spare parts. White page, yellow and black robot. Also known as build guide, exploded view, assembly manual, classroom kit.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#121416);--ink:light-dark(#15171a,#f3f4f5);--soft:light-dark(#5b6068,#a9afb7);--line:light-dark(#dfe2e6,#30343a);--stage:light-dark(#e9ebee,#6b727b);--chip:light-dark(#f1f2f4,#24282d);--click:light-dark(#d94e00,#ff7a2b);--btn:light-dark(#15171a,#f3f4f5);--btnink:light-dark(#fff,#121416)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:24px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,sans-serif;overflow-x:clip}
+main,header{max-width:1240px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(32px,5vw,52px);line-height:1.05;font-weight:800;margin:32px 0 8px;letter-spacing:-.02em}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.15;font-weight:800;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:18px;margin:0 0 4px}
+p{margin:0 0 12px;max-width:68ch}header p{color:var(--soft);margin-bottom:20px}
+.stage{position:relative;background:var(--stage);height:min(62vh,640px);min-height:340px;touch-action:pan-y}
+.stage canvas{display:block;width:100%;height:100%;cursor:grab;outline-offset:-3px}
+#wait{position:absolute;inset:0;display:grid;place-items:center}
+.see{position:absolute;right:max(16px,4vw);top:12px;display:flex;align-items:center;gap:8px;min-height:44px;background:var(--bg);padding:0 14px;border-radius:22px;font-weight:600;font-size:15px;cursor:pointer}
+input{accent-color:var(--click)}.see input{width:18px;height:18px}
+.deck{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px 32px;padding-block:20px 8px;align-items:start}
+.deck h2{margin-bottom:4px}.deck p{min-height:4.7em;margin:0}
+.go{display:flex;gap:8px}
+button{font:inherit;font-weight:600;min-height:44px;padding:0 18px;border-radius:22px;border:1.5px solid var(--btn);background:none;color:var(--ink);cursor:pointer}
+button.main{background:var(--btn);color:var(--btnink)}button:disabled{opacity:.35;cursor:default}
+:focus-visible{outline:3px solid var(--click);outline-offset:2px}
+#time{width:100%;height:32px;margin:0;grid-column:1/-1}
+section{padding-block:clamp(36px,5vw,64px);border-top:1px solid var(--line)}
+.cut{height:clamp(300px,42vw,460px);min-height:0;border-radius:12px;overflow:hidden}.lock{align-items:center}.lock p{min-height:6.3em}.lock input{width:100%;height:32px;margin:0 0 8px}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:24px 48px}
+ol{margin:0;padding-left:22px}li{margin-bottom:10px;padding-left:4px}
+.bars{display:grid;gap:16px}.bars div{display:grid;gap:4px}
+.bar{display:flex;align-items:center;gap:10px;font-size:15px}.bar i{height:20px;background:var(--soft);border-radius:0 3px 3px 0}.bar.c i{background:var(--click)}.bar b{white-space:nowrap}
+table{width:100%;border-collapse:collapse;font-size:16px}th,td{text-align:left;padding:10px 12px 10px 0;border-bottom:1px solid var(--line);vertical-align:top}thead th{color:var(--soft);font-weight:600}tbody th{font-weight:600}.list tbody th{width:38%}
+a{color:var(--click)}
+code{font:14px/1.5 ui-monospace,Menlo,monospace;overflow-wrap:anywhere;background:var(--chip);padding:2px 6px;border-radius:4px}
+.big{font-size:clamp(56px,9vw,104px);line-height:.9;font-weight:800;letter-spacing:-.04em;color:var(--click);margin:0 0 8px}
+@media(max-width:700px){.stage{height:44vh;min-height:300px}.deck{grid-template-columns:minmax(0,1fr)}.deck p{min-height:7.8em}.go button{flex:1}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td,.stack th{border:0;padding:2px 0}.list tbody th{width:auto}.test td:nth-child(2)::before{content:'Fine: '}.test td:nth-child(3)::before{content:'First falls: '}}
+</style></head><body>
+<header><h1>Build the new Sarama</h1>
+<p>Fourteen steps. Servos, boards, battery and covers click in. Sixty equal screws hold the legs. Drag the robot to turn it, use the slider to build it. Before you build, <a href="../../../control/tutorial/mg996/index.html">test boards and servos on a table</a>.</p></header>
+<div class="stage" id="stage"><canvas id="view" tabindex="0" aria-label="3D model of the robot being assembled. Arrow keys left and right change the step."></canvas><div id="wait" role="status">Loading the model</div>
+<label class="see"><input type="checkbox" id="glass"> See through the frames</label></div>
+<main>
+<div class="deck"><div aria-live="polite"><h2 id="name"></h2><p id="text"></p></div>
+<div class="go"><button id="back">Back</button><button id="next" class="main">Next step</button></div>
+<input type="range" id="time" min="0" max="14" step="0.005" value="0.5" aria-label="Assembly progress"></div>
+
+<section><div class="two lock"><div class="stage cut"><canvas id="cut" tabindex="0" aria-label="A knee joint. The slider puts its seven parts together."></canvas></div>
+<div><h2>One joint, seven parts</h2><p id="cuttext" aria-live="polite"></p>
+<input type="range" id="push" min="0" max="1" step="0.002" value="0" aria-label="Put the joint together"><button id="lockit" class="main">Put it together</button><p style="min-height:0;margin:16px 0 0">All twelve joints work like this one. <a href="../lock/index.html">See it step by step, cut open</a>.</p></div></div></section>
+
+<section><div class="two"><div><p class="big">60</p><h2>equal screws hold the legs</h2>
+<p>M3 × 8 with a round head, one 2 mm hex key. They go into threads of metal, so you can open and close them as often as you like. Nothing is glued, no nuts, no straps. Twelve of them get a washer: the one in the middle of each disc.</p></div>
+<div><h3>Why not without screws?</h3><p>I first built it with wedges and twelve screws. The new calculation says: a push of 8 N at the foot breaks that shoulder, the weight of 800 grams. In the simulator a walking foot pushes with 7 N and more, so nothing was left to spare. With the metal disc the same shoulder takes 52 N, even when it is poorly printed.</p></div></div></section>
+
+<section><h2>What you need</h2>
+<div class="two"><div><h3>Shopping list</h3><p><a href="../shop/index.html">Every part with shop, price and quantity</a>, checked on Tokopedia on 25 December 2026. You own the two ESP32 boards already.</p></div>
+<div><h3>One custom board</h3><p>The main board comes from a board maker, with its small parts soldered on. Order files are in <a href="https://github.com/eufat/sarama">Eufrat’s project</a>, folders <code>electronics/fab</code> and <code>assembly</code>. The small nose board is no longer needed: a ready-made sensor takes its place.</p></div></div></section>
+
+<section><h2>Wiring</h2>
+<p>Do the soldering on the table, before anything goes into the robot. Inside the robot every power wire goes into one of two lever connectors: lift the lever, push the wire in, close the lever. <a href="../../../viewer/sarama-exploded-mg996c.html">See every cable in 3D</a>, with its length.</p>
+<div class="two"><div><h3>1 Main board</h3><p>Solder two socket strips, the pins and the four big capacitors. Solder a small fuse holder to the plus hole of J6, J7, J8 and J9 and a black wire to each minus hole. The 2 A fuse holder goes to the plus hole of J1. The minus hole of J1 stays empty.</p></div>
+<div><h3>2 Battery plug</h3><p>Solder the main fuse holder to the plus of the XT60 plug and a black wire to its minus. Slide shrink tube over both. Put in the 20 A fuse last.</p></div>
+<div><h3>3 Switch</h3><p>Press flat terminals onto four wires: two thick ones for the servos, two thin ones for the boards. One pole of the switch carries the servos, the other one the boards.</p></div>
+<div><h3>4 Connectors</h3><p>Left, plus: one wire from the switch, four to the leg fuses. Right, minus: one from the battery, four to the board. All ten places are used.</p></div>
+<div><h3>5 Measure</h3><p>Battery out, switch on: between the two connectors your meter must not beep. Battery in: 6.6 V, red on the left. Only then plug in the first servo.</p></div>
+<div><h3>6 Alarm</h3><p>Plug the small alarm onto the white battery cable and set it to 2.8 V. When it beeps, switch off and charge.</p></div></div></section>
+
+<section><h2>Print the test plate first</h2>
+<p>Servos and discs differ by a few tenths of a millimetre. The test plate has one servo frame, one fork and one leg socket. It shows you whether your parts fit before you print anything else.</p>
+<div class="two"><div><h3>1 Servo and fork</h3><p>Drop a servo into the frame and push the fork across its ears. You should hear two clicks. The servo should not rattle.</p></div>
+<div><h3>2 Measure the shaft</h3><p>Measure from the ears of the servo to the top of its toothed shaft. I drew 16.3 mm, from photos and data sheets. If yours differs by more than 0.5 mm, tell me before you print the legs.</p></div>
+<div><h3>3 Disc and socket</h3><p>Press the disc onto the shaft, middle screw in. Lay the socket on top: it should sit flat on the metal, and all four screws should find their threads.</p></div>
+<div><h3>4 Pull hard</h3><p>Hold the socket, pull and twist the servo. If you feel any movement, tighten the screws once more.</p></div></div></section>
+
+<section id="class"><h2>In class</h2>
+<div class="two"><div><h3>Before the first lesson</h3><p>Print the plates: 30 to 50 hours on one printer, by my estimate. Ask someone with practice to solder the main board and the power wires, so the class needs no soldering iron. Load the program onto both computers and charge the battery.</p></div>
+<div><h3>Four teams, one robot</h3><p>Each team builds one leg at its own table: two servos, two forks, two discs, ten screws. A fifth team builds the body. A finished thigh goes onto the finished body with four more screws.</p></div>
+<div><h3>Parts that say where they go</h3><p>The four corners of the body carry FL, FR, RL and RR, for front, rear, left and right. The shoulder frames say FL+RR or FR+RL, the thighs L or R. All forks, discs, shins, caps and soles are the same at every leg.</p></div>
+<div><h3>Safety</h3><p>The teacher handles the lithium battery and charges it on stone or tile, never alone in a room. Put the robot on a box with its feet in the air for every first test. Keep fingers away from knees and hips while the battery is in: the servos are strong enough to pinch. Know the stop button before you press anything else.</p></div>
+<div><h3>Repair</h3><p>Print plate S once per robot: forks and other small parts to spare. A leg comes off with four screws and one plug. After the first hour, tighten all screws once more. Replace a part when it shows a white line.</p></div>
+<div><h3>Less waste</h3><p>The robot needs about 680 g of plastic, almost all of it PETG, and nothing in it is glued or melted in. Take it apart after the course and build it again with the next class. Worn PETG parts go into one bag for recycling. The soft soles are TPU: collect them apart.</p></div>
+<div><h3>What each step teaches</h3><p>Servos: gears, torque and angles. Screws: why metal threads last. Battery and fuses: volts and amps. Boards: how two computers share the work. Gauge: why a robot must be calibrated. First steps: how a robot learns to walk in a simulator before it stands on a floor.</p></div></div></section>
+
+<section><h2>Opening it again</h2>
+<div class="two"><div><h3>Leg</h3><p>Pull the yellow cap off the thigh. Take out the four screws around the disc and pull the leg outwards. The middle screw can stay in, so the leg keeps its angle.</p></div>
+<div><h3>Fork</h3><p>Pinch the two tabs at its ends together and pull the handle.</p></div>
+<div><h3>Battery door</h3><p>Put a fingernail in the groove at the front, push towards the tail and let the door swing down.</p></div>
+<div><h3>Hood and end covers</h3><p>Squeeze the long sides of the hood above the side windows. For an end cover, press the spring at the top of the opening.</p></div></div></section>
+
+<section><h2>Printing</h2>
+<p>Plain PETG, 0.2 mm layers, 0.4 mm nozzle, supports off. I went through every part layer by layer: no ledge sticks out more than 2 mm, no bridge is longer than 25 mm. The shoulder frames and end covers come with thin ribs that you snap out by hand. Do not use PLA: it goes soft in a hot car and slowly gives way under a spring.</p>
+<table class="stack"><thead><tr><th>Plate</th><th>Colour</th><th>Settings</th></tr></thead><tbody>
+<tr><th scope="row">A test plate</th><td>any</td><td>Solid. Print this one alone</td></tr>
+<tr><th scope="row">B body</th><td>black</td><td>4 walls, 25 % infill</td></tr>
+<tr><th scope="row">C shoulder frames and thighs</th><td>black</td><td>Solid</td></tr>
+<tr><th scope="row">D hood and end covers</th><td>yellow</td><td>4 walls</td></tr>
+<tr><th scope="row">E shins and caps</th><td>yellow</td><td>Shins solid, caps 4 walls</td></tr>
+<tr><th scope="row">F sides</th><td>yellow</td><td>3 walls</td></tr>
+<tr><th scope="row">G forks</th><td>orange</td><td>Solid</td></tr>
+<tr><th scope="row">H small clips</th><td>orange</td><td>Solid</td></tr>
+<tr><th scope="row">I soles</th><td>dark</td><td>TPU 95A, solid, slow</td></tr>
+<tr><th scope="row">J cable tags</th><td>any</td><td>One for each servo cable, marked like the sockets on the main board</td></tr>
+<tr><th scope="row">K, L gauges</th><td>white</td><td>3 walls. One pair does for a whole class</td></tr>
+<tr><th scope="row">S spare parts</th><td>orange</td><td>Solid. Once per robot</td></tr></tbody></table>
+<p style="margin-top:16px">The plates fit a 220 × 220 mm bed. The files are in <code>rl/mg996/clip/print</code>, the STEP files for changes in <code>rl/mg996/clip/step</code>.</p></section>
+
+<section><h2>Will it hold?</h2>
+<div class="two"><div><p>Push one foot sideways until something gives. I calculated how hard that push must be, for plain PETG, printed badly. The motor gives way first, at the weight of 800 grams, and nothing breaks.</p>
+<p>These numbers are lower than in the first version of this page. I had calculated with plastic that is as strong between its layers as along them. No printer reaches that.</p></div>
+<div class="bars" id="hold"></div></div></section>
+
+<section><h2>Stress test</h2>
+<p>Nobody has built this version yet, so I tested it in the simulator. 48 robots, each with other servos, another weight and another floor, walked, trotted and turned: 144 tries at every level, each level harder than the last.</p>
+<table class="stack test"><thead><tr><th>What I did to them</th><th>9 of 10 still do their job</th><th>The first ones fall over</th></tr></thead><tbody>
+<tr><th scope="row">A shove from any side</th><td>up to 0.6 m/s, half your walking speed</td><td>4 of 144 at 0.8 m/s, 4 of 10 at 1 m/s</td></tr>
+<tr><th scope="row">Weight on the back</th><td>up to 500 g</td><td>3 of 144 at 2 kg</td></tr>
+<tr><th scope="row">Uphill</th><td>up to 2°</td><td>5 of 144 at 11°</td></tr>
+<tr><th scope="row">Across a slope</th><td>up to 5°</td><td>1 of 144 at 11°</td></tr>
+<tr><th scope="row">Strips on the floor</th><td>up to 6 mm high</td><td>none up to 10 mm, some get stuck</td></tr>
+<tr><th scope="row">Weak servos</th><td>down to 0.8 N m, a quarter below the data sheet</td><td>none, they get slow</td></tr>
+<tr><th scope="row">A slippery floor</th><td>even on wet ice</td><td>none</td></tr>
+<tr><th scope="row">Legs that bend more than calculated</th><td>even six times as much</td><td>none</td></tr></tbody></table>
+<div class="two" style="margin-top:32px"><div><h3>The printed parts</h3><p>In an ordinary second of walking, trotting or turning the weakest printed part feels 10 to 15 % of what breaks it, in the hardest moment a third. <a href="https://www.mdpi.com/2504-477X/5/3/76">Printed PETG in a laboratory</a> took more than twice that load over 100,000 times. Dropped on its feet from 50 cm it feels 91 %, from 75 cm it breaks.</p></div>
+<div><h3>The servo gears</h3><p>They are the weak point. In a turn on the spot a knock can load them with up to three times what the motor can push, in a drop from 10 cm with up to seven times. Real gears give a little, so the true load is lower, but no maker says what they take. Set the robot down with your hands and keep a spare servo.</p></div>
+<div><h3>Building it again and again</h3><p>The clicks bend 0.4 to 1.3 %. A <a href="https://cdn.sparkfun.com/assets/home_page_posts/1/4/1/0/Plastic_Snap_fit_design.pdf">common design rule</a> allows 1.5 % for clicks that open often. The screws of the legs hold in metal and do not wear the plastic.</p></div>
+<div><h3>Not tested</h3><p>A real print, heat, dust and a fall on its side. All numbers for the parts are for solid, well printed plastic.</p></div></div></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>{
+const $=i=>document.getElementById(i),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const steps=[
+['Four shoulder servos','Turn every servo to its middle on the table first. Drop it into its window from outside, cable first. Push the orange fork across its ears until it clicks twice. Press the metal disc onto the shaft, one screw with a washer.',[-52,20,430],[40,10,10]],
+['Fuses and connectors','Lay the four small fuses at the sides. Lay the main fuse and the 2 A fuse across the belly and press the two orange bars over them, tooth by tooth. Click both lever connectors into the side windows: plus on the left, minus on the right.',[-62,42,390],[0,0,20]],
+['Main board','Set the board on its four pegs, push until the hooks snap. Its red wires come from the four small fuses. The black ones go into the right connector, the wires of the fuses into the left one: lift a lever, push the wire in, close it.',[-120,46,380],[0,0,30]],
+['Shoulder frames','Hold each frame against its disc from outside and drive in four screws. The letters say where it goes: FL+RR or FR+RL.',[-38,14,520],[0,0,0]],
+['Hip servos','The same again in each frame: servo in, fork across, click. Disc on, one screw with a washer.',[42,14,540],[0,0,0]],
+['Knee servos','Build the four thighs on the table: servo in, fork across, disc on, one screw. Thighs with an L go on the left, with an R on the right.',[48,14,640],[-10,0,-30]],
+['Thighs','Hold each thigh against the disc of the hip. Four screws, then press the yellow cap onto its two pegs.',[-48,12,620],[0,0,-40]],
+['Shins','Pull a soft sole over each foot. Hold each shin against the disc of its knee and drive in four screws.',[-48,8,660],[0,0,-60]],
+['Servo cables','Twelve cables, twelve sockets, the same mark on both: 0, 1, 2 front left, 3, 4, 5 front right, 6, 7, 8 rear left, 9, A, B rear right. The brown wire goes to G. Leave a loose loop at every hip and knee.',[-58,44,460],[0,0,10]],
+['Battery','Switch off and turn the robot on its side. Hold the battery next to the belly and join the yellow plugs, then the small white one. Push the battery in and lay its wires into the space at the tail. Hook the door in at the tail and swing it shut.',[-120,-54,500],[0,0,-30],180],
+['Head and tail','Snap the end covers into the body. Set the camera board into the front one, four wires on. The front lid carries the distance sensor. The rear lid carries switch and button.',[-38,18,520],[30,0,0]],
+['Sides and hood','Stick the battery alarm onto the deck with foam tape. Press the yellow sides onto their pegs. Push the hood down until its four hooks click.',[-132,24,640],[0,0,-30]],
+['Set the legs','Lay the robot on its back and push the white gauge into the slot of the belly next to a leg. In the app, open Check the servos. Tap − or + until the tips point at the dimples in thigh and foot, a bank card apart.',[-28,-24,480],[58,18,-56],180],
+['Stand up','Set the robot on a flat, hard floor, on its folded legs. Switch it on and tap Get up in the app. Keep a hand near it for its first steps.',[-46,20,640],[0,0,-40]]];
+const bars=[['Motor gives way',8],['Servo gears, my assumption',16],['Aluminium disc',37],['Thigh',46],['Shin',69],['Shoulder frame',79]];
+$('hold').innerHTML=bars.map((b,i)=>`<div><h3>${b[0]}</h3><span class="bar${i>1?' c':''}"><i style="width:${b[1]}%"></i><b>${b[1]} N</b></span></div>`).join('');
+let t=+$('time').value,goal=null,rows=null,dirty=true;
+const N=steps.length,ease=x=>x<=0?0:x>=1?1:x*x*(3-2*x);
+const canvas=$('view'),R=new THREE.WebGLRenderer({canvas,antialias:true,alpha:true});
+R.outputEncoding=THREE.sRGBEncoding;R.shadowMap.enabled=true;R.shadowMap.type=THREE.PCFSoftShadowMap;R.setPixelRatio(Math.min(devicePixelRatio,2));
+const S=new THREE.Scene(),C=new THREE.PerspectiveCamera(30,1,10,4000);C.up.set(0,0,1);
+S.add(new THREE.HemisphereLight(0xffffff,0x8d939c,.72));
+const sun=new THREE.DirectionalLight(0xffffff,.75);sun.position.set(220,-330,520);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-320,right:320,top:320,bottom:-320,near:50,far:1200});sun.shadow.bias=-.0006;sun.shadow.normalBias=.6;S.add(sun);
+const fill=new THREE.DirectionalLight(0xffffff,.28);fill.position.set(-300,260,120);S.add(fill);
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(3000,3000),new THREE.ShadowMaterial({opacity:.16}));floor.position.z=-151;floor.receiveShadow=true;S.add(floor);
+const raw=(s,T)=>{const b=atob(s),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);return new T(u.buffer)};
+// camera: angles around the robot; the hand's turn is added to the step's own view
+const hand={az:0,el:0,zoom:1},eye={az:-52,el:20,d:430,x:40,y:10,z:10,r:0};
+const pieces=[],G={};
+function build(list){
+ for(const s of list)if(s.t==='shape'){const q=raw(s.v,Uint16Array),p=new Float32Array(q.length);for(let i=0;i<q.length;i++)p[i]=q[i]*s.k+s.lo[i%3];
+  const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.BufferAttribute(p,3));g.setAttribute('normal',new THREE.BufferAttribute(raw(s.n,Int8Array),3,true));g.setIndex(new THREE.BufferAttribute(raw(s.f,s.wide?Uint32Array:Uint16Array),1));G[s.id]=g}
+ for(const p of list)if(p.t==='piece'){const c=new THREE.Color(p.c==='20242b'?'#3a414b':p.c==='2b2f36'?'#23272d':'#'+p.c).convertSRGBToLinear(),m=new THREE.MeshStandardMaterial({color:c,roughness:.55,metalness:p.c==='b9c0c6'||p.kind==='screw'?.45:.05,side:p.grow?THREE.DoubleSide:THREE.FrontSide});
+  const o=new THREE.Mesh(G[p.shape],m);o.castShadow=o.receiveShadow=true;o.matrixAutoUpdate=false;const M=new THREE.Matrix4().fromArray(p.m);S.add(o);
+  pieces.push({...p,o,M,frame:['keel','carrier','carrier_b','thigh','thigh_b','shin'].includes(p.shape)})}
+}
+function pose(){
+ const V=new THREE.Matrix4(),W=new THREE.Matrix4();
+ for(const p of pieces){p.o.visible=t>=p.show&&(t>0||p.show===0)&&!(t>p.until);if(p.grow){const n=p.o.geometry.index.count/42;p.o.geometry.setDrawRange(0,42*Math.round(n*ease((t-p.grow[0]-p.grow[1])/(p.grow[2]-p.grow[1]))))}let x=0,y=0,z=0;
+  for(const [s,a,b,v] of p.moves){const k=1-ease((t-s-a)/(b-a));x+=v[0]*k;y+=v[1]*k;z+=v[2]*k}
+  V.makeTranslation(x,y,z);if(p.swing){const [s,a,b,q,deg]=p.swing;V.multiply(W.makeTranslation(...q)).multiply(W.makeRotationY(deg*Math.PI/180*(1-ease((t-s-a)/(b-a))))).multiply(W.makeTranslation(-q[0],-q[1],-q[2]))}
+  p.o.matrix.copy(V).multiply(p.M);p.o.matrixWorldNeedsUpdate=true}
+}
+function show(){
+ const i=Math.min(N-1,Math.floor(t+1e-6));$('name').textContent=steps[i][0];$('text').textContent=steps[i][1];
+ $('back').disabled=t<=0;$('next').textContent=t>=N-1?(t>=N?'Start again':'Finish'):'Next step';$('time').value=t;$('time').setAttribute('aria-valuetext','Step '+(i+1)+' of '+N+', '+steps[i][0]);dirty=true}
+let last=0;
+function frame(now){requestAnimationFrame(frame);const dt=Math.min(.05,(now-last)/1000);last=now;if(!rows)return;
+ if(goal!==null){const d=goal-t,v=still?Infinity:.42;t=Math.abs(d)<=v*dt?goal:t+Math.sign(d)*v*dt;if(t===goal)goal=null;show()}
+ const s=steps[Math.min(N-1,Math.floor(t+1e-6))],w=canvas.clientWidth,h=canvas.clientHeight,want={az:s[2][0],el:s[2][1],d:s[2][2]*Math.max(1,1.25*h/w),x:s[3][0],y:s[3][1],z:s[3][2],r:s[4]||0},k=still?1:1-Math.exp(-3.2*dt);
+ for(const q in want){const d=want[q]-eye[q];if(Math.abs(d)>.02){eye[q]+=d*k;dirty=true}}
+ if(!dirty)return;dirty=false;pose();
+ if(canvas.width!==Math.round(w*R.getPixelRatio())||canvas.height!==Math.round(h*R.getPixelRatio())){R.setSize(w,h,false);C.aspect=w/h;C.updateProjectionMatrix()}
+ const a=(eye.az+hand.az)*Math.PI/180,e=Math.max(-85,Math.min(85,eye.el+hand.el))*Math.PI/180,d=eye.d*hand.zoom*1.12;
+ C.position.set(eye.x+d*Math.cos(e)*Math.cos(a),eye.y+d*Math.cos(e)*Math.sin(a),eye.z+d*Math.sin(e));const over=eye.r>90,q=eye.r*Math.PI/180;C.up.set(-Math.sin(a)*Math.sin(q),Math.cos(a)*Math.sin(q),Math.cos(q)); // r: the robot rolls onto its back
+ floor.position.z=over?57:-151;floor.rotation.x=over?Math.PI:0;sun.position.z=over?-520:520;floor.visible=over?C.position.z<57:C.position.z>-150;C.lookAt(eye.x,eye.y,eye.z);R.render(S,C)}
+const jump=n=>{goal=Math.max(0,Math.min(N,n));if(still){t=goal;goal=null}show()};
+const on=()=>goal??t;
+$('next').onclick=()=>{if(on()>=N){t=0;jump(1);return}jump(Math.floor(on()+1e-6)+1)};
+$('back').onclick=()=>jump(Math.ceil(on()-1e-6)-1);
+$('time').oninput=e=>{goal=null;t=+e.target.value;show()};
+$('glass').onchange=e=>{for(const p of pieces)if(p.frame){p.o.material.transparent=e.target.checked;p.o.material.opacity=e.target.checked?.22:1;p.o.material.depthWrite=!e.target.checked;p.o.castShadow=!e.target.checked;p.o.material.needsUpdate=true}dirty=true};
+const touch=new Map();let gap=0;
+canvas.onpointerdown=e=>{touch.set(e.pointerId,e);canvas.setPointerCapture(e.pointerId);gap=0};
+canvas.onpointerup=canvas.onpointercancel=e=>{touch.delete(e.pointerId);gap=0};
+canvas.onpointermove=e=>{const o=touch.get(e.pointerId);if(!o)return;touch.set(e.pointerId,e);
+ if(touch.size===1){const f=eye.r>90?-1:1;hand.az-=(e.clientX-o.clientX)*.4*f;hand.el=Math.max(-70,Math.min(70,hand.el+(e.clientY-o.clientY)*.3*f))}
+ else{const [a,b]=[...touch.values()],g=Math.hypot(a.clientX-b.clientX,a.clientY-b.clientY);if(gap)hand.zoom=Math.max(.25,Math.min(2,hand.zoom*gap/g));gap=g}dirty=true};
+canvas.addEventListener('wheel',e=>{if(!e.ctrlKey&&!e.metaKey&&!e.shiftKey)return;e.preventDefault();hand.zoom=Math.max(.25,Math.min(2,hand.zoom*Math.exp((e.deltaY||e.deltaX)*.004)));dirty=true},{passive:false});
+canvas.ondblclick=()=>{hand.zoom=hand.zoom<.7?1:.45;dirty=true};
+canvas.onkeydown=e=>{if(e.key==='ArrowRight')$('next').click();if(e.key==='ArrowLeft')$('back').click()};
+// one knee, seven parts
+const lock={hand:{az:0,el:0},p:0,goal:null,dirty:true};
+const words=['Drop the servo into the thigh. Slide the orange fork over its two ears until it clicks. No screw touches the servo.','Press the metal disc onto the toothed shaft. One screw with a washer holds it.','Lay the shin flat on the disc. Four screws go through the plastic into the threads of the metal. The metal carries the load.'];
+function say(){const i=lock.p<.36?0:lock.p<.62?1:2;if($('cuttext').textContent!==words[i])$('cuttext').textContent=words[i];$('push').value=lock.p;$('lockit').textContent=lock.p>.97?'Take it apart':'Put it together';lock.dirty=true}
+function opened(){
+ const cv=$('cut'),r=new THREE.WebGLRenderer({canvas:cv,antialias:true,alpha:true});r.outputEncoding=THREE.sRGBEncoding;r.setPixelRatio(Math.min(devicePixelRatio,2));
+ const s=new THREE.Scene(),c=new THREE.PerspectiveCamera(26,1,10,3000);c.up.set(0,0,1);
+ s.add(new THREE.HemisphereLight(0xffffff,0x8d939c,.8));const l=new THREE.DirectionalLight(0xffffff,.75);l.position.set(200,300,260);s.add(l);
+ const a0=-5.02838327*Math.PI/180,u=[0,Math.cos(a0),Math.sin(a0)],way={FLKServo:[0,.2,60],FLKFork:[.2,.34],FLKHorn:[.36,.48,34],FLKMid:[.5,.6,48],FLShin:[.62,.8,72],FLKFour:[.82,1,52]},list=[];
+ for(const p of pieces)if(p.id==='FLThigh'||way[p.id]){const q=new THREE.Mesh(p.o.geometry,p.o.material.clone());q.matrixAutoUpdate=false;s.add(q);const f=pieces.find(o=>o.id==='FLKFork').moves[0][3],w=way[p.id];list.push({q,M:p.M,w,v:w?(w[2]?u.map(x=>x*w[2]):f):[0,0,0]})}
+ const V=new THREE.Matrix4(),at=new THREE.Vector3().setFromMatrixPosition(pieces.find(o=>o.id==='FLKHorn').M);let t0=0;
+ (function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-t0)/1000)||0;t0=now;
+  if(lock.goal!==null){const d=lock.goal-lock.p,v=still?9:.17;lock.p=Math.abs(d)<=v*dt?lock.goal:lock.p+Math.sign(d)*v*dt;if(lock.p===lock.goal)lock.goal=null;say()}
+  if(!lock.dirty)return;lock.dirty=false;
+  for(const o of list){const k=o.w?1-ease((lock.p-o.w[0])/(o.w[1]-o.w[0])):0;V.makeTranslation(...o.v.map(x=>x*k));o.q.matrix.copy(V).multiply(o.M);o.q.matrixWorldNeedsUpdate=true;o.q.visible=!o.w||lock.p>=o.w[0]-.0001||k<1}
+  const w=cv.clientWidth,h=cv.clientHeight;if(cv.width!==Math.round(w*r.getPixelRatio())||cv.height!==Math.round(h*r.getPixelRatio())){r.setSize(w,h,false);c.aspect=w/h;c.updateProjectionMatrix()}
+  const a=(58+lock.hand.az)*Math.PI/180,e=(16+lock.hand.el)*Math.PI/180,d=Math.max(390,390*1.1*h/w);
+  c.position.set(at.x+d*Math.cos(e)*Math.cos(a),at.y+d*Math.cos(e)*Math.sin(a),at.z+d*Math.sin(e));c.lookAt(at.x,at.y+8,at.z);r.render(s,c)})(0);
+ new ResizeObserver(()=>{lock.dirty=true}).observe(cv);let q=null;
+ cv.onpointerdown=e=>{q=e;cv.setPointerCapture(e.pointerId)};cv.onpointerup=cv.onpointercancel=()=>{q=null};
+ cv.onpointermove=e=>{if(!q)return;lock.hand.az-=(e.clientX-q.clientX)*.4;lock.hand.el=Math.max(-80,Math.min(70,lock.hand.el+(e.clientY-q.clientY)*.3));q=e;lock.dirty=true};
+ say()}
+$('push').oninput=e=>{lock.goal=null;lock.p=+e.target.value;say()};$('lockit').onclick=()=>{lock.goal=lock.p>.97?0:1;if(still){lock.p=lock.goal;lock.goal=null}say()};
+say();
+const size=new ResizeObserver(()=>{dirty=true});size.observe(canvas);
+new MutationObserver(()=>{dirty=true}).observe(document.documentElement,{attributes:true});
+show();requestAnimationFrame(frame);
+fetch('parts.json').then(async r=>{if(!r.ok)throw r.status;const rd=r.body.getReader(),bits=[];let n=0;for(;;){const {done,value}=await rd.read();if(done)break;bits.push(value);n+=value.length;$('wait').textContent='Loading the model, '+(n/1e6).toFixed(1)+' MB'}
+ rows=JSON.parse(await new Blob(bits).text());build(rows);opened();$('wait').remove();show();window.sarama={set:v=>{goal=null;t=v;eye.now=1;show()},eye,hand,steps,lock,say}}).catch(()=>{$('wait').textContent='The model did not load. The steps below the picture still work.'});
+}</script></body></html>

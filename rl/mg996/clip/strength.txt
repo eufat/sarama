@@ -1,0 +1,28 @@
+thigh   click   62 N up                220253 cubes  foot gives  0.41 mm   breaks PETG 7.72 poor 5.20 PETG-CF 9.90 at [10, 44, 0]   starts PETG 2.99 poor 2.36 PETG-CF 5.97 at [-4, 7, 6]   disc 7.01
+thigh   click   43 N sideways          220253 cubes  foot gives 10.63 mm   breaks PETG 1.40 poor 1.11 PETG-CF 2.71 at [14, 79, 5]   starts PETG 0.44 poor 0.35 PETG-CF 0.89 at [-4, 7, 6]   disc 1.22
+thigh   click   43 N inwards           220253 cubes  foot gives 10.19 mm   breaks PETG 1.34 poor 1.06 PETG-CF 2.63 at [11, 33, 11]   starts PETG 0.57 poor 0.45 PETG-CF 1.14 at [-4, -8, 6]   disc 0.87
+thigh   click   43 N forwards          220253 cubes  foot gives  4.70 mm   breaks PETG 2.07 poor 1.50 PETG-CF 2.86 at [-10, 84, 7]   starts PETG 0.73 poor 0.58 PETG-CF 1.46 at [-10, 85, 7]   disc 2.86
+thigh   click   60 N pull              220253 cubes  foot gives  0.39 mm   breaks PETG 7.25 poor 5.38 PETG-CF 10.24 at [11, 33, 11]   starts PETG 3.41 poor 2.69 PETG-CF 6.81 at [10, 85, 5]   disc 5.66
+carrier click   62 N up                243136 cubes  foot gives  0.36 mm   breaks PETG 4.67 poor 3.68 PETG-CF 8.01 at [-31, 23, 15]   starts PETG 1.09 poor 0.86 PETG-CF 2.09 at [-8, 4, 5]   disc 3.62
+carrier click   43 N sideways          243136 cubes  foot gives  2.04 mm   breaks PETG 2.32 poor 1.83 PETG-CF 4.46 at [7, -7, 6]   starts PETG 0.73 poor 0.58 PETG-CF 1.33 at [7, -3, 5]   disc 2.50
+carrier click   43 N inwards           243136 cubes  foot gives  2.05 mm   breaks PETG 2.49 poor 1.96 PETG-CF 4.98 at [7, -8, 6]   starts PETG 0.85 poor 0.67 PETG-CF 1.60 at [7, 3, 5]   disc 2.66
+carrier click   43 N forwards          243136 cubes  foot gives  4.05 mm   breaks PETG 1.51 poor 1.20 PETG-CF 3.03 at [7, 3, 6]   starts PETG 0.56 poor 0.44 PETG-CF 1.12 at [7, 7, 5]   disc 1.10
+carrier click   60 N pull              243136 cubes  foot gives  0.35 mm   breaks PETG 5.68 poor 4.28 PETG-CF 8.39 at [6, -6, 4]   starts PETG 1.34 poor 1.01 PETG-CF 2.52 at [-4, 7, 5]   disc 3.68
+shin    click   62 N up                146362 cubes  foot gives  0.35 mm   breaks PETG 5.63 poor 3.80 PETG-CF 7.23 at [7, 55, 1]   starts PETG 1.99 poor 1.57 PETG-CF 3.74 at [-4, 7, 5]   disc 6.36
+shin    click   43 N sideways          146362 cubes  foot gives  4.30 mm   breaks PETG 2.37 poor 1.60 PETG-CF 3.05 at [2, 49, 8]   starts PETG 1.24 poor 0.98 PETG-CF 2.36 at [-4, 7, 6]   disc 2.18
+shin    click   43 N inwards           146362 cubes  foot gives  4.05 mm   breaks PETG 2.38 poor 1.61 PETG-CF 3.06 at [2, 49, 8]   starts PETG 1.03 poor 0.81 PETG-CF 2.06 at [7, -4, 6]   disc 1.40
+shin    click   43 N forwards          146362 cubes  foot gives  0.74 mm   breaks PETG 4.83 poor 3.26 PETG-CF 6.20 at [-7, 55, 1]   starts PETG 1.66 poor 1.21 PETG-CF 3.07 at [-8, -4, 5]   disc 6.64
+shin    click   60 N pull              146362 cubes  foot gives  0.34 mm   breaks PETG 5.80 poor 3.91 PETG-CF 7.45 at [7, 55, 1]   starts PETG 1.84 poor 1.45 PETG-CF 3.46 at [3, 7, 5]   disc 7.70
+keel    click   62 N up                 82664 cubes  foot gives  0.83 mm   breaks PETG 2.97 poor 2.34 PETG-CF 5.60 at [63, 12, 8]   starts PETG 2.33 poor 1.84 PETG-CF 4.65 at [63, 12, 7]
+keel    click   15 N sideways           82664 cubes  foot gives  0.32 mm   breaks PETG 14.18 poor 9.56 PETG-CF 18.19 at [59, 16, 39]   starts PETG 11.42 poor 8.22 PETG-CF 15.64 at [59, 10, 31]
+keel    click   17 N forwards           82664 cubes  foot gives  1.38 mm   breaks PETG 3.71 poor 2.93 PETG-CF 7.41 at [59, 10, 31]   starts PETG 3.12 poor 2.46 PETG-CF 6.24 at [59, 10, 31]
+fork    50 N on one ear     29338 cubes  bends 0.21 mm   breaks PETG 2.81 poor 2.22 PETG-CF 4.54 at [10, 24, 4]   starts PETG 1.76 poor 1.39 PETG-CF 3.52 at [11, 23, 6]
+lugs    50 N on one ear     43166 cubes  bend 0.04 mm   breaks PETG 3.54 poor 2.80 PETG-CF 7.08 at [-12, 21, 6]   starts PETG 1.93 poor 1.52 PETG-CF 3.85 at [-12, 21, 6]
+textbook  bar, 0.5 mm: bend 0.98, stress 1.05 of what the book says
+textbook  hole, 0.5 mm: stress 0.83 of what the book says
+textbook  bar, 0.4 mm: bend 0.95, stress 1.00 of what the book says
+textbook  hole, 0.4 mm: stress 0.87 of what the book says
+fork, each side              bends 1.30 mm   strain 0.54 %    0.2 N   at [-8.7, 26.1, 4.2]
+battery door                 bends 1.40 mm   strain 1.33 %    3.8 N   at [51.6, 13.2, -17.6]
+battery bar, each arm        bends 0.70 mm   strain 0.41 %    0.9 N   at [-0.6, 21.6, 7.5]
+lever cradle                 bends 0.70 mm   strain 0.77 %    0.8 N   at [-9.9, 42.3, 28.2]

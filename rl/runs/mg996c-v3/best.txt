@@ -1,0 +1,106 @@
+walk     it     0  success   77%  metric    0.058  with a fault   70%  roughness  15.8
+walk     it   400  success  100%  metric    0.069  with a fault   99%  roughness   7.3
+walk     it   500  success  100%  metric    0.068  with a fault   99%  roughness   7.1  <- picked
+walk     it   600  success  100%  metric    0.069  with a fault   99%  roughness   7.4
+walk     it   750  success  100%  metric    0.069  with a fault  100%  roughness   7.4
+walk     it  1000  success  100%  metric    0.068  with a fault   99%  roughness   7.3
+walk     it  1250  success  100%  metric    0.069  with a fault   99%  roughness   7.5
+trot     it     0  success   81%  metric    0.133  with a fault   70%  roughness  18.7
+trot     it   400  success  100%  metric    0.127  with a fault   99%  roughness   8.8  <- picked
+trot     it   500  success  100%  metric    0.128  with a fault   99%  roughness   8.9
+trot     it   600  success  100%  metric    0.129  with a fault   99%  roughness   9.0
+trot     it   750  success  100%  metric    0.129  with a fault   99%  roughness   9.0
+trot     it  1000  success  100%  metric    0.129  with a fault   99%  roughness   8.9
+trot     it  1250  success  100%  metric    0.130  with a fault   99%  roughness   9.1
+back     it     0  success   98%  metric    0.079  with a fault   90%  roughness  14.4
+back     it   400  success  100%  metric    0.081  with a fault   99%  roughness   8.6
+back     it   500  success  100%  metric    0.082  with a fault   99%  roughness   8.6
+back     it   600  success  100%  metric    0.082  with a fault  100%  roughness   8.6  <- picked
+back     it   750  success  100%  metric    0.082  with a fault   98%  roughness   8.5
+back     it  1000  success  100%  metric    0.081  with a fault   99%  roughness   8.6
+back     it  1250  success  100%  metric    0.081  with a fault   99%  roughness   8.8
+side     it     0  success   95%  metric    0.044  with a fault   90%  roughness  14.2
+side     it   400  success  100%  metric    0.047  with a fault  100%  roughness   9.3
+side     it   500  success  100%  metric    0.047  with a fault  100%  roughness   9.5
+side     it   600  success  100%  metric    0.047  with a fault  100%  roughness   9.3
+side     it   750  success  100%  metric    0.047  with a fault  100%  roughness   9.3
+side     it  1000  success  100%  metric    0.048  with a fault  100%  roughness   9.2  <- picked
+side     it  1250  success  100%  metric    0.046  with a fault  100%  roughness   9.7
+turn     it     0  success   98%  metric    0.699  with a fault   98%  roughness  12.3
+turn     it   400  success  100%  metric    0.704  with a fault   99%  roughness   8.9  <- picked
+turn     it   500  success   99%  metric    0.703  with a fault  100%  roughness   9.0
+turn     it   600  success   99%  metric    0.710  with a fault   99%  roughness   9.1
+turn     it   750  success  100%  metric    0.697  with a fault   98%  roughness   9.1
+turn     it  1000  success   99%  metric    0.700  with a fault   98%  roughness   9.0
+turn     it  1250  success  100%  metric    0.708  with a fault  100%  roughness   9.3
+balance  it     0  success  100%  metric    8.000  with a fault  100%  roughness   0.8  <- picked
+balance  it   400  success  100%  metric    8.000  with a fault  100%  roughness   2.6
+balance  it   500  success  100%  metric    8.000  with a fault  100%  roughness   2.4
+balance  it   600  success  100%  metric    8.000  with a fault  100%  roughness   2.3
+balance  it   750  success  100%  metric    8.000  with a fault  100%  roughness   2.5
+balance  it  1000  success  100%  metric    8.000  with a fault  100%  roughness   2.6
+balance  it  1250  success  100%  metric    8.000  with a fault  100%  roughness   2.5
+recover  it     0  success  100%  metric    1.000  with a fault  100%  roughness   0.9  <- picked
+recover  it   400  success  100%  metric    1.000  with a fault  100%  roughness   1.6
+recover  it   500  success  100%  metric    1.000  with a fault  100%  roughness   1.7
+recover  it   600  success  100%  metric    1.000  with a fault  100%  roughness   1.8
+recover  it   750  success  100%  metric    1.000  with a fault  100%  roughness   1.7
+recover  it  1000  success  100%  metric    1.000  with a fault  100%  roughness   1.8
+recover  it  1250  success  100%  metric    1.000  with a fault  100%  roughness   1.9
+wave     it     0  success   94%  metric   43.091  with a fault   86%  roughness   2.2
+wave     it   400  success  100%  metric   44.799  with a fault   98%  roughness   2.4
+wave     it   500  success  100%  metric   44.167  with a fault   97%  roughness   2.3
+wave     it   600  success   99%  metric   44.640  with a fault   98%  roughness   2.4
+wave     it   750  success  100%  metric   46.210  with a fault   99%  roughness   2.4
+wave     it  1000  success  100%  metric   45.438  with a fault   99%  roughness   2.5
+wave     it  1250  success  100%  metric   45.469  with a fault  100%  roughness   2.4  <- picked
+sit      it     0  success  100%  metric   15.258  with a fault   98%  roughness   1.0  <- picked
+sit      it   400  success  100%  metric   15.414  with a fault   97%  roughness   1.5
+sit      it   500  success  100%  metric   15.318  with a fault   98%  roughness   1.5
+sit      it   600  success   99%  metric   15.390  with a fault   97%  roughness   1.6
+sit      it   750  success   99%  metric   15.269  with a fault   97%  roughness   1.5
+sit      it  1000  success  100%  metric   15.297  with a fault   96%  roughness   1.5
+sit      it  1250  success  100%  metric   15.325  with a fault   98%  roughness   1.5
+lie      it     0  success  100%  metric   46.970  with a fault  100%  roughness   1.3  <- picked
+lie      it   400  success  100%  metric   45.627  with a fault  100%  roughness   1.9
+lie      it   500  success  100%  metric   45.614  with a fault   99%  roughness   1.9
+lie      it   600  success  100%  metric   45.801  with a fault   99%  roughness   1.8
+lie      it   750  success  100%  metric   45.605  with a fault  100%  roughness   2.0
+lie      it  1000  success  100%  metric   45.751  with a fault  100%  roughness   2.0
+lie      it  1250  success  100%  metric   45.700  with a fault   99%  roughness   2.0
+shake    it     0  success   86%  metric   27.533  with a fault   77%  roughness   2.3
+shake    it   400  success   97%  metric   31.912  with a fault   94%  roughness   2.4
+shake    it   500  success   98%  metric   30.612  with a fault   98%  roughness   2.4
+shake    it   600  success   98%  metric   30.922  with a fault   97%  roughness   2.4
+shake    it   750  success   98%  metric   30.328  with a fault   97%  roughness   2.4
+shake    it  1000  success   98%  metric   30.110  with a fault   99%  roughness   2.5  <- picked
+shake    it  1250  success   98%  metric   30.301  with a fault   98%  roughness   2.6
+bow      it     0  success  100%  metric   11.032  with a fault   99%  roughness   0.6  <- picked
+bow      it   400  success  100%  metric   10.906  with a fault  100%  roughness   1.3
+bow      it   500  success  100%  metric   10.956  with a fault  100%  roughness   1.3
+bow      it   600  success  100%  metric   10.927  with a fault  100%  roughness   1.3
+bow      it   750  success  100%  metric   10.939  with a fault   99%  roughness   1.3
+bow      it  1000  success  100%  metric   10.873  with a fault  100%  roughness   1.3
+bow      it  1250  success  100%  metric   10.963  with a fault  100%  roughness   1.3
+nod      it     0  success  100%  metric   18.408  with a fault   98%  roughness   5.6  <- picked
+nod      it   400  success  100%  metric   18.161  with a fault   97%  roughness   5.6
+nod      it   500  success  100%  metric   18.123  with a fault   97%  roughness   5.6
+nod      it   600  success  100%  metric   18.115  with a fault   97%  roughness   5.6
+nod      it   750  success  100%  metric   18.094  with a fault   97%  roughness   5.5
+nod      it  1000  success  100%  metric   18.064  with a fault   97%  roughness   5.6
+nod      it  1250  success  100%  metric   18.068  with a fault   97%  roughness   5.3
+look     it     0  success  100%  metric   18.817  with a fault   99%  roughness   3.3  <- picked
+look     it   400  success   99%  metric   19.467  with a fault   97%  roughness   5.6
+look     it   500  success  100%  metric   19.326  with a fault   97%  roughness   5.3
+look     it   600  success   99%  metric   19.317  with a fault   98%  roughness   5.4
+look     it   750  success   99%  metric   19.277  with a fault   97%  roughness   5.6
+look     it  1000  success   99%  metric   19.233  with a fault   98%  roughness   5.4
+look     it  1250  success   99%  metric   19.368  with a fault   98%  roughness   5.7
+pee      it     0  success   99%  metric   29.918  with a fault   99%  roughness   0.9  <- picked
+pee      it   400  success  100%  metric   33.009  with a fault   95%  roughness   2.1
+pee      it   500  success  100%  metric   32.809  with a fault   95%  roughness   1.9
+pee      it   600  success  100%  metric   32.940  with a fault   95%  roughness   2.1
+pee      it   750  success  100%  metric   33.559  with a fault   94%  roughness   2.1
+pee      it  1000  success  100%  metric   32.796  with a fault   91%  roughness   2.2
+pee      it  1250  success  100%  metric   32.809  with a fault   91%  roughness   2.0
+picked: {'walk': 500, 'trot': 400, 'back': 600, 'side': 1000, 'turn': 400, 'balance': 0, 'recover': 0, 'wave': 1250, 'sit': 0, 'lie': 0, 'shake': 1000, 'bow': 0, 'nod': 0, 'look': 0, 'pee': 0}

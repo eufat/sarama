@@ -1,0 +1,524 @@
+{
+ "faults": {
+  "none": "as in the scorecard",
+  "horns": "every horn up to 3\u00b0 off (scored robots: 2.0\u00b0)",
+  "gears": "1.5\u00b0 of gear play (scored robots: 0.8\u00b0)",
+  "weak": "servos at 0.7 N\u00b7m (scored robots: 0.74 and up), as with a tired battery",
+  "slip": "slippery floor, friction 0.35 (scored robots: 0.48 and up)",
+  "slope": "floor sloping 3\u00b0",
+  "heavy": "20% more weight",
+  "imu": "IMU board 3\u00b0 crooked (scored robots: 0.9\u00b0)"
+ },
+ "results": {
+  "walk": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "trot": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "back": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "side": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "turn": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 0.875,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 0.984375,
+    "fell": 0.0
+   }
+  },
+  "balance": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "recover": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "wave": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.859375,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "sit": {
+   "none": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.921875,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 0.96875,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 0.96875,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 0.984375,
+    "fell": 0.0
+   }
+  },
+  "lie": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.96875,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "shake": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.828125,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 0.984375,
+    "fell": 0.0
+   }
+  },
+  "bow": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.984375,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "nod": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.96875,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "look": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.90625,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  },
+  "pee": {
+   "none": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "horns": {
+    "success": 0.90625,
+    "fell": 0.0
+   },
+   "gears": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "weak": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slip": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "slope": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "heavy": {
+    "success": 1.0,
+    "fell": 0.0
+   },
+   "imu": {
+    "success": 1.0,
+    "fell": 0.0
+   }
+  }
+ }
+}

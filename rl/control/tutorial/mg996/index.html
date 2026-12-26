@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test the MG996R Sarama on a table</title>
+<meta name="description" content="First tests of the MG996R sarama robot dog with two ESP32-S3 camera boards: camera, sensors, servo board and three servos on a table, before ordering the circuit board.">
+<style>
+:root { --floor: #e4e6e7; --card: #f3f4f4; --ink: #16181b; --soft: #565c62; --line: #cbcfd1; --accent: #ffb912; --code: #1b1f23; --codeink: #e6e9eb; --warn: #a52616; color-scheme: light; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --floor: #17191b; --card: #212427; --ink: #eceeef; --soft: #a5abb0; --line: #383d41; --code: #0d0f11; --warn: #ff8d7a; color-scheme: dark; } }
+:root[data-theme="dark"] { --floor: #17191b; --card: #212427; --ink: #eceeef; --soft: #a5abb0; --line: #383d41; --code: #0d0f11; --warn: #ff8d7a; color-scheme: dark; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 24px; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+body { margin: 0; background: var(--floor); color: var(--ink); font: 17px/1.5 -apple-system, BlinkMacSystemFont, "Helvetica Neue", Arial, sans-serif; -webkit-font-smoothing: antialiased; }
+main { max-width: 1080px; margin: 0 auto; padding: 56px 24px 96px; }
+h1 { font-size: clamp(32px, 5vw, 48px); line-height: 1.1; letter-spacing: -.02em; font-weight: 600; margin: 0 0 12px; text-wrap: balance; }
+h2 { font-size: 28px; line-height: 1.2; letter-spacing: -.012em; font-weight: 600; margin: 88px 0 10px; }
+h3 { font-size: 18px; line-height: 1.35; font-weight: 600; margin: 0 0 4px; }
+p { margin: 0 0 14px; max-width: 66ch; }
+.lead { font-size: 20px; color: var(--soft); margin-bottom: 28px; }
+a { color: inherit; text-underline-offset: 3px; text-decoration-color: var(--soft); }
+a:hover { text-decoration-color: currentColor; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+video { display: block; width: 100%; aspect-ratio: 16 / 9; border-radius: 20px; background: #d5d8d9; }
+nav { display: flex; flex-wrap: wrap; gap: 6px 22px; margin: 22px 0 0; }
+nav a { text-decoration: none; padding: 8px 0; font-weight: 500; }
+nav a:hover { text-decoration: underline; }
+.note { background: var(--card); border-radius: 16px; padding: 18px 22px; margin: 40px 0 0; }
+.note p { margin: 0; max-width: 74ch; }
+.need { padding-left: 20px; margin: 14px 0; max-width: 70ch; }
+.need li { margin: 6px 0; }
+.steps { list-style: none; counter-reset: s; margin: 24px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 32px 20px; }
+.steps.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.steps.plain { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 26px 40px; }
+.steps.num > li { counter-increment: s; }
+.steps.num h3::before { content: counter(s) ". "; }
+.steps p { margin: 0 0 8px; color: var(--soft); font-size: 16px; }
+.steps img.film { display: block; width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 14px; margin-bottom: 14px; background: #d5d8d9; }
+.phone { display: block; width: 100%; height: auto; border-radius: 9% / 19.5%; border: 5px solid #17191b; margin-bottom: 14px; background: #dee0e1; }
+@media (max-width: 700px) { .phone { border-width: 4px; } }
+.wide { grid-column: 1 / -1; }
+pre { background: var(--code); color: var(--codeink); border-radius: 14px; padding: 16px 18px; margin: 10px 0 14px; overflow-x: auto; font: 15px/1.55 ui-monospace, "SF Mono", Menlo, monospace; }
+code { font: .92em ui-monospace, "SF Mono", Menlo, monospace; }
+kbd, b { font: inherit; font-weight: 600; color: var(--ink); }
+.qr { display: flex; gap: 28px; align-items: center; background: var(--card); border-radius: 20px; padding: 24px; margin: 24px 0 0; }
+.qr img { width: 168px; height: 168px; border-radius: 10px; flex: none; }
+.qr dl { display: grid; grid-template-columns: auto 1fr; gap: 4px 18px; margin: 10px 0 0; }
+.qr dt { color: var(--soft); } .qr dd { margin: 0; font-weight: 600; user-select: all; }
+.scroll { overflow-x: auto; margin-top: 20px; }
+table { border-collapse: collapse; width: 100%; min-width: 560px; }
+th, td { text-align: left; vertical-align: top; padding: 13px 20px 13px 0; border-top: 1px solid var(--line); }
+th { font-weight: 600; width: 38%; } thead th { border-top: 0; color: var(--soft); font-weight: 500; font-size: 15px; padding-bottom: 8px; }
+.stop { color: var(--warn); font-weight: 600; }
+footer { margin-top: 88px; padding-top: 22px; border-top: 1px solid var(--line); color: var(--soft); font-size: 15px; }
+@media (max-width: 860px) { .steps, .steps.two { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 620px) { main { padding: 32px 18px 72px; } .steps, .steps.two, .steps.plain { grid-template-columns: minmax(0, 1fr); } h2 { margin-top: 64px; } .qr { flex-direction: column; align-items: flex-start; } video { border-radius: 14px; } }
+@media (max-width: 620px) { table, table tbody, table tr, table th, table td { display: block; width: auto; min-width: 0; } table thead { display: none; } table tr { border-top: 1px solid var(--line); padding: 14px 0; } table th, table td { border: 0; padding: 0 0 4px; } }
+.hero, .wideimg { display: block; width: 100%; height: auto; border-radius: 20px; background: #e0e1e2; }
+.wideimg { margin: 18px 0 26px; }
+.phone.half { max-width: 620px; margin-top: 18px; }
+</style>
+</head>
+<body>
+<main>
+<h1>Test the MG996R Sarama on a table</h1>
+<p class="lead">You can start with one of your ESP32-S3 camera boards and a USB cable. Order the circuit board after step 5.</p>
+<img class="hero" src="table.jpg" width="1800" height="912" alt="A LiFe battery, a fuse, a switch, two ESP32-S3 boards on a breadboard, a servo board and three servos, all wired">
+<nav aria-label="On this page">
+<a href="#measure">1. Measure</a><a href="#head">2. Camera</a><a href="#legs">3. Legs board</a><a href="#sensors">4. Sensors</a><a href="#servos">5. Three servos</a><a href="#order">Before you order</a><a href="#robot">Whole robot</a><a href="#drive">Drive</a><a href="#trouble">Troubleshooting</a>
+</nav>
+
+<div class="note"><p><strong>Nobody has run this on real boards yet.</strong> The programs compile for your ESP32-S3 and have passed their tests with a simulated robot. These five steps are the first test on hardware. If a board shows something else than this page says, stop and note what it printed.</p></div>
+
+<h2>What you need</h2>
+<ul class="need">
+<li>Steps 1 to 3: your two ESP32-S3 camera boards, a USB-C data cable, a ruler, and a Mac with PlatformIO and the project folder</li>
+<li>Step 4: a second USB cable, two breadboards, jumper wires, a GY-521, a GY-530 and a PCA9685 servo board</li>
+<li>Step 5: three MG996R servos, the 6.6 V LiFe battery, a 7.5 A fuse with its holder, the switch and a meter</li>
+</ul>
+<p style="margin-top:14px">Shops, prices and quantities are on the <a href="../../../mg996/clip/shop/index.html">shopping list</a>.</p>
+
+<h2 id="measure">1. Measure your two boards</h2>
+<p>Eufrat’s circuit board has sockets for one exact size. Hold a ruler to yours:</p>
+<ul class="need">
+<li>From the middle of one row of pins to the middle of the other: <b>25.4 mm</b></li>
+<li>Each row: <b>20 pins</b></li>
+<li>The whole board: at most <b>28.1 × 50.9 mm</b>. The two USB sockets may stick out.</li>
+</ul>
+<p>With another distance between the rows, the circuit board has to change before anybody orders it.</p>
+
+<h2 id="head">2. Head board: see the camera picture</h2>
+<p>Take the board with the camera on it. This one goes into the robot’s head and talks to your phone.</p>
+<ol class="steps two num">
+<li class="wide"><h3>Send the program</h3><p>Put the USB cable in the socket marked UART. Leave the other ESP32 unplugged. In Terminal, from the project folder:</p>
+<pre>cd rl/control/firmware
+pio run -e head -t upload
+pio device monitor</pre>
+<p>Press the RST button on the board. You should read:</p>
+<pre>camera OV5640
+Wi-Fi 1, camera 1
+nothing from the legs board: check IO1 to IO18, IO42 to IO17 and the ground</pre>
+<p>The first line can also say OV3660: one of the seller’s photos shows that camera. This program works with both. The last line is right, because the second board is missing. <kbd>Ctrl-C</kbd> closes the monitor.</p></li>
+<li><h3>Look through it</h3><p>Join the Wi-Fi <b>Sarama</b> on the Mac, password <b>first-step</b>, and open this address in a browser: <code>http://192.168.4.1:81/stream</code></p></li>
+<li><h3>Or open the app</h3><p>Join the same Wi-Fi on the iPhone. <a href="../../ios/README.md">This page</a> shows how to install the app. If the picture is upside down, turn it round in Settings, under Camera.</p></li>
+<li class="wide"><img class="phone" src="app-head.jpg" alt="App: small camera picture; the head board gets nothing from the legs board" width="1280" height="590"><p>The app with the head board alone. Pictures of the app on this page come from the simulated robot.</p></li>
+</ol>
+
+<h2 id="legs">3. Legs board: take the camera off</h2>
+<p>Take the other board. Lift the black bar of its camera socket and pull the flat cable out.</p>
+<p>The camera has no pins of its own. Its socket is wired to IO4 to IO18, and this board needs five of those for the sensors, the servo board and the head.</p>
+<p>On the table there is no battery gauge. Open <code>rl/control/firmware/s3/config.h</code>, change <code>MEASURE_BATTERY 1</code> to <code>0</code>, then send the program:</p>
+<pre>pio run -e legs -t upload
+pio device monitor</pre>
+<p>Press RST. You should read:</p>
+<pre>pulses 0, motion sensor 0, distance sensor 0, line to the phone 1, servos checked 0 of 12
+the servo board does not answer</pre>
+<p>The three zeros are the boards you connect next.</p>
+
+<h2 id="sensors">4. Connect the sensors and the servo board</h2>
+<p>Unplug both USB cables first. The <a href="../../../viewer/sarama-wiring-mg996.html">3D wiring page</a> shows each wire with both of its ends; tap one to see them. Leave out the battery and the servos for now.</p>
+<ul class="steps two">
+<li><img class="film" src="sensors.jpg" alt="Orange 3.3 V and black ground wires from the legs board to the motion sensor, the distance sensor and the servo board"><h3>3.3 V for the small boards</h3><p>From the 3V3 pin of the legs board. With 5 V on VCC, a small board can put 5 V on the ESP32’s pins, which take 3.3 V.</p></li>
+<li><img class="film" src="talk.jpg" alt="Yellow and white wires crossing from one ESP32 to the other"><h3>Two wires between the ESP32 boards</h3><p>Legs IO17 to head IO42, legs IO18 to head IO1. Join the grounds of both boards too.</p></li>
+</ul>
+<p style="margin-top:26px">Power each ESP32 by its own USB cable. Leave the red wires to the two 5V pins off: a board must not get USB and another 5 V together. Press RST on the legs board. The monitor should now say:</p>
+<pre>pulses 1, motion sensor 1, distance sensor 1, line to the phone 1, servos checked 0 of 12</pre>
+<p>In the app, the red line disappears. Lay the motion sensor flat and still for a second, then tilt it: the robot in the app tilts with it. If a small board does not answer, the app names it.</p>
+<img class="phone half" src="app-servos-missing.jpg" alt="App: the servo board does not answer, check its four wires" width="1280" height="590">
+
+<h2 id="servos">5. Move three servos</h2>
+<img class="wideimg" src="servos.jpg" width="1400" height="795" alt="Three MG996R servos plugged into channels 3, 4 and 5 of the servo board">
+<img class="wideimg" src="power.jpg" width="1400" height="700" alt="Battery, 7.5 A fuse, switch and the blue screw block of the servo board" style="margin:20px 0 26px">
+<ol class="steps two num">
+<li><h3>Connect the battery, switch off</h3><p>Battery plus, 7.5 A fuse, switch, then the + of the screw block. Battery minus goes straight to GND. The battery must say <b>LiFe</b> and <b>6.6 V</b>. A LiPo with 7.4 V reaches 8.4 V when full, and the servos take 7.2 V at most.</p></li>
+<li><h3>Measure before you plug in a servo</h3><p>Switch on and hold the meter on the screw block: 6.4 to 7.2 V, red on +. Switch off again.</p></li>
+<li><h3>Plug in three servos</h3><p>Channels 3, 4 and 5, orange wire to the PWM row. Leave the servo arms free to turn. Three at most: this small board cannot carry the current of twelve.</p></li>
+<li><h3>Switch on in this order</h3><p>USB first, then the battery. Switch off the other way round.</p></li>
+</ol>
+<p style="margin-top:26px">In the app, tap <b>Check the servos</b> and go to number 4 with the arrow at the top right. The app asks three things for each servo.</p>
+<ol class="steps">
+<li><img class="phone" src="app-place.jpg" alt="App: does this part point the way you see here" width="1280" height="590"><h3>Middle</h3><p>The servo turns to its middle and holds it. Press the disc or arm on so that it matches the picture.</p></li>
+<li><img class="phone" src="app-way.jpg" alt="App: tap Move, does it go the same way" width="1280" height="590"><h3>Way round</h3><p>Tap <b>Move</b>. It turns 5°.</p></li>
+<li><img class="phone" src="app-swing.jpg" alt="App: tap Swing and measure the angle" width="1280" height="590"><h3>How far</h3><p>Tap <b>Swing</b> and measure from end to end: 16° for a shoulder, 20° for a hip or knee.</p></li>
+</ol>
+<p style="margin-top:22px">Do this with loose servos to learn the app, and again with the finished legs. The robot cannot stand up until all twelve are saved.</p>
+
+<h2 id="order">Before you order anything big</h2>
+<div class="scroll"><table>
+<thead><tr><th>Check</th><th>Good when</th></tr></thead>
+<tbody>
+<tr><th scope="row">Your ESP32 boards</th><td>25.4 mm between the rows, 20 pins a row, no larger than 28.1 × 50.9 mm</td></tr>
+<tr><th scope="row">One MG996R of the shop you will use</th><td>Body about 40.7 × 19.7 mm. From the underside of the ears to the top of the toothed shaft: 16.3 mm by photos and data sheets. Write down yours</td></tr>
+<tr><th scope="row">Swing of all three servos</th><td>The app accepts the angle you measured without reaching its end stop</td></tr>
+<tr><th scope="row">Test print</th><td>A servo clicks into plate A without rattling, and all four screws find the threads of the metal disc</td></tr>
+<tr><th scope="row">Battery</th><td>It stays above 6.0 V at the screw block while you hold a servo arm back for a moment</td></tr>
+<tr><th scope="row">Both programs</th><td>Ten minutes without a restart, camera picture on, all sensors answering</td></tr>
+</tbody></table></div>
+<p style="margin-top:22px">Then order the main board. The small nose board is not needed: the GY-530 takes its place. Eufrat’s files for the board maker are in <code>electronics/fab</code> and <code>assembly</code> of <a href="https://github.com/eufat/sarama">his project</a>.</p>
+
+<h2 id="robot">Build the whole robot</h2>
+<p>The <a href="../../../mg996/clip/guide/index.html">3D guide</a> builds it in fourteen steps, and the <a href="../../../viewer/sarama-exploded-mg996c.html">exploded view</a> shows every cable with its length. Two things to do before the boards go in:</p>
+<ul class="steps two">
+<li><h3>Send both programs again</h3><p>Set <code>MEASURE_BATTERY</code> back to <code>1</code>, then send <code>legs</code> and <code>head</code>. Use ours: Eufrat’s camera program accepts only the OV2640 camera. On the main board, take the jumper JP1 and the plug J5 off before a USB cable goes in.</p></li>
+<li><h3>Turn every servo to its middle</h3><p>Do this before a metal disc goes on. Hold the robot’s button down while you switch it on: it turns one servo after the other to the middle. With the legs on, the printed gauge and <b>Check the servos</b> set the rest.</p></li>
+</ul>
+
+<h2 id="drive">Drive</h2>
+<p>Put the robot on its belly and tap <b>Get up</b>. It stands after about three seconds. The speeds are from the simulation.</p>
+<ul class="steps two">
+<li><img class="phone" src="app-walk.jpg" alt="App: left thumb inside the ring, walking" width="1280" height="590"><h3>Left thumb</h3><p>Up to the inner ring it walks, at 5 to 9 cm a second. Past it, it trots at up to 20.</p></li>
+<li><img class="phone" src="app-curve.jpg" alt="App: both thumbs, trotting in a curve" width="1280" height="590"><h3>Right thumb</h3><p>Alone it turns the robot on the spot, 60° a second. With the left thumb it steers, 27° a second.</p></li>
+<li><img class="phone" src="app-eye.jpg" alt="App: the camera picture fills the screen" width="1280" height="590"><h3>Tap the camera picture</h3><p>It fills the screen. Tap the small robot to go back.</p></li>
+<li><img class="phone" src="app-moves.jpg" alt="App: the row of moves" width="1280" height="590"><h3>Moves</h3><p>Sit, wave, shake, bow, nod, look, leg lift, lie down.</p></li>
+</ul>
+<p style="margin-top:22px"><b>To stop:</b> tap the round button and the robot stands still. Hold it for a second and the servos switch off. If the phone goes silent, the robot stops after 0.8 seconds.</p>
+
+<h2 id="trouble">Troubleshooting</h2>
+<div class="scroll"><table>
+<thead><tr><th>You see</th><th>Do this</th></tr></thead>
+<tbody>
+<tr><th scope="row">The upload stops at “Connecting…”</th><td>Hold BOOT, press RST once, let BOOT go, then send again. Some USB cables only charge: try another.</td></tr>
+<tr><th scope="row">camera 0</th><td>Unplug USB and push the camera’s flat cable in straight, then close the black bar. If it stays at 0, note what is printed on the camera.</td></tr>
+<tr><th scope="row">The monitor shows nothing</th><td>Use the USB socket marked UART and press RST.</td></tr>
+<tr><th scope="row">motion sensor 0</th><td>Check 3.3 V, ground, IO8 to SDA and IO9 to SCL. The pin AD0 must be free or on ground.</td></tr>
+<tr><th scope="row">“The servo board (PCA9685) does not answer”</th><td>Its VCC needs 3.3 V, also when the battery is on the screw block. Then SDA, SCL and ground.</td></tr>
+<tr><th scope="row">“The head board gets nothing from the legs board”</th><td>The two wires cross: IO17 to IO42, IO18 to IO1. Both boards need a common ground.</td></tr>
+<tr><th scope="row">The ESP32 restarts when a servo moves</th><td>The servos take their current from the battery, never from a 5V or 3V3 pin. Check the ground wire between the servo board and the ESP32.</td></tr>
+<tr><th scope="row">“The servos have no battery”</th><td><code>MEASURE_BATTERY</code> is still 1 on the table. See step 3.</td></tr>
+</tbody></table></div>
+
+<footer>Pins, plugs and wires were compared by program with Eufrat’s board files of 24 December 2026 and with our two programs.</footer>
+</main>
+</body>
+</html>
